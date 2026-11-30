@@ -5,6 +5,24 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-11-30
+
+Matches the Lean Command Center flow (zoho-command-center 3.0.0): a build inside a task tab warns and hands over the
+same way the task tab does. No rule, phase or check removed.
+
+### Changed
+
+- **Context (rule 14, `references/phases-and-qa.md` > Context and new chats, `references/agents.md`):** 60% and 80%
+  for every project (was 50% and 75%). At 60% one heads-up line; at 80% stop at the next safe point (a page, site or
+  phase end when possible), checkpoint and give the exact line: in a Command Center project "Continue task <ID>: read
+  tasks/<ID>/checkpoint.md and notes.md, then carry on", otherwise "Continue the WordPress conversion: read
+  ai-handoff-summary.md and run gate.py, then carry on". Fast growth stops from 70%; never past 85%. No meter:
+  unchanged (checkpoint at every page and phase end).
+- **Stop reports (rule 15, `references/phases-and-qa.md` > The stop report, `references/agents.md` > Picking up
+  another agent's work):** in a Lean Command Center project (handoff.md `Mode: Command Center`) they go to the
+  developer in the task tab, under "## Stops" in notes.md and on the task's board.md row; never to a parent session.
+  Classic (`Mode: Command Center (classic)`) or another parent session: upward as before. No parent: the developer.
+
 ## [0.13.0] - 2026-11-27
 
 Lean tool output: long command output stops filling the chat. No rule, phase or check removed.

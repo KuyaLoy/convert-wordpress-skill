@@ -211,9 +211,15 @@ Decisions: <each one taken on your own, with the default chosen> (or "none")
 Next: <step> — waiting on <who>
 ```
 
-Send it upward: to the parent session that started the work (for example a Command Center) as well as in your own
-chat; with no parent, to the developer, with the recommended step first ("Proceed: <step>"). A subagent ends its
-reply with the same `Next:` line.
+Where it goes (0.14.0, matching zoho-command-center 3.0.0):
+- **Lean Command Center project** (handoff.md says `Mode: Command Center`): to the developer in this chat (the task
+  tab), under "## Stops" in the task's notes.md and on the task's own row in `board.md` (zoho-command-center's
+  `board.py set`; with no shell, edit only your own row). Never a message to a parent session or Command Center.
+- **Classic** (`Mode: Command Center (classic)`) or another parent session that started the work: upward to it as
+  well as in your own chat.
+- No Command Center and no parent: to the developer, with the recommended step first ("Proceed: <step>").
+
+A subagent ends its reply with the same `Next:` line.
 
 ## Context and new chats
 
@@ -223,13 +229,23 @@ exact next step: the command, the file and the route, not "continue P5". A resum
 changed since: the local site answers, the database is there, gate.py, and the files the checkpoint lists as
 touched since the last check (`git status --porcelain` or their times). It does not re-read the whole plan or re-run QA.
 
-Check the chat's context use at each step (in Claude Code: the usage tool, or `/context`).
+Check the chat's context use at each step (in Claude Code: the usage tool, or `/context`). The same in every
+project (0.14.0, matching zoho-command-center 3.0.0's task tab; was 50% and 75%).
 
-- Under 50%: keep working.
-- From 50%: finish the current section or page, then checkpoint: update the board and both handoff files (the
-  summary's Next action is the exact next step), send the stop report, and continue in a new chat ("continue the
-  WordPress conversion"; it reads `ai-handoff-summary.md` and runs gate.py).
-- 75%: hard cap. Checkpoint at the next safe point (no half-done edit, import or upload), even mid-page.
+- Under 60%: keep working. Never checkpoint earlier "to have room for the next step".
+- 60%: one heads-up line to the developer, then keep working: "Context <n>%: I stop and save at 80%."
+- 80%: stop at the next safe point, a page, site or phase end when possible (a safe point: no half-done edit,
+  import, upload or deploy; files saved; the site working; no subagent still working). Checkpoint: update the board
+  and both handoff files (the summary's Next action, or the task's `checkpoint.md` and notes.md, is the exact next
+  step), send the stop report, give the developer this line exactly and end the turn:
+  - Command Center project: `⚠ Context 80%: checkpoint saved. Open a new tab and paste: Continue task <ID>: read
+    tasks/<ID>/checkpoint.md and notes.md, then carry on.` (Codex: `$zoho-command-center ` before "Continue";
+    Antigravity: `/zoho-command-center `).
+  - Otherwise: `⚠ Context 80%: checkpoint saved. Open a new chat and paste: Continue the WordPress conversion: read
+    ai-handoff-summary.md and run gate.py, then carry on.`
+  Never work on past 85%.
+- Fast growth (10% or more in one turn, for example with subagents): from 70%, stop at the next safe point.
+- No meter (Antigravity, T3 Code): checkpoint at every page and phase end (`references/agents.md` > Per tool).
 - Scripts print a summary only; the detail stays in the file they name. Read it only for a failure.
 
 ## Talking to the developer and to stakeholders

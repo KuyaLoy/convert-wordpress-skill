@@ -11,6 +11,22 @@ from helpers import KIT, path
 
 # Lines later releases changed on purpose: the old wording -> (its new wording, or None when rewritten, and why).
 CHANGED = {
+    'from 50% finish the section or page, checkpoint (board, handoff files) and continue in a new chat; cap 75%.':
+        ('60% a heads-up line; 80% checkpoint at a safe point and give the continue line (phases-and-qa.md > Context',
+         '0.14.0: context 60% and 80%, as the Lean Command Center task tab'),
+    'No context meter (Antigravity, T3 Code): checkpoint at every page and phase end (`references/agents.md` >':
+        ('and new chats). No meter (Antigravity, T3 Code): checkpoint at every page and phase end (agents.md > Per tool).',
+         '0.14.0: the line above'),
+    'Per tool).': (None, '0.14.0: joined to the line above'),
+    '`Next: <step> — waiting on <who>`. Send it to whoever started the work: a parent session (for example a Command':
+        ('`Next: <step> — waiting on <who>`. To the developer, recommended step first ("Proceed: <step>"); Lean Command',
+         '0.14.0: stops go to the developer and the board in a Lean Command Center project'),
+    'Center) as well as your own chat; with no parent, the developer, with the recommended step first ("Proceed:':
+        ('Center: also its board.md row and notes.md, no parent message; Classic or a parent session: also upward',
+         '0.14.0: the line above'),
+    '<step>"). Every role and subagent reports upward this way; nobody waits unreported.':
+        ('(phases-and-qa.md > The stop report). Subagents report upward; nobody waits unreported.',
+         '0.14.0: the line above'),
     '**Open first:** an existing project: `ai-handoff-summary.md`, then gate.py (Start: intake, step 1). A new one: Start:':
         (None, '0.10.0: Start: intake is now a short list with a pointer'),
     'leads portal; a skill update during a task applies at the next site or phase boundary, never inside a QA run.':
@@ -91,8 +107,16 @@ class Slim(unittest.TestCase):
             self.assertIn(f'| {p} |', phases)
         old = old_skill()
         if old:
-            # The 0.9.16 hard rules word for word; later releases only add rules after them.
-            self.assertTrue(rules.startswith(section(old, 'Rules (always)').rstrip('\n') + '\n'))
+            # The 0.9.16 hard rules word for word, apart from the listed changes; later releases add rules after them.
+            was_rules = []
+            for line in section(old, 'Rules (always)').rstrip('\n').split('\n'):
+                t = line.strip()
+                if t in CHANGED:
+                    if CHANGED[t][0] is None:
+                        continue
+                    line = line.replace(t, CHANGED[t][0])
+                was_rules.append(line)
+            self.assertTrue(rules.startswith('\n'.join(was_rules) + '\n'))
             was = section(old, 'The phases')
             for a, (b, _) in CHANGED.items():
                 if b:

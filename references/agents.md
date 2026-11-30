@@ -139,8 +139,8 @@ a minified bundle tens of thousands. So:
   full report into a log only when it finds something); `composer install --no-interaction --no-progress`; `npm
   install --no-audit --no-fund --loglevel=error`; `-q` or `--quiet` where a tool has it.
 - Screenshots only for a failure, cropped to the region. Batch shell commands.
-- Context: from 50% finish the section or page, checkpoint (board, both handoff files), send the stop report and
-  continue in a new chat ("continue the WordPress conversion"); at 75% checkpoint at the next safe point. Where to
+- Context: at 60% one heads-up line; at 80% stop at the next safe point, checkpoint (board, both handoff files),
+  send the stop report and give the continue line (`references/phases-and-qa.md` > Context and new chats). Where to
   see it per tool, and what to do without a meter: > Per tool.
 - Model choice where the agent offers it: the strongest model for P0 analysis, CSS and layout failures the
   diffs cannot place, forms and email, the security review and the launch; a faster one for running scripts,
@@ -188,5 +188,6 @@ says the same for agents that read AGENTS.md.
 
 The project carries its own memory: `ai-handoff-summary.md` (read first), `handoff.md` (the full record),
 `BUILD-MAP.md` (the board) and `_plan/`. Any agent, any session: read the summary, run gate.py, continue from the
-Next action. Before stopping, update both handoff files and send the stop report upward (the parent session,
-else the developer).
+Next action. Before stopping, update both handoff files and send the stop report where
+`references/phases-and-qa.md` > The stop report says (Lean Command Center: the developer and the board row; Classic
+or a parent session: upward; else the developer).
