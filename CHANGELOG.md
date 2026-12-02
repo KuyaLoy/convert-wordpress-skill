@@ -5,6 +5,22 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-03
+
+The 1:1 guard. The design and anti-slop helper skills (impeccable, unslop-anything) trigger on "landing page",
+"audit" and "polish", so in a conversion they could restyle the site the build must copy.
+
+### Added
+
+- SKILL.md rule 19: a 1:1 build never loads or follows impeccable or unslop-anything; the source design is the spec.
+  security-and-hardening is welcome for forms and uploads.
+- `tests/test_guard_0141.py`: rule 19 word for word, last in the rules, and SKILL.md no larger than 0.14.0.
+
+### Changed
+
+- SKILL.md stays under 0.14.0's size: shorter wording in the phase-steps.md row, Start: intake, the "What each
+  phase must prove" intro and the P5 and both P6 lines (no check or step removed).
+
 ## [0.14.0] - 2026-11-30
 
 Matches the Lean Command Center flow (zoho-command-center 3.0.0): a build inside a task tab warns and hands over the

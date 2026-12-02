@@ -47,7 +47,7 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
 | `references/handover.md` | After live QA: the client pack (website sheet, editing guide, message) |
 | `references/gotchas.md` | Before anything risky (search it for the step's word, do not read it whole). Add every new lesson there |
 | `references/agents.md` | Each agent; beginner mode; fewer tokens; which model for which step; > Per tool when not in Claude Code |
-| `references/phase-steps.md` | At the start of each phase: that phase's steps (one section, not the whole file) |
+| `references/phase-steps.md` | Each phase's steps (one section) |
 | `references/scripts.md` | Every script and what it does, when you need one this file does not name |
 | `references/glossary.md` | Plain-word meanings for newcomers |
 
@@ -108,6 +108,8 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
     or submissions; local mail capture (_setup/mail) is local only. `self-check.py` flags it (`lead-storage`).
 18. **Long output to a log.** Output over about 50 lines goes to `_plan/logs/`; the chat and reports get the
     command, result line, failures and log path. Compact flags: `references/agents.md` > Spend fewer tokens.
+19. **1:1 build:** never load or follow impeccable or unslop-anything; the source design is the spec.
+    security-and-hardening is welcome for forms and uploads.
 
 ## The phases
 
@@ -156,13 +158,13 @@ one call when the state changes, the rest unchanged: `▶ RUNNING | <title>` whi
 ## Start: intake
 
 Open `references/phase-steps.md` > Start: intake. An existing project: the summary, gate.py, the Next action. A new
-one: `doctor.py`, `start.py`, `new-site.py --plan-only`; ask once, in one batch, only what is still open.
+one: `doctor.py`, `start.py`, `new-site.py --plan-only`; ask once, in one batch, what is still open.
 
 ## What each phase must prove
 
-Open `references/phase-steps.md` > the phase's heading at each phase start: its steps, commands, details.
-A phase closes only through gate.py, with QA's findings logged (rule 6). At its close, report each item as
-`Pass|Fail | item | evidence`; evidence (in brackets) is the tool's output, pasted (rule 16); none is Fail.
+At each phase start: `references/phase-steps.md` > the phase's heading. A phase closes only through gate.py
+with QA's findings logged (rule 6); each item is `Pass|Fail | item | evidence` (pasted tool output, rule 16);
+none is Fail.
 
 - **P0 Plan (no code):** `PLAN.md`, `CONTENT-MODEL.md`, `OLD-SITE-URLS.md`; every page and section on the board
   (gate.py); forms and where leads go, placeholders, live plugin checklist, leads portal, recommended additions
@@ -179,15 +181,15 @@ A phase closes only through gate.py, with QA's findings logged (rule 6). At its 
 - **P4 SEO, security, speed:** head tags and JSON-LD equal to the source (seodiff.py 0); `/thank-you/` noindex, old
   URLs 301, private files 403, REST users hidden (curl -I); one H1, heading order, aria-labels, alt
   (check-section.py); local Lighthouse not below the source.
-- **P5 Fix and QA loop:** one full QA run, then a re-check with 0 found and none `open` (gate.py); clean-up
+- **P5 Fix and QA loop:** a full QA run, then a re-check: 0 found, none `open` (gate.py); clean-up
   (text-check.py oneoff, self-check.py 0); `RUNBOOK.md`, `htaccess-live.txt`, editing guide; **Go-live**
   (`ok <date>`).
 - **P6 Launch:** each manual step one at a time (the developer's "done"); the package (package.py output);
-  `installer.php` 404 (curl -I); production, debug off (wp-config); the live plugin checklist (RUNBOOK section 4,
+  `installer.php` 404 (curl -I); production, debug off (wp-config); the live plugin checklist (RUNBOOK,
   plugin-check.py --env live); a failed check rolled back.
-- **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop (scores as
+- **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop (as
   measured); three test leads (the developer's confirmation); `report.html` (`text-check.py fill` OK); the PDF,
-  client pack, task comment and stakeholder message.
+  client pack, task comment, stakeholder message.
 
 ## Scripts
 
