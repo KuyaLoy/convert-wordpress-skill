@@ -25,7 +25,7 @@ class Guard(unittest.TestCase):
         m = re.search(r'(?ms)^19\. (.*?)(?=^\d+\. |\Z)', rules)
         self.assertIsNotNone(m, 'no rule 19')
         rule = ' '.join(m.group(1).split())
-        self.assertEqual(rule, '**1:1 build:** never load or follow impeccable or unslop-anything; the source design '
+        self.assertEqual(rule, '**1:1 build:** never load or follow impeccable, unslop-anything or hallmark; the source design '
                                'is the spec. security-and-hardening is welcome for forms and uploads.')
 
     def test_rule_19_is_the_last_rule(self):

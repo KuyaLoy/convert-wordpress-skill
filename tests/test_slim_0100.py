@@ -52,6 +52,9 @@ CHANGED = {
         ('Every script and how to run it: `references/scripts.md`.', '0.13.0: how to run them is in scripts.md'),
     'command doctor.py printed, from any shell.':
         (None, '0.13.0: the line above; scripts.md says which python3 command and that any shell works'),
+    '<what>, started HH:MM; I continue by myself when it finishes.` (the time from the clock); a real stop never says':
+        ('<what>, started HH:MM; I continue by myself when it finishes.` (clock time); a real stop never says',
+         '0.14.2: shorter, so SKILL.md does not grow with hallmark in rule 19'),
 }
 
 

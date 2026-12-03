@@ -108,7 +108,7 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
     or submissions; local mail capture (_setup/mail) is local only. `self-check.py` flags it (`lead-storage`).
 18. **Long output to a log.** Output over about 50 lines goes to `_plan/logs/`; the chat and reports get the
     command, result line, failures and log path. Compact flags: `references/agents.md` > Spend fewer tokens.
-19. **1:1 build:** never load or follow impeccable or unslop-anything; the source design is the spec.
+19. **1:1 build:** never load or follow impeccable, unslop-anything or hallmark; the source design is the spec.
     security-and-hardening is welcome for forms and uploads.
 
 ## The phases
@@ -149,7 +149,7 @@ local file the developer keeps open: `render.py ... --refresh 30 --open` (refere
 page). Resume short: checkpoint at a page, site or phase end with the exact next step; a resume re-checks only what
 can have changed. **Running, not stopped:** a turn that ends while its own work keeps running (a background command,
 a subagent, a check) starts its last message, its recap and the progress page's Now line with `RUNNING, not stopped:
-<what>, started HH:MM; I continue by myself when it finishes.` (the time from the clock); a real stop never says
+<what>, started HH:MM; I continue by myself when it finishes.` (clock time); a real stop never says
 RUNNING, it says what it waits on. **The title too** (Claude desktop app: `set_session_title` with "self";
 Antigravity: its conversation title; other tools skip it): the chat keeps its state at the front of its own title,
 one call when the state changes, the rest unchanged: `▶ RUNNING | <title>` while it or its own background work runs,

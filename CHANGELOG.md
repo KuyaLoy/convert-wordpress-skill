@@ -5,6 +5,22 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-03
+
+hallmark under the 1:1 guard. hallmark (a design skill for new pages) triggers on "build or design something new",
+so in a conversion it could restyle the design the build must copy, like impeccable and unslop-anything.
+
+### Changed
+
+- SKILL.md rule 19: a 1:1 build never loads or follows impeccable, unslop-anything or hallmark.
+- SKILL.md stays under the last release's size: "(the time from the clock)" is now "(clock time)".
+- `tests/test_guard_0141.py`: rule 19 word for word with hallmark.
+- `tests/test_slim_0100.py`: the "(clock time)" line is listed as changed on purpose.
+
+### Added
+
+- `tests/test_guard_0142.py`: hallmark in rule 19, SKILL.md no larger than 0.14.1, the CHANGELOG entry.
+
 ## [0.14.1] - 2026-12-03
 
 The 1:1 guard. The design and anti-slop helper skills (impeccable, unslop-anything) trigger on "landing page",
