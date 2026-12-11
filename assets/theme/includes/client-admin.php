@@ -177,6 +177,7 @@ function kitwp_client_widget() {
 	];
 	if ( function_exists( 'get_field' ) ) {
 		$links[] = [ admin_url( 'admin.php?page=kitk-theme-settings' ), __( 'Change the phone, email or address', 'kitwp' ), __( 'Theme Settings: details that show on every page.', 'kitwp' ) ];
+		$links[] = [ admin_url( 'admin.php?page=kitk-site-help' ), __( 'Site help', 'kitwp' ), __( 'Global values such as {phone}: what each shows and how to use them.', 'kitwp' ) ];
 	}
 	if ( kitwp_client_has_enquiries() && current_user_can( 'cfdb7_access' ) ) {
 		$links[] = [ admin_url( 'admin.php?page=cfdb7-list.php' ), __( 'See enquiries', 'kitwp' ), __( 'Messages people sent through the forms on the website.', 'kitwp' ) ];

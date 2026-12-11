@@ -42,31 +42,25 @@ function kitwp_tel() {
 /**
  * Replace the site-wide placeholders in a Theme Settings or page string.
  *
- * Built in: {phone} {tel} {email} {year} {legal_name} {company_number} {registration} (the last two as typed in
- * Theme Settings, empty when not filled). Add site tokens with the "kitwp_tokens" filter, or per call with $extra
- * (for example name and short for template pages).
+ * Every {name} in kitwp_token_map() (helpers-tokens.php): the built-ins ({phone} {tel} {email} {year} {legal_name}
+ * {company_number} {registration}), the Theme Settings > Global values rows and the "kitwp_tokens" filter
+ * (name => value). Per call, $extra adds or overrides pairs (for example name and short for template pages).
+ * Values are returned raw: escape the result where it is printed. Unknown tokens stay as typed.
  *
  * @param string                $text  Text with placeholders.
  * @param array<string, string> $extra Extra placeholder => value pairs, without braces.
  * @return string
  */
 function kitwp_tokens( $text, $extra = [] ) {
-	$map = [
-		'{phone}'          => kitwp_phone(),
-		'{tel}'            => kitwp_tel(),
-		'{email}'          => (string) kitwp_opt( 'email' ),
-		'{year}'           => wp_date( 'Y' ),
-		'{legal_name}'     => (string) kitwp_opt( 'legal_name' ),
-		'{company_number}' => (string) kitwp_opt( 'company_number' ),
-		'{registration}'   => (string) kitwp_opt( 'registration' ),
-	];
-	foreach ( (array) apply_filters( 'kitwp_tokens', [] ) as $key => $value ) {
-		$map[ '{' . $key . '}' ] = (string) $value;
+	$text = (string) $text;
+	if ( ! str_contains( $text, '{' ) ) {
+		return $text;
 	}
+	$values = kitwp_token_map();
 	foreach ( $extra as $key => $value ) {
-		$map[ '{' . $key . '}' ] = (string) $value;
+		$values[ (string) $key ] = (string) $value;
 	}
-	return strtr( (string) $text, $map );
+	return kitwp_token_replace( $text, $values );
 }
 
 /**

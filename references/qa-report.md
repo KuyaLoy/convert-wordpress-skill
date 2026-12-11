@@ -51,6 +51,10 @@ developer agrees to first.
    dataLayer events, the tag hosts; the ads conversion request only on `/thank-you/`.
 3. Real phones (the developer): iOS Safari and Android Chrome: menu, pop-up, forms, call links.
 4. A quick visual pass at 1440, 768 and 390 on Home, one page per template, Contact and the thank-you page.
+5. Nova readiness: `python3 _plan/tools/report/nova-ready.py https://<domain> --profile <kit>/profile.local.json`
+   (add `--wp "wp @live" --user <Nova's login>` with WP-CLI) says OK: REST API, application passwords, the bridge's
+   recovery endpoint, the Administrator role. It never proves the connection; the lead confirms it
+   (`references/launch.md` > After the installer).
 
 ## Test leads
 
@@ -85,7 +89,9 @@ One PDF for the task tracker:
    one, the tracking task's requests, the test leads, the screenshots, next steps (with every placeholder still on the
    site as a client to-do: page, field, what to send; `references/build.md` > The seeder). `grep -n "\[\[" report.html`
    prints nothing when done (any shell: `python3 _plan/tools/report/text-check.py fill report.html` says OK).
-3. `node pdf.mjs report.html Final-Live-Check.pdf ../handover/How-to-Edit-Your-Website.pdf` (the editing guide
+3. The Nova row keeps the line "Nova: <lead> connects and confirms." (the lead's name, never a claim that Nova
+   works).
+4. `node pdf.mjs report.html Final-Live-Check.pdf ../handover/How-to-Edit-Your-Website.pdf` (the editing guide
    from the client pack appended; make it first: "The client pack" below).
 
 Plain language for the client: no phase or step numbers, no tool names, no internal notes.

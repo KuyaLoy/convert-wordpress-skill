@@ -33,11 +33,18 @@ then one line per finding: "<class>: <where>: <what>". Exit 1 when anything is f
   attribution    a kit theme without the attribution journey script (assets/attribution.js with the visits, engaged
                  time and page path), or a seeded form (_setup/seed/forms.json) whose lead email has no intent line
                  ([_<key>_intent]) or no "Where this lead came from" ([_<key>_source]) mail-tag
+  tokens         with --wp (WP-CLI): a {name} in a published post's content or custom fields that is not a global
+                 value (<prefix>_token_map(): built-ins, Theme Settings > Global values, the tokens filter); it
+                 shows on the page as typed. Only {lowercase_letters_digits_and_underscores} counts, so CSS, JSON
+                 and script braces are never flagged
 """
 import glob
 import json
 import os
 import re
+import shlex
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -65,12 +72,33 @@ KIT_FILES = {'includes/acf.php', 'includes/cleanup.php', 'includes/client-admin.
              'includes/forms-attribution.php', 'includes/forms-autoreply.php', 'includes/forms-controls.php',
              'includes/forms-lead-source.php', 'includes/forms-lead-record.php', 'includes/forms-lead-email.php',
              'includes/forms-local-mail.php', 'includes/forms-mail.php', 'includes/forms-portal.php',
-             'includes/forms-spam.php', 'includes/forms.php', 'includes/head.php', 'includes/helpers-maps.php',
+             'includes/forms-spam.php', 'includes/forms.php', 'includes/global-values.php', 'includes/head.php',
+             'includes/helpers-maps.php', 'includes/helpers-tokens.php',
              'includes/helpers.php', 'includes/media-svg.php', 'includes/media.php', 'includes/schema.php',
              'includes/seed-forms.php', 'includes/seed-media.php', 'includes/seed-menus.php',
              'includes/seed-pages.php', 'includes/seed-seo.php', 'includes/seed-settings.php', 'includes/seed.php',
              'includes/seo.php', 'includes/snapshot.php', 'template-parts/sections/lead-form.php'}
 KIT_MU = ('-environment.php', '-lead-source.php')
+# A global value token as typed in text (helpers-tokens.php: kitwp_token_tag() and kitwp_token_name()).
+TOKEN_NAME = r'[a-z0-9_]+'
+# Runs inside WordPress (wp eval), %s = the theme's map function: each published post of a type that shows on the
+# site (public types and reusable blocks, so not ACF's own field posts) with a {name} in its content or a custom
+# field that the map does not know, as facts only.
+TOKENS_PHP = (
+    'if ( ! function_exists( "%s" ) ) { echo "{\\"error\\":\\"the theme has no %s()\\"}"; return; }'
+    ' global $wpdb; $known = array_map( "strval", array_keys( %s() ) ); $found = [];'
+    ' $types = implode( ",", array_map( fn( $t ) => "\'" . esc_sql( $t ) . "\'", array_merge( array_values('
+    ' get_post_types( [ "public" => true ] ) ), [ "wp_block" ] ) ) );'
+    ' $where = "p.post_status = \'publish\' AND p.post_type IN ( $types )";'
+    ' $rows = array_merge( $wpdb->get_results( "SELECT p.ID AS id, p.post_title AS title, p.post_content AS text FROM'
+    ' {$wpdb->posts} p WHERE $where AND INSTR( p.post_content, \'{\' ) > 0" ), $wpdb->get_results( "SELECT p.ID AS'
+    ' id, p.post_title AS title, m.meta_value AS text FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID ='
+    ' m.post_id WHERE $where AND INSTR( m.meta_value, \'{\' ) > 0" ) );'
+    ' foreach ( $rows as $r ) { if ( preg_match_all( "/\\{(%s)\\}/", (string) $r->text, $m ) ) {'
+    ' foreach ( array_diff( array_unique( $m[1] ), $known ) as $n ) { $found[ $r->id . ":" . $n ] = [ "id" =>'
+    ' (int) $r->id, "title" => (string) $r->title, "name" => $n ]; } } }'
+    ' echo wp_json_encode( [ "unknown" => array_values( $found ) ] );'
+)
 SKIP_DIRS = ('node_modules', 'vendor', 'tests', '.git', 'acf-json', 'starter-removed', 'dist', 'build')
 
 
@@ -114,6 +142,12 @@ def find_theme(wp_root):
     return None
 
 
+def layouts_of(field):
+    """A flexible field's layouts: ACF JSON keeps them as a dict by layout key (the kit's builder too), or a list."""
+    lays = field.get('layouts') or []
+    return [x for x in (lays.values() if isinstance(lays, dict) else lays) if isinstance(x, dict)]
+
+
 def dev_word(text):
     # A {token} is fine when the instruction says what to do with it ("Write {phone} to show the number").
     m = DEV_WORDS.search(text)
@@ -140,7 +174,7 @@ def check_instructions(theme, out):
                     out.append(('instructions', os.path.basename(p),
                                 f'{label}: developer words ("{dev_word(text)}"): say it plainly'))
                 walk(f.get('sub_fields'), label)
-                for lay in f.get('layouts') or []:
+                for lay in layouts_of(f):
                     walk(lay.get('sub_fields'), f'{label} > {lay.get("label")}')
         walk(group.get('fields'), group.get('title', ''))
 
@@ -282,7 +316,7 @@ def check_tracking(theme, profile, out):
                 out.append(('tracking', os.path.basename(p), f'ACF tracking field "{f.get("name")}": tracking goes '
                             f'through {plugin} only, remove the field'))
             stack += list(f.get('sub_fields') or [])
-            for lay in f.get('layouts') or []:
+            for lay in layouts_of(f):
                 stack += list(lay.get('sub_fields') or [])
 
 
@@ -357,6 +391,36 @@ def check_attribution(theme, wp_root, out):
                         'mail-tag (the kit\'s lead-email.html)'))
 
 
+def check_tokens(theme, wp_root, wp, out, timeout=120):
+    """With --wp: every {name} in published content or custom fields that no global value replaces."""
+    found = None
+    for p in files(theme, ('.php',)):
+        found = re.search(r'^function\s+([a-z0-9]+_token_map)\s*\(', read(p), re.M)
+        if found:
+            break
+    if not found:
+        return  # a theme without global values (before cwp 2.1)
+    fn = found.group(1)
+    cmd = shlex.split(wp) if wp else ([shutil.which('wp')] if shutil.which('wp') else None)
+    if not cmd:
+        out.append(('tokens', 'WP-CLI', 'not checked: WP-CLI not found (pass --wp "wp" or "php <path>/wp-cli.phar")'))
+        return
+    try:
+        r = subprocess.run(cmd + [f'--path={wp_root}', 'eval', TOKENS_PHP % (fn, fn, fn, TOKEN_NAME)],
+                           capture_output=True, text=True, timeout=timeout, errors='replace')
+        data = json.loads(r.stdout.strip().splitlines()[-1])
+    except (OSError, subprocess.TimeoutExpired, ValueError, IndexError) as e:
+        out.append(('tokens', 'WP-CLI', f'not checked: WP-CLI gave no answer ({e.__class__.__name__})'))
+        return
+    if data.get('error'):
+        out.append(('tokens', 'WP-CLI', f'not checked: {data["error"]}'))
+        return
+    for x in data.get('unknown') or []:
+        out.append(('tokens', f'#{x.get("id")} {x.get("title") or "(no title)"}',
+                    f'unknown {{{x.get("name")}}}: shows as typed; add it in Theme Settings > Global values or fix '
+                    'the spelling'))
+
+
 def status(url):
     try:
         with urllib.request.urlopen(url, timeout=15) as r:
@@ -401,6 +465,8 @@ def main(argv):
     check_lead_storage(theme, wp_root, out)
     check_branding(theme, wp_root, opt.get('--url', ''), opt.get('--wp', ''), out)
     check_attribution(theme, wp_root, out)
+    if opt.get('--wp'):
+        check_tokens(theme, wp_root, opt['--wp'], out)
     if opt.get('--profile'):
         check_tracking(theme, opt['--profile'], out)
     if opt.get('--url'):

@@ -91,6 +91,9 @@ def f(kind, key, name, label, **o):
     elif kind == 'tab':
         base.update({'placement': o.pop('placement', 'top'), 'endpoint': 0, 'selected': 0})  # tabs across the top
         base['name'] = ''
+    elif kind == 'message':
+        base.update({'message': o.pop('message', ''), 'new_lines': 'wpautop', 'esc_html': 0})  # screen text only
+        base['name'] = ''
     elif kind == 'group':
         base.update({'layout': 'block', 'sub_fields': o.pop('sub_fields')})
     elif kind == 'repeater':
@@ -187,6 +190,25 @@ if LEADS_PORTAL:
          {'param': 'current_user_role', 'operator': '==', 'value': 'administrator'}]], menu_order=90,
         description='Leads portal (forms-portal.php). Administrators only.')
 
+# Global values (keep this tab in the Theme Settings group when the spec below is replaced): the rows
+# helpers-tokens.php reads (kitwp_token_custom()); global-values.php cleans each name on save and fills the message
+# with the built-in tokens from kitwp_token_builtins(), so the JSON holds no second list of them.
+def global_values_fields(g):
+    return [
+        g.tab('Global values'),
+        g.rep('global_values', 'Global values', [
+            g.text('name', 'Name', '', 'global_values', width=35,
+                   instructions='Lowercase letters, numbers and _ only. Write {name} in any text to show the value '
+                                'there.'),
+            g.text('value', 'Value', '', 'global_values', width=65,
+                   instructions='What {name} becomes on the site, for example a price or opening hours.')],
+            button='Add value',
+            instructions='Values used on many pages. Change one here and every page that uses it shows the new value.'),
+        g.any('message', 'global_values_builtin', 'Ready-made values',
+              message='The ready-made values (phone, email and more) are listed on Theme Settings > Site help.'),
+    ]
+
+
 # ---------------------------------------------------------------- EXAMPLE SPEC (replace with the site's model)
 # Theme Settings: the fields the kit's PHP reads (helpers.php, schema.php, forms.php) plus the 404 copy.
 g = G('ts')
@@ -248,6 +270,7 @@ groups[f'group_{KEY}_theme_settings'] = field_group(f'group_{KEY}_theme_settings
     g.text('e404_heading', 'Heading (H1)', '', width=75,
            instructions='The heading on the page visitors see when an address does not exist.'),
     g.area('e404_text', 'Text', '', rows=2, instructions='The text under that heading.'),
+    *global_values_fields(g),
 ], [[{'param': 'options_page', 'operator': '==', 'value': f'{KEY}-theme-settings'}]], style='seamless',
     description='Site-wide content (CONTENT-MODEL.md, Theme Settings).')
 

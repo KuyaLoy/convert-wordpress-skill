@@ -3,6 +3,7 @@ import glob
 import json
 import os
 import shutil
+import sys
 import tempfile
 import unittest
 
@@ -169,6 +170,89 @@ class LeadStorage(unittest.TestCase):
             mod.KIT_FILES, out = kit, []
             mod.check_lead_storage(path('assets', 'theme'), root, out)
             self.assertEqual(out, [])
+
+
+# A stand-in for WP-CLI: runs the eval code with PHP against these posts and custom field values (no database).
+FAKE_WP = r'''import subprocess, sys, tempfile
+stubs = r"""<?php
+class Rows { public $posts = 'wp_posts'; public $postmeta = 'wp_postmeta';
+	public function get_results( $sql ) {
+		$meta = str_contains( $sql, 'postmeta' );
+		$rows = $meta ? [ [ 7, 'Pricing', 'Day pass {price_day_pass}, {unknown_y}' ], [ 7, 'Pricing', 'a:1:{i:0;s:3:"{x";}' ] ]
+			: [ [ 5, 'Home', 'Call {phone}. <style>a{color:red}</style> {"a":1} {unknown_x} {Phone} {unknown_x}' ],
+				[ 6, 'About', '<script>var o = {a: 1}; if (x) {y()}</script> {price_day_pass}' ] ];
+		return array_map( fn( $r ) => (object) [ 'id' => $r[0], 'title' => $r[1], 'text' => $r[2] ], $rows );
+	} }
+$wpdb = new Rows();
+function wp_json_encode( $v ) { return json_encode( $v ); }
+function esc_sql( $v ) { return addslashes( $v ); }
+function get_post_types( $args ) { return [ 'post' => 'post', 'page' => 'page' ]; }
+function acme_token_map() { return [ 'phone' => '1', 'tel' => '1', 'price_day_pass' => '$25' ]; }
+"""
+code = sys.argv[-1]
+with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as fh:
+	fh.write(stubs + code)
+r = subprocess.run(['php', fh.name], capture_output=True, text=True)
+print(r.stdout + r.stderr)
+'''
+
+
+@unittest.skipUnless(shutil.which('php'), 'needs PHP')
+class Tokens(unittest.TestCase):
+    """2.1: with --wp, a {name} in published content or custom fields that no global value replaces is named."""
+
+    def wp(self, root):
+        script = os.path.join(root, 'fake-wp.py')
+        with open(script, 'w', encoding='utf-8') as fh:
+            fh.write(FAKE_WP)
+        return f'"{sys.executable.replace(os.sep, "/")}" "{script.replace(os.sep, "/")}"'
+
+    def token_lines(self, root, *extra):
+        r = run('scripts/report/self-check.py', root, '-v', *extra)
+        return r, [line for line in r.stdout.splitlines() if line.startswith('tokens: ')]
+
+    def kit_site(self):
+        root = site(False)
+        with open(os.path.join(root, 'wp-content', 'themes', 'acme', 'includes', 'config.php'), 'a',
+                  encoding='utf-8') as fh:
+            fh.write("function acme_token_map() {\n\treturn [];\n}\nacme_token_map();\n")
+        return root
+
+    def test_unknown_tokens_named_once_per_post(self):
+        root = self.kit_site()
+        r, lines = self.token_lines(root, '--wp', self.wp(root))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn('tokens', r.stdout.splitlines()[0])
+        self.assertEqual([line.split(': shows')[0] for line in lines],
+                         ['tokens: #5 Home: unknown {unknown_x}', 'tokens: #7 Pricing: unknown {unknown_y}'], r.stdout)
+
+    def test_only_with_wp_and_a_theme_with_the_map(self):
+        root = self.kit_site()
+        self.assertEqual(self.token_lines(root)[1], [])  # no --wp: not run
+        plain = site(False)
+        self.assertEqual(self.token_lines(plain, '--wp', self.wp(plain))[1], [])  # no <prefix>_token_map(): skipped
+
+    def test_wp_cli_without_an_answer(self):
+        root = self.kit_site()
+        lines = self.token_lines(root, '--wp', 'missing-wp-command-for-test')[1]
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith('tokens: WP-CLI: not checked:'), lines)
+
+
+class FlexibleLayouts(unittest.TestCase):
+    """2.1: ACF JSON keeps flexible layouts as a dict by key (the kit's builder too); the self-check walks them."""
+
+    def test_layouts_as_a_dict(self):
+        root = site(False)
+        with open(os.path.join(root, 'wp-content', 'themes', 'acme', 'acf-json', 'group_flex.json'), 'w',
+                  encoding='utf-8') as fh:
+            json.dump({'title': 'Page', 'fields': [{'label': 'Sections', 'name': 'ps', 'type': 'flexible_content',
+                       'instructions': 'The page, section by section.', 'layouts': {'layout_x': {
+                           'label': 'Hero', 'sub_fields': [{'label': 'H1', 'name': 'h1', 'type': 'text',
+                                                            'instructions': ''}]}}}]}, fh)
+        r = run('scripts/report/self-check.py', root, '-v')
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('instructions: group_flex.json: Page > Sections > Hero > H1: no instructions', r.stdout)
 
 
 if __name__ == '__main__':

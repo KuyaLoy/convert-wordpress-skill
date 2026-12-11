@@ -150,6 +150,16 @@ changes.
 - After DNS moves: run AutoSSL again (cPanel > SSL/TLS Status) and check the new certificate covers the apex and
   www. An old `_acme-challenge` TXT record left in the zone breaks the wildcard check ("Incorrect TXT record"):
   remove it.
+- **Nova readiness** (Nova is the company's AI; it connects through the profile's bridge plugin):
+  `python3 _plan/tools/report/nova-ready.py https://<domain> --profile <kit>/profile.local.json`, with
+  `--wp "<WP-CLI command>" --user <Nova's login>` when WP-CLI runs on the host. It only reads (GET, no login): the
+  REST API, application passwords, the bridge's recovery endpoint and the user's role. The go-live report gets the
+  line "Nova: <lead> connects and confirms." The skill never installs or connects Nova and never says Nova works:
+  only the lead can tell. When the lead reports the connection fails although the plugin is active: look in
+  WordPress first (the security plugin's settings, such as Wordfence's option that disables application passwords;
+  a `wp_is_application_passwords_available` filter; the user's role), then hosting (a WAF or ModSecurity rule
+  blocking `/wp-json`, an `Authorization` header the server strips). A fix that needs a hosting change: draft a
+  short client notice for the lead's OK; it is never sent without that OK.
 - Then live QA (`references/qa-report.md`).
 - Rollback when a check fails and cannot be fixed quickly: move the WordPress files out, move the old site back,
   restore the old `.htaccess`. A static site needs no database, so it is back at once.

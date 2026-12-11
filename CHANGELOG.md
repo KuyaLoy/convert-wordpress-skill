@@ -5,6 +5,43 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-11
+
+Global values and Nova readiness (the dev meeting, 11 Dec 2026). A value shown in more than one place (phone, email,
+a price, the hours) is written once in Theme Settings and shown everywhere through a token, `{phone}`, so SEO and
+editors never type it page by page. Nova, the company's AI, connects to a live site through application passwords
+and the REST API, which security plugins and hosts often block: the go-live now checks both, and only the lead says
+whether the connection works.
+
+### Added
+
+- `assets/theme/includes/helpers-tokens.php`: `kitwp_token_map()`, the one place for every token name (built-ins in
+  `kitwp_token_builtins()`: phone, tel, email, year, legal_name, company_number, registration; custom values from
+  Theme Settings). A built-in wins over a custom value of the same name; an unknown token stays as typed.
+  `kitwp_tokens( $text, $extra )` keeps its signature and its `kitwp_tokens` filter.
+- `assets/theme/includes/global-values.php`: tokens render on the front end in post content, widgets, Yoast titles,
+  descriptions and social text, and ACF text, textarea and WYSIWYG values (HTML values escaped). Theme Settings >
+  Global values: a repeater (name + value) any editor can add to; names save as lowercase a-z, 0-9 and _. A "Site
+  help" page under Theme Settings lists the live tokens with five short how-tos; the dashboard widget links to it.
+- `scripts/acf/build_field_groups.py`: the Global values tab (repeater and the built-in list, filled from PHP).
+- `scripts/report/self-check.py`: class `tokens` (with `--wp`): a `{name}` in published content (public post types,
+  reusable blocks) that is not a global value.
+- `assets/theme/AGENTS.md` > Global values: AIs use the token, never the typed value; every built-in listed (a test
+  keeps it in step with the map).
+- `scripts/report/nova-ready.py <url> [--wp] [--user] [--profile]`: read-only, no credentials: the REST API answers;
+  the REST index offers application passwords (missing: names the likely cause: no HTTPS, Wordfence or another
+  security plugin, a `wp_is_application_passwords_available` filter); the Nova Bridge recovery endpoint is reachable;
+  with `--wp` and `--user`, the user is an Administrator. Last line: "Nova: <lead> connects and confirms." It never
+  claims the connection.
+- `references/launch.md`, `references/qa-report.md`, the report template and the runbook: the Nova readiness step and
+  line; a refused connection is looked for in WordPress first, then hosting, with a client notice drafted for the
+  lead's OK when hosting must change.
+- Tests: `test_global_values.py` (a PHP harness), `test_nova_ready.py` (a local server), new self-check cases.
+
+### Fixed
+
+- `self-check.py --wp` crashed on any site with flexible content (ACF JSON keeps layouts as a dict); it reads both.
+
 ## [0.16.0] - 2026-12-11
 
 The lead email follows the company's new attribution standard: it says how ready the lead is and what the visitor

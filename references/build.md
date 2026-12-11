@@ -97,9 +97,16 @@ again. Fields replace content, never structure, classes or order.
   menu, Footer, pop-up or sticky bar, 404...), plus the kit's **Leads portal** group when the profile names a portal (the portal's
   address and password, administrators only: `references/forms-email.md`): keep it when the example spec is
   replaced. Anything on two or more pages lives here, with tokens (`{phone}`,
-  `{tel}`, `{email}`, `{year}`, `{legal_name}`, `{company_number}`, `{registration}`, more through the
-  `kitwp_tokens` filter). Its defaults are the static copy. `kitwp_setting()` reads by field key, so a setting
-  nobody saved still renders 1:1.
+  `{tel}`, `{email}`, `{year}`, `{legal_name}`, `{company_number}`, `{registration}`). Its defaults are the static
+  copy. `kitwp_setting()` reads by field key, so a setting nobody saved still renders 1:1.
+- **Global values** (tokens): `kitwp_token_map()` (`includes/helpers-tokens.php`) is the one list of every
+  `{name}`: the built-ins above, the rows of the Theme Settings **Global values** tab (repeater `global_values`,
+  name and value; the name is saved as lowercase letters, numbers and `_`; keep the tab when the example spec is
+  replaced) and the `kitwp_tokens` filter (name => value). A built-in wins over a row of the same name; an unknown
+  token stays as typed. `includes/global-values.php` replaces them on the front end only (not wp-admin, not REST
+  edit context) in post content, widgets, ACF text/textarea/WYSIWYG (values escaped) and the Yoast title,
+  description, Open Graph and X tags (plain text). The client's **Site help** page (Theme Settings > Site help,
+  linked from the dashboard) lists the live tokens and values. `self-check.py --wp` names unknown tokens per post.
 - **Fields a non-technical client can use** (the developer's rule): follow the source's content model (its content
   files or types: a heading, a paragraph, an image, a button, a list), not its rendered HTML. One field per real
   piece of content; a paragraph with bold words or links is one text box (Bold and Link only) printed with the
@@ -291,7 +298,8 @@ copied source markup, which stays).
 |---|---|
 | Theme Settings value | `kitwp_setting( 'name' )`, `kitwp_opt( 'name', $fallback )` |
 | Phone shown / for tel: | `kitwp_phone()`, `kitwp_tel()` |
-| Tokens in copy | `kitwp_tokens( $text, $extra )` |
+| Tokens in copy | `kitwp_tokens( $text, $extra )` (raw: escape it), `kitwp_tokens_html( $html )` (values escaped) |
+| Every token and value | `kitwp_token_map()` |
 | Short copy with inline HTML | `kitwp_inline( $html )`, `kitwp_html( $tag, $html, $class )` |
 | Repeater or flexible rows | `kitwp_rows( get_field( 'x' ) )` |
 | Raw title | `kitwp_title( $post )` |
