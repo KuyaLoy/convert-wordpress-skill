@@ -270,6 +270,12 @@ const thanks = page(b, 'https://example.org/thank-you/');
 const refresh = page(b, 'https://example.org/thank-you/');
 out.intent = { hidden: p.hidden(), dl: thanks.window.dataLayer, refresh: refresh.window.dataLayer || [],
   next: page(b, 'https://example.org/').fields() };
+
+b = browser();  // a touch kept by 0.9.9 (source, medium, campaign under its own key) carries over once
+b.local.setItem('kitwp_attr_first', JSON.stringify({ t: clock - 10 * DAY, source: 'google', medium: 'cpc',
+  campaign: 'Spring-Sale', landing: 'https://example.org/offer/', referrer: '' }));
+p = page(b, 'https://example.org/');
+out.old = { fields: p.fields(), left: [b.local.getItem('kitwp_attr_first'), b.session.getItem('kitwp_attr_first')] };
 console.log(JSON.stringify(out));
 '''
 CASES = [('https://example.org/?gclid=TEST', '', 'Paid Search (Google Ads)'),
@@ -363,6 +369,13 @@ class Journey(unittest.TestCase):
         self.assertEqual(got['refresh'], [])  # a refresh pushes nothing
         nxt = got['next']  # the enquiry starts a new journey and is remembered
         self.assertEqual((nxt['visits'], nxt['pages_viewed'], len(nxt['previous_enquiries'])), (1, 1, 1))
+
+    def test_a_touch_kept_by_099_keeps_its_campaign(self):
+        got = self.out['old']['fields']
+        self.assertEqual((got['utm_source'], got['utm_medium'], got['utm_campaign']), ('google', 'cpc', 'Spring-Sale'))
+        self.assertEqual((got['first_source'], got['first_campaign'], got['first_landing_page']),
+                         ('google', 'Spring-Sale', 'https://example.org/offer/'))
+        self.assertEqual(self.out['old']['left'], [None, None])  # the old keys are removed
 
 
 @unittest.skipUnless(shutil.which('php'), 'needs PHP')
@@ -463,6 +476,15 @@ class Record(unittest.TestCase):
         safe = attr('echo json_encode( array_map( "kitwp_attribution_csv_safe", [ "=1", "+1", "-1", "@a", "\\t1", '
                     '"\\r1", "ok", "a=1" ] ) );')
         self.assertEqual(safe, ["'=1", "'+1", "'-1", "'@a", "'\t1", "'\r1", 'ok', 'a=1'])
+
+    def test_the_forms_own_fields_are_guarded_too(self):
+        data = {'cfdb7_status': 'unread', 'your-name': '=HYPERLINK("https://evil.example","x")', 'phone': '+61 400 000 000',
+                'services': ['@SUM(1)', 'Drains'], 'quotecfdb7_file': '-plan.pdf'}
+        cols = attr(f'$GLOBALS["posted"] = {j(posted(dict(FULL)))}; '
+                    f'echo json_encode( kitwp_attribution_cfdb7( {j(data)} ) );')
+        self.assertEqual(cols['your-name'], '\'=HYPERLINK("https://evil.example","x")')
+        self.assertEqual((cols['phone'], cols['services']), ("'+61 400 000 000", ["'@SUM(1)", 'Drains']))
+        self.assertEqual((cols['cfdb7_status'], cols['quotecfdb7_file']), ('unread', '-plan.pdf'))  # CFDB7's own
 
 
 AUTO_STUBS = r'''

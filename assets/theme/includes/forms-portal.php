@@ -54,7 +54,8 @@ add_filter( 'acf/update_value/key=field_kitk_ts_leads_key', 'kitwp_leads_setting
 /**
  * Tracking fields a leads portal usually asks for: the form's page, the visitor's IP, Google Ads and Meta click IDs,
  * the lead record (kitwp_attribution_record(): the standard's eleven, channel, platform, intent score, the journey)
- * and the clean attribution (kitwp_attribution_fields(): utm_*, the ad click ids, first_*), all CSV-safe.
+ * and the clean attribution (kitwp_attribution_fields(): utm_*, the ad click ids, first_*). kitwp_leads_send() makes
+ * every value of the lead spreadsheet-safe.
  *
  * @param WPCF7_Submission $sub Submission.
  * @return array<string, string>
@@ -79,7 +80,7 @@ function kitwp_leads_tracking( $sub ) {
 		$url = (string) wp_get_referer();
 	}
 	$posted      = (array) $sub->get_posted_data();
-	$attribution = array_map( 'kitwp_attribution_csv_safe', kitwp_attribution_clean( $posted ) );
+	$attribution = kitwp_attribution_clean( $posted );
 	$tracking    = [
 		'source_url' => $url,
 		'ip_address' => $ip,
@@ -120,8 +121,9 @@ function kitwp_leads_allowed_fields( $form ) {
  * fires wpcf7_mail_sent or wpcf7_mail_failed for a submission (spam fires neither), and a request sends once. Off on
  * local, development and staging, so test submissions on a copy never reach the portal. Only the form's own fields
  * go, capped in length (kitwp_leads_allowed_fields()); files, consent, the honeypot and the fields in the
- * "kitwp_leads_skip_fields" filter (health details, dates of birth) stay out. A failure is logged with the status
- * only and never blocks the visitor.
+ * "kitwp_leads_skip_fields" filter (health details, dates of birth) stay out. Every value is spreadsheet-safe
+ * (kitwp_attribution_csv_safe()): the form's title and own fields, the tracking fields (gclid, fbp, fbc ...) and the
+ * lead record. A failure is logged with the status only and never blocks the visitor.
  *
  * @param WPCF7_ContactForm $form Contact form.
  * @return void
@@ -157,10 +159,13 @@ function kitwp_leads_send( $form ) {
 			$fields[ $name ] = mb_substr( $value, 0, $max, 'UTF-8' );
 		}
 	}
-	$lead = [
-		'form'            => $form->title(),
-		'idempotency_key' => wp_generate_uuid4(),
-	] + $fields + kitwp_leads_tracking( $sub );
+	$lead = array_map(
+		'kitwp_attribution_csv_safe',
+		[
+			'form'            => $form->title(),
+			'idempotency_key' => wp_generate_uuid4(),
+		] + $fields + kitwp_leads_tracking( $sub )
+	);
 	$kitwp_sent = true;
 	$res        = wp_remote_post(
 		$endpoint,

@@ -5,7 +5,7 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
-## 0.16.0 (unreleased)
+## [0.16.0] - 2026-12-11
 
 The lead email follows the company's new attribution standard: it says how ready the lead is and what the visitor
 did, not only the eleven-row table. Clients read the first lines; the old table of field names did not tell them
@@ -27,13 +27,14 @@ which lead to call first.
   30 minutes idle), engaged time (visible and active only, each gap at most 30 seconds), the last 20 page names (a
   reload is not a new page), device, the AIIMS Click Tracking plugin's clicks and earlier enquiries. The site's own
   host with or without www and config `referral_exclusions` are never a referrer. Stored touches from 0.9.9 to
-  0.15.x carry over once. Consent works as before.
+  0.15.x carry over once (a 0.9.9 touch's source, medium and campaign as `utm_*`). Consent works as before.
 - **One hidden field:** `assets/attribution-lead.js` posts it all as one `attribution` JSON field on every CF7 form
   (and the chat's post), so old forms need no new tags. The server checks it (allow-list, caps) and drops any plain
   attribution field posted on its own. `generate_lead` adds `lead_channel` and `intent_score`.
 - **The lead record:** CFDB7, the leads portal and a CRM keep the eleven posted names, then Lead Channel, Lead
   Platform, Intent Score, Visits, Engaged Seconds, Pages Viewed, Page Path, Device and Previous Enquiries. Every
-  value is spreadsheet-safe (no leading `=`, `+`, `-`, `@`).
+  value of a lead's CFDB7 row and portal payload is spreadsheet-safe (a leading `=`, `+`, `-`, `@` gets an
+  apostrophe), the form's own fields (name, phone, message) and the portal's gclid, fbp and fbc included.
 - **Auto-reply:** the name in "Hi <name>," is capped and never in the subject; three blocks, each left out when
   empty: the rating and a reviews link, up to four service links, the two newest posts (Theme Settings > Auto-reply,
   new). Mail (2) is seeded with "Exclude lines with blank mail-tags" on.
@@ -51,6 +52,7 @@ which lead to call first.
 - A site on the eleven-row table: `references/forms-email.md` > Upgrading a site on the 11-field block (copy the
   scripts, includes and two templates, paste the templates into each form, fill Theme Settings > Auto-reply, one
   TEST lead per form).
+- A site with the chat widget also copies `assets/chat-save.js`: the old one posts plain fields the server now drops.
 
 ## [0.15.0] - 2026-12-11
 

@@ -93,6 +93,16 @@ class PortalFields(unittest.TestCase):
         self.assertEqual((lead['google_ads_campaign_id'], lead['intent_score']), ('none', '0'))
         self.assertEqual(lead['page_path'], "'=cmd")  # spreadsheet-safe
 
+    def test_every_portal_value_is_spreadsheet_safe(self):
+        stubs = PORTAL_STUBS + STUBS.split('class Kit_CF7_Form', 1)[0]
+        body = ('$_SERVER = [ "REMOTE_ADDR" => "8.8.4.4" ]; $_COOKIE = [ "_fbp" => "=fbp", "_fbc" => "+fbc" ]; '
+                '$_REQUEST = [ "gclid" => "@g" ]; $GLOBALS["posted"] = kitwp_attribution_posted( [ "your-name" => '
+                '"=HYPERLINK(\\"https://evil.example\\",\\"x\\")", "notes" => "-1+1" ] ); '
+                'kitwp_leads_send( new Kit_Form() ); echo json_encode( $GLOBALS["posts"] );')
+        lead = php(self.FUNCS, body, stubs)[0]
+        self.assertEqual(lead['your-name'], '\'=HYPERLINK("https://evil.example","x")')
+        self.assertEqual((lead['notes'], lead['gclid'], lead['fbp'], lead['fbc']), ("'-1+1", "'@g", "'=fbp", "'+fbc"))
+
 
 JS_HARNESS = r'''
 const fs = require('fs'), vm = require('vm');

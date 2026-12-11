@@ -168,7 +168,8 @@
 			since = t;
 		}
 	}
-	// Before 0.16.0 the two touches had their own keys: carry them over once, then remove them.
+	// Before 0.16.0 the two touches had their own keys: carry them over once, then remove them. A touch kept by
+	// 0.9.9 has source, medium and campaign: as utm_*.
 	function migrate() {
 		var old = {};
 		['first', 'last'].forEach(function (k) {
@@ -176,6 +177,12 @@
 				old[k] = old[k] || get(s, 'kitwp_attr_' + k);
 				put(s, 'kitwp_attr_' + k, null);
 			});
+			var v = old[k];
+			if (v && v.source !== undefined && !v.utm_source) {
+				v.utm_source = v.source;
+				v.utm_medium = v.medium;
+				v.utm_campaign = v.campaign;
+			}
 		});
 		return old.first ? { first: old.first, last: old.last } : null;
 	}

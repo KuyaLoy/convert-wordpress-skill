@@ -53,12 +53,15 @@ function kitwp_attribution_columns() {
 
 /**
  * A text value made safe for a spreadsheet: a leading = + - @ tab or return would run as a formula when a CFDB7
- * export or the CRM's CSV is opened, so it gets a leading apostrophe.
+ * export or the CRM's CSV is opened, so it gets a leading apostrophe. A list: each of its values.
  *
- * @param string $value Value.
- * @return string
+ * @param string|array $value Value.
+ * @return string|array
  */
 function kitwp_attribution_csv_safe( $value ) {
+	if ( is_array( $value ) ) {
+		return array_map( __FUNCTION__, $value );
+	}
 	$value = (string) $value;
 	return preg_match( '/^[=+\-@\t\r]/', $value ) ? "'" . $value : $value;
 }
@@ -83,7 +86,8 @@ function kitwp_attribution_record( $posted ) {
 /**
  * Contact Form CFDB7 stores only the form's own tags (cfdb7_strict_keys): add the lead record as labelled columns,
  * the eleven in the standard's order, then the columns, HTML-escaped as CFDB7 escapes its own. The form's own
- * fields stay first; raw browser fields never go in.
+ * fields stay first; raw browser fields never go in. Every value in a lead's row is spreadsheet-safe: the form's own
+ * fields (name, phone, message ...) and the lead record; only CFDB7's stored file names are left as they are.
  *
  * @param array<string, mixed> $data What CFDB7 is about to store.
  * @return array<string, mixed>
@@ -93,6 +97,11 @@ function kitwp_attribution_cfdb7( $data ) {
 	$posted = $sub ? (array) $sub->get_posted_data() : [];
 	if ( ! is_array( $data ) || ! isset( $posted['lead_source'] ) ) {
 		return $data;
+	}
+	foreach ( $data as $key => $value ) {
+		if ( ! str_ends_with( (string) $key, 'cfdb7_file' ) ) {
+			$data[ $key ] = kitwp_attribution_csv_safe( $value );
+		}
 	}
 	$labels = kitwp_attribution_standard() + kitwp_attribution_columns();
 	$rows   = [];

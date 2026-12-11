@@ -70,8 +70,8 @@ static page (the parity SEO diff).
   (`tracking.plugin`), it is the only way: no ACF tracking fields or options page and no GTM in the theme
   (`self-check.py --profile` flags both); the plugin goes on live only and is filled from the tracking task.
 - Conversions fire on the thank-you page only; prove it with `track.mjs` on live. The kit pushes `generate_lead`
-  there once per sent form (`form_name`, `lead_source`, `lead_medium`; references/forms-email.md > Where the lead
-  came from): a GA4 or Ads tag can use it instead of the page view.
+  there once per sent form (`form_name`, `lead_source`, `lead_medium`, `lead_channel`, `intent_score`;
+  references/forms-email.md > Where the lead came from): a GA4 or Ads tag can use it instead of the page view.
 - Never inject GTM into a built Next.js page (hydration errors); in the Next source use `next/script`.
 - Campaign and landing page URLs never change.
 

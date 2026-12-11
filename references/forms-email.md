@@ -241,7 +241,8 @@ LEAD at 40 or more, WARM LEAD 20 to 39, NEW LEAD under 20 (the highest score the
 
 Contact Form CFDB7 (`cfdb7_before_save_data`), the leads portal and a CRM connector get the same eleven posted names
 as before, worked out on the server (an empty one is "none"; a CRM mapped to them keeps working), then the new
-columns. Every text value is spreadsheet-safe (a leading `=`, `+`, `-`, `@`, tab or return gets an apostrophe).
+columns. Every text value of a lead's CFDB7 row and portal payload is spreadsheet-safe (a leading `=`, `+`, `-`, `@`,
+tab or return gets an apostrophe), the form's own fields and the portal's gclid, fbp and fbc included.
 
 | Label | Posted name | Value |
 |---|---|---|
@@ -278,16 +279,17 @@ columns. Every text value is spreadsheet-safe (a leading `=`, `+`, `-`, `@`, tab
 
 ## Upgrading a site on the 11-field block
 
-A live site built with an older kit (0.9.9 to 0.15.x: the "Lead Attribution" table of eleven rows) is brought up
+A live site built with an older kit (0.12.0 to 0.15.x: the "Lead Attribution" table of eleven rows) is brought up
 to this format as its own task:
 
 1. Back up the theme, then copy from the kit over the theme's own copies (prefix swap only, as new-site.py does:
    `kitwp` to the site's prefix, `kitk` to its key): `assets/attribution.js`, `assets/attribution-lead.js` (new),
    `includes/forms-attribution.php`, `includes/forms-lead-source.php`, `includes/forms-lead-record.php` (new),
    `includes/forms-lead-email.php` (new), `includes/forms-autoreply.php` (new), `includes/forms-mail.php` and
-   `includes/forms-portal.php`; add the three new includes to `functions.php`'s list and the `KITWP_ATTRIBUTION`
-   constant to config.php, and copy the Theme Settings > Auto-reply fields (`build_field_groups.py`, then sync). A
-   site whose `forms-mail.php` was changed by hand: copy only the new mail-tag lines.
+   `includes/forms-portal.php`, and `assets/chat-save.js` on a site with the chat widget; add the three new includes
+   to `functions.php`'s list and the `KITWP_ATTRIBUTION` constant to config.php, and copy the Theme Settings >
+   Auto-reply fields (`build_field_groups.py`, then sync). A site whose `forms-mail.php` was changed by hand: copy
+   only the new mail-tag lines.
 2. Copy the two templates (`lead-email.html`, `autoreply-email.html`, prefix swap and the site's tokens) and paste
    each into every CF7 form's Mail and Mail (2) tab (Mail (2): "Exclude lines with blank mail-tags" on), or re-seed
    locally and push. Old forms need no new tags: the script adds the hidden field.

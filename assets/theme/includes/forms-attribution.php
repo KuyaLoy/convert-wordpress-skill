@@ -244,7 +244,6 @@ function kitwp_attribution_script_config() {
 		'pageNames'          => (object) $c['page_names'],
 		'referralExclusions' => array_values( (array) $c['referral_exclusions'] ),
 		'clickNames'         => (object) $c['click_names'],
-		'platforms'          => (object) $c['platforms'],
 		'aiHosts'            => (object) $c['ai_hosts'],
 		'searchHosts'        => array_values( (array) $c['search_hosts'] ),
 		'socialHosts'        => array_values( (array) $c['social_hosts'] ),
