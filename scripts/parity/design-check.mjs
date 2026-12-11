@@ -6,7 +6,7 @@
  *   node design-check.mjs --motion  [--routes=...]          transition and animation duration, delay and easing per
  *                                                           element against the source
  *   node design-check.mjs --long    [--routes=/kit-long-test-about/]   WordPress only: the long-content test page
- *                                                           (long-content.php) at 320 to 1920: page overflow, clipped text
+ *                                                           (long-content.php) at 390, 768, 1440: page overflow, clipped text
  *   node design-check.mjs --states --motion --long          all three; --all prints passing rows too
  *
  * Hosts: parity.config.json (REF=..., WP=... override). Settings and pass marks: design-check.config.json.

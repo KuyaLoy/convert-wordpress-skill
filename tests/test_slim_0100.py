@@ -70,6 +70,12 @@ CHANGED = {
     '360, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit':
         ('390, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit',
          '0.15.0: the phone width is 390'),
+    '(the page from `long-content.php make <route>` with every field long: no overflow, no clipped text from 320 to':
+        ('(the page from `long-content.php make <route>` with every field long: no overflow, no clipped text at 390, 768',
+         '0.15.0: long content at the three widths, like longWidths in design-check.config.json'),
+    '1920). States and motion at the end of each page; all three in each QA run from P2 on. The pass marks are in':
+        ('and 1440). States and motion at the end of each page; all three in each QA run from P2 on. The pass marks are in',
+         '0.15.0: the second half of the long-content line above'),
 }
 
 

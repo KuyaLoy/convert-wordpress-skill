@@ -123,8 +123,8 @@ the CWV items, no notices, no console errors > the section's board row `built`. 
 **Design checks** (numbers first, images only for failures; `references/build.md` > Design checks):
 `design-check.mjs --states` (hover, focus and the clicks PLAN.md lists: open menu, tabs, sliders, against the source
 in the same state), `--motion` (transition and animation duration, delay, easing against the source) and `--long`
-(the page from `long-content.php make <route>` with every field long: no overflow, no clipped text from 320 to
-1920). States and motion at the end of each page; all three in each QA run from P2 on. The pass marks are in
+(the page from `long-content.php make <route>` with every field long: no overflow, no clipped text at 390, 768
+and 1440). States and motion at the end of each page; all three in each QA run from P2 on. The pass marks are in
 `design-check.config.json` (defaults until the first real build sets the final ones).
 
 - Pages, not custom post types, so URLs stay at the root. Fixed templates where pages share a layout; one Flexible

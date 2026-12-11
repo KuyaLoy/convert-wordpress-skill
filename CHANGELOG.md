@@ -21,7 +21,8 @@ multiplied), and QA passes could wander outside the task; both made QA run long.
   breakpoint sweep (`breakpoints.mjs`) and reading diff images are a pixel-perfect pass, run only when the brief or
   the developer says pixel-perfect.
 - `scripts/parity/parity.config.json`: quick and full widths are 390, 768, 1440 (were six widths each);
-  `design-check.config.json` long-content widths 390, 768, 1440 (were 320 to 1920). Docs in `build.md`,
+  `design-check.config.json` long-content and state (menu) widths 390, 768, 1440 (were 320 to 1920, and 390 and
+  1440). Docs in `build.md`,
   `phase-steps.md`, `qa-report.md`, `agents.md`, the parity README and `parity.mjs` match; clones are checked at 390
   (was 360).
 - SKILL.md rule 14: screenshots are cropped failures and QA's one per page and width. "What each phase must prove"
