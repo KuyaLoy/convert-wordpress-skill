@@ -23,15 +23,17 @@ whether the connection works.
   descriptions and social text, and ACF text, textarea and WYSIWYG values (HTML values escaped). Theme Settings >
   Global values: a repeater (name + value) any editor can add to; names save as lowercase a-z, 0-9 and _. A "Site
   help" page under Theme Settings lists the live tokens with five short how-tos; the dashboard widget links to it.
+- Tokens also render in the kit's JSON-LD (`kitwp_schema_org`, `kitwp_schema_blocks`) and Yoast's schema graph.
 - `scripts/acf/build_field_groups.py`: the Global values tab (repeater and the built-in list, filled from PHP).
 - `scripts/report/self-check.py`: class `tokens` (with `--wp`): a `{name}` in published content (public post types,
   reusable blocks) that is not a global value.
 - `assets/theme/AGENTS.md` > Global values: AIs use the token, never the typed value; every built-in listed (a test
   keeps it in step with the map).
-- `scripts/report/nova-ready.py <url> [--wp] [--user] [--profile]`: read-only, no credentials: the REST API answers;
-  the REST index offers application passwords (missing: names the likely cause: no HTTPS, Wordfence or another
-  security plugin, a `wp_is_application_passwords_available` filter); the Nova Bridge recovery endpoint is reachable;
-  with `--wp` and `--user`, the user is an Administrator. Last line: "Nova: <lead> connects and confirms." It never
+- `scripts/report/nova-ready.py <url> [--wp] [--user] [--profile] [--recovery-path]`: read-only, no credentials:
+  the REST API answers; the REST index offers application passwords (missing: names the likely cause: no HTTPS,
+  Wordfence or another security plugin, a `wp_is_application_passwords_available` filter); the Nova Bridge recovery
+  endpoint is reachable (only when the profile or `--recovery-path` names it: the path stays in the lead's own
+  profile); with `--wp` and `--user`, the user is an Administrator. Last line: "Nova: <lead> connects and confirms." It never
   claims the connection.
 - `references/launch.md`, `references/qa-report.md`, the report template and the runbook: the Nova readiness step and
   line; a refused connection is looked for in WordPress first, then hosting, with a client notice drafted for the

@@ -399,7 +399,7 @@ def check_tokens(theme, wp_root, wp, out, timeout=120):
         if found:
             break
     if not found:
-        return  # a theme without global values (before cwp 2.1)
+        return  # a theme without global values (before cwp 0.17.0)
     fn = found.group(1)
     cmd = shlex.split(wp) if wp else ([shutil.which('wp')] if shutil.which('wp') else None)
     if not cmd:

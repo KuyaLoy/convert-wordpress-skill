@@ -37,7 +37,7 @@ FUNCS = [(HELPERS, n) for n in ('kitwp_opt', 'kitwp_phone', 'kitwp_tel', 'kitwp_
         [(TOKENS, n) for n in ('kitwp_token_tag', 'kitwp_token_name', 'kitwp_token_builtins', 'kitwp_token_custom',
                                'kitwp_token_map', 'kitwp_token_replace', 'kitwp_tokens_html')] + \
         [(GLOBAL, n) for n in ('kitwp_tokens_front', 'kitwp_tokens_front_html', 'kitwp_tokens_front_plain',
-                               'kitwp_global_value_name_save')]
+                               'kitwp_global_value_name_save', 'kitwp_tokens_deep', 'kitwp_tokens_schema')]
 SETTINGS = r'''
 $GLOBALS['settings'] = [
 	'phone_display' => '0400 000 000',
@@ -140,8 +140,17 @@ class Docs(unittest.TestCase):
             text = fh.read()
         for hook in ('the_content', 'widget_text', 'widget_text_content', 'widget_block_content', 'wpseo_title',
                      'wpseo_metadesc', 'wpseo_opengraph_title', 'wpseo_opengraph_desc', 'wpseo_twitter_title',
-                     'wpseo_twitter_description', "'text', 'textarea', 'wysiwyg'"):
+                     'wpseo_twitter_description', "'text', 'textarea', 'wysiwyg'", 'kitwp_schema_org',
+                     'kitwp_schema_blocks', 'wpseo_schema_graph'):
             self.assertIn(hook, text)
+
+    def test_schema_tokens_plain_and_deep(self):
+        got = php(r'''$block = [ '@type' => 'FAQPage', 'mainEntity' => [ [ 'name' => 'Price?',
+	'acceptedAnswer' => [ 'text' => 'Day pass {price_day_pass}, call {phone}. {unknown_x}' ] ] ], 'n' => 3 ];
+echo json_encode( kitwp_tokens_schema( $block ) );''')
+        data = got
+        self.assertEqual(data['mainEntity'][0]['acceptedAnswer']['text'], 'Day pass $25, call 0400 000 000. {unknown_x}')
+        self.assertEqual(data['n'], 3)
 
 
 class FieldGroup(unittest.TestCase):

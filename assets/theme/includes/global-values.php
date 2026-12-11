@@ -57,6 +57,39 @@ foreach ( [ 'wpseo_title', 'wpseo_metadesc', 'wpseo_opengraph_title', 'wpseo_ope
 unset( $kitwp_hook );
 
 /**
+ * Tokens in structured data on the front end: the kit's own JSON-LD (kitwp_schema_org, kitwp_schema_blocks) and
+ * Yoast's graph where a site turns it back on. Plain text: the JSON encoder escapes it.
+ *
+ * @param mixed $data A schema block, or any value inside one.
+ * @return mixed
+ */
+function kitwp_tokens_deep( $data ) {
+	if ( is_string( $data ) ) {
+		return kitwp_tokens( $data );
+	}
+	if ( is_array( $data ) ) {
+		foreach ( $data as $key => $value ) {
+			$data[ $key ] = kitwp_tokens_deep( $value );
+		}
+	}
+	return $data;
+}
+
+/**
+ * Hook wrapper for kitwp_tokens_deep(): front end only.
+ *
+ * @param mixed $data Schema data.
+ * @return mixed
+ */
+function kitwp_tokens_schema( $data ) {
+	return kitwp_tokens_front() ? kitwp_tokens_deep( $data ) : $data;
+}
+foreach ( [ 'kitwp_schema_org', 'kitwp_schema_blocks', 'wpseo_schema_graph' ] as $kitwp_hook ) {
+	add_filter( $kitwp_hook, 'kitwp_tokens_schema', 20 );
+}
+unset( $kitwp_hook );
+
+/**
  * Tokens in ACF text, textarea and WYSIWYG values on the front end, each value escaped.
  *
  * @param mixed $value Formatted value.

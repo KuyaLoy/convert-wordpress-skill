@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Nova readiness: what the live site must allow before Nova (the company's AI) can connect through its bridge plugin.
 
-    python3 nova-ready.py <url> [--wp "<WP-CLI command>"] [--user <login>] [--profile <kit>/profile.local.json] [-v]
+    python3 nova-ready.py <url> [--wp "<WP-CLI command>"] [--user <login>] [--profile <kit>/profile.local.json]
+                          [--recovery-path <path>] [-v]
 
 Read-only: GET requests only, no credentials sent, no login attempted. It never installs or connects Nova, and it
 cannot tell whether Nova's connection works: only the lead can, so the last line always hands that to the lead.
@@ -10,8 +11,9 @@ Line 1: "OK nova-ready: 0 found" or "FAIL nova-ready: <n> found (<classes>)"; th
   rest           /wp-json/ (then /?rest_route=/) does not answer the REST index (200, JSON with "namespaces")
   app-passwords  the REST index's "authentication" has no "application-passwords" (WordPress lists it only when
                  wp_is_application_passwords_available() is true)
-  recovery       the bridge's recovery endpoint answers 404, 403 or 5xx (default path below; the profile's
-                 extra_plugins entry that names a wp-content/...recover....php path wins)
+  recovery       the bridge's recovery endpoint answers 404, 403 or 5xx. Only when a path is given: --recovery-path,
+                 else the profile's extra_plugins entry that names a wp-content/...recover....php path; no path:
+                 "recovery: not checked" (not a finding). The path stays in the lead's own profile.
   role           with --wp and --user: the user lacks the Administrator role
   tls, timeout, connect   the site could not be reached at all (the other HTTP checks are skipped)
 -v also prints the checks that passed. The lead's name comes from the profile's "developer" (else "the lead").
@@ -28,7 +30,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-RECOVERY = 'wp-content/mu-plugins/aiims-nova-recovery/recover.php'
 RECOVERY_IN_TEXT = re.compile(r'wp-content/[\w./-]*recover[\w-]*\.php')
 UA = 'nova-ready-check'
 TIMEOUT = 15
@@ -135,16 +136,16 @@ def check_role(wp, user, out, ok):
 
 
 def read_profile(p):
-    """(lead name, recovery path) from the profile; defaults when missing."""
+    """(lead name, recovery path or None) from the profile; defaults when missing."""
     try:
         with open(p, encoding='utf-8') as fh:
             prof = json.load(fh)
     except (OSError, ValueError):
-        return 'the lead', RECOVERY
+        return 'the lead', None
     lead = str(prof.get('developer') or '').strip()
     if not lead or lead.lower().startswith('your name'):
         lead = 'the lead'
-    path = RECOVERY
+    path = None
     for entry in prof.get('extra_plugins') or []:
         m = RECOVERY_IN_TEXT.search(json.dumps(entry)) if isinstance(entry, dict) else None
         if m:
@@ -156,7 +157,7 @@ def read_profile(p):
 def main(argv):
     args = [a for a in argv if a != '-v']
     opt = {}
-    for k in ('--wp', '--user', '--profile'):
+    for k in ('--wp', '--user', '--profile', '--recovery-path'):
         if k in args:
             i = args.index(k)
             opt[k] = args[i + 1] if i + 1 < len(args) else ''
@@ -167,13 +168,17 @@ def main(argv):
     base = args[0].rstrip('/')
     if '://' not in base:
         base = 'https://' + base
-    lead, recovery = read_profile(opt['--profile']) if opt.get('--profile') else ('the lead', RECOVERY)
+    lead, recovery = read_profile(opt['--profile']) if opt.get('--profile') else ('the lead', None)
+    recovery = (opt.get('--recovery-path') or recovery or '').strip('/') or None
     out, ok, notes = [], [], []
     try:
         index = rest_index(base, out, ok)
         if index is not None:
             check_app_passwords(index, out, ok)
-        check_recovery(base, recovery, out, ok)
+        if recovery:
+            check_recovery(base, recovery, out, ok)
+        else:
+            notes.append('recovery: not checked (no path: --recovery-path or --profile)')
     except Unreachable as e:
         out.append((e.cls, base, e.what))
     if opt.get('--wp') and opt.get('--user'):

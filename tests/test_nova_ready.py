@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also runs as t
 from helpers import KIT, load, run  # noqa: E402
 
 TOOL = 'scripts/report/nova-ready.py'
-RECOVERY = '/wp-content/mu-plugins/aiims-nova-recovery/recover.php'
+RECOVERY = '/wp-content/mu-plugins/bridge-recovery/recover.php'  # any path: the real one stays in the profile
 CLAIM = re.compile(r'nova (is )?connected', re.I)
 
 
@@ -72,7 +72,8 @@ class NovaReady(unittest.TestCase):
         cls.wp = f'"{sys.executable}" "{fake}"'.replace('\\', '/')
         cls.profile = os.path.join(cls.tmp, 'profile.local.json')
         with open(cls.profile, 'w', encoding='utf-8') as fh:
-            json.dump({'developer': 'Dana'}, fh)
+            json.dump({'developer': 'Dana', 'extra_plugins': [{'name': 'Bridge', 'live_note': 'keep '
+                                                                 + RECOVERY[1:] + ' reachable'}]}, fh)
         cls.outputs = []
 
     @classmethod
@@ -120,8 +121,14 @@ class NovaReady(unittest.TestCase):
         self.assertIn('Wordfence', lines[1])
         self.assertIn('firewall/WAF', lines[1])
 
+    def test_recovery_only_with_a_path(self):
+        r, lines = self.check('ok', '-v')
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn('recovery: not checked (no path: --recovery-path or --profile)', lines)
+        self.assertFalse([x for x in lines if x.startswith('recovery: ok')])
+
     def test_recovery_missing(self):
-        r, lines = self.check('norecovery')
+        r, lines = self.check('norecovery', '--recovery-path', RECOVERY[1:])
         self.assertEqual(r.returncode, 1)
         self.assertEqual(lines[0], 'FAIL nova-ready: 1 found (recovery)')
         self.assertTrue(lines[1].startswith(f'recovery: {RECOVERY} answers 404: '), lines[1])

@@ -169,7 +169,7 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 - [ ] No lead forms on this site (site.json "forms" is empty): no test leads.
 <!-- /unless:forms -->
 - [ ] Real phones (iOS Safari, Android Chrome): menu, forms, call links.
-- [ ] `python3 _plan/tools/report/nova-ready.py https://{{LIVE_HOST}} --wp "wp @live" --user <Nova's login>` OK;
+- [ ] `python3 _plan/tools/report/nova-ready.py https://{{LIVE_HOST}} --profile <kit>/profile.local.json --wp "wp @live" --user <Nova's login>` OK;
       the report says "Nova: {{DEVELOPER}} connects and confirms." (the lead confirms it; never claimed).
 - [ ] PageSpeed Insights, mobile and desktop, on Home, one template page, Contact (numbers go in the report as they are).
 - [ ] Search Console: sitemap `sitemap_index.xml` submitted (whoever owns SEO).
