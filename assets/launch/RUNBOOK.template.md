@@ -156,9 +156,10 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 <!-- if:forms -->
 - [ ] One real test lead per form ({{FORMS_LIST}}) with the real submit button: lands on /thank-you/, the email
       arrives, every recipient "Accepted" in cPanel > Track Delivery. Open the first form's page with
-      `?gad_campaignid=123&gclid=TEST&utm_source=google`: its email's Lead Attribution table shows the eleven rows
-      in order with values (Lead Source "Google Ads", Campaign ID 123, Click ID TEST; CFDB7's columns too), a
-      plain visit's lead shows "Direct" and "none" rows, and GTM's preview shows `generate_lead` on /thank-you/.
+      `?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST`: its email starts with the intent line and
+      shows Source "Paid Search (Google Ads)", Campaign "Test" and what the visitor did (CFDB7's eleven columns and
+      the new ones too), a plain visit's lead shows Source "Direct", and GTM's preview shows `generate_lead` on
+      /thank-you/ with `lead_channel` and `intent_score`.
       Both emails are the branded template, with the agency badge linked.
 <!-- if:portal -->
       Each test lead also shows in the leads portal's form counts.

@@ -2,8 +2,9 @@
 
 Read this in P3. The code is the theme's `includes/forms.php` (CF7 setup, ids, redirect) with one file per job:
 `forms-controls.php` (tag markup), `forms-spam.php` (honeypot, reCAPTCHA), `forms-mail.php` (mail tags, branded
-mail), `forms-local-mail.php` (local capture) and `forms-portal.php` (the leads portal); the seed files are `_setup/seed/forms.json`,
-`quote-form.txt`, `chat-form.txt` and `lead-email.html`.
+mail), `forms-autoreply.php` (the auto-reply's blocks), `forms-attribution.php` and `forms-lead-*.php` (where the
+lead came from), `forms-local-mail.php` (local capture) and `forms-portal.php` (the leads portal); the seed files are
+`_setup/seed/forms.json`, `quote-form.txt`, `chat-form.txt`, `lead-email.html` and `autoreply-email.html`.
 
 ## Contents
 
@@ -15,7 +16,7 @@ mail), `forms-local-mail.php` (local capture) and `forms-portal.php` (the leads 
 - Spam: honeypot and reCAPTCHA v3
 - The chat widget through CF7's REST endpoint
 - Where the lead came from (form attribution)
-- Upgrading a kit site to the attribution standard
+- Upgrading a site on the 11-field block
 - Form layout
 - The leads portal
 - Where leads are stored: CFDB7 only
@@ -64,8 +65,10 @@ form uses such names.
   one table row per field, "Exclude lines with blank mail-tags" on, field values escaped, the message with line
   breaks kept.
 - Special mail tags for what CF7 cannot know: `[_<key>_subject]`, `[_<key>_preheader]`, `[_<key>_tel]`,
-  `[_<key>_email]`, `[_<key>_when]`, `[_<key>_via]`, `[_<key>_page]`, `[_<key>_received]`, `[_<key>_logo]`,
-  `[_<key>_site]`, `[_<key>_year]` (`kitwp_lead_special_tags()`).
+  `[_<key>_email]`, `[_<key>_when]`, `[_<key>_via]`, `[_<key>_logo]`, `[_<key>_site]`, `[_<key>_year]`, the
+  attribution's `[_<key>_intent]` and `[_<key>_source]` (below), the auto-reply's `[_<key>_name]`,
+  `[_<key>_rating]`, `[_<key>_services]`, `[_<key>_posts]` (`kitwp_lead_special_tags()`). `[_<key>_page]` and
+  `[_<key>_received]` still work for an older template.
 - Reply-To `[email]` only when the visitor gave a valid email.
 - **Delivery:** ONE HTML part, no attachments, the logo by URL. CF7 adds a plain-text part, so the theme clears
   `AltBody` at `phpmailer_init` priority 20, and sets the envelope sender and a Message-ID on the site's domain.
@@ -80,8 +83,14 @@ form uses such names.
 seeder refuses an email file that is not a full HTML document and reports a form that has no auto-reply.
 
 - The visitor gets an auto-reply (CF7 Mail (2)) in the **same branded HTML template** as the lead email
-  (`autoreply-email.html`: logo header, "Hi [_<key>_name],", the thank-you line, the client's phone and email,
-  sign-off). Never CF7's plain-text default: it reads as an afterthought next to the branded lead email.
+  (`autoreply-email.html`: logo header, "Hi [_<key>_name]," (at most 40 characters; the name never goes in the
+  subject), the thank-you line, the client's phone and email, the value blocks, sign-off). Never CF7's plain-text
+  default: it reads as an afterthought next to the branded lead email.
+- **Value blocks**, each one template line, left out when it has nothing to show ("Exclude lines with blank
+  mail-tags" is on for Mail (2) too): `[_<key>_rating]` the rating as plain text and a "Read our reviews" link
+  (Theme Settings > Auto-reply "Rating line", "Reviews link"; no widget, script or review count: an email runs no
+  JavaScript), `[_<key>_services]` up to four service links ("Services in the reply"), `[_<key>_posts]` the two
+  newest published posts at send time ("Show the newest posts", on by default; nothing when the site has no posts).
   forms.json per form: `autoreply_file`, `autoreply_subject`, `autoreply_to` (`[email]`; the referral-style form
   that has `referrerEmail` uses that), `autoreply_reply_to` (the client's inbox). "Use HTML content type" on.
 - **Agency badge in both footers, always:** every form's lead email and auto-reply use the branded HTML template
@@ -130,82 +139,164 @@ seeder refuses an email file that is not a full HTML document and reports a form
 ## Where the lead came from (form attribution)
 
 The company attribution standard, on every lead form on every page and landing page by default, no plugin,
-nothing to set up (`includes/forms-attribution.php`, `includes/forms-lead-source.php`, `assets/attribution.js`).
-Every lead carries these eleven fields, with these labels, in this order, in the lead email, the CFDB7 columns, the
-leads portal and the CRM mapping:
+nothing to set up: `assets/attribution.js` (the record) and `assets/attribution-lead.js` (the forms' field and
+`generate_lead`) in the browser; `includes/forms-attribution.php` (checks), `forms-lead-source.php` (settings,
+channel, intent, the eleven), `forms-lead-record.php` (CFDB7, portal) and `forms-lead-email.php` (the email) on the
+server. Every setting lives once, in PHP (`kitwp_attribution_config()`, overridden per site by config.php
+`KITWP_ATTRIBUTION` or the `kitwp_attribution_config` filter); the browser gets the same lists and weights.
 
-| # | Label | Posted name | Value |
-|---|---|---|---|
-| 1 | Lead Source | `lead_source` | The latest touch in words (below) |
-| 2 | Google Ads Campaign ID | `google_ads_campaign_id` | `gad_campaignid`, else `utm_id`, else numeric `utm_campaign` |
-| 3 | Google Click ID | `google_click_id` | `gclid` |
-| 4 | Landing Page | `landing_page` | The latest touch's first page, with its query string |
-| 5 | Referrer | `referrer` | The other site that sent the latest touch (host and path) |
-| 6 | Lead Source Date | `lead_source_date` | The latest touch's date, YYYY-MM-DD in the site's time zone |
-| 7 | Form Submitted From | `form_submitted_from` | The page the form was sent from |
-| 8 | First Touch Source | `first_touch_source` | The first visit in words |
-| 9 | First Visit Date | `first_visit_date` | YYYY-MM-DD in the site's time zone |
-| 10 | First Touch Landing Page | `first_touch_landing_page` | With its query string |
-| 11 | First Touch Referrer | `first_touch_referrer` | Host and path |
+The lead email, under the form's details (`lead-email.html`):
 
-An empty value is "none", never a dropped row. The other captured values (utm_source, utm_medium, utm_campaign,
-utm_term, utm_content, utm_id, gbraid, wbraid, fbclid, msclkid) follow as extra rows only when present; the first
-visit's only when they differ from the latest touch's ("First Touch UTM Source"). In words: Google Ads (gclid,
-gbraid, wbraid or gad_campaignid), Microsoft Ads (msclkid), else "utm_source / utm_medium", else "Facebook /
-Instagram" (fbclid), else "Google search", "Bing search", "Yahoo search", "DuckDuckGo search" or "<site> (link)",
-else "Direct". No page-script data at all: Lead Source "Not recorded".
+```
+HOT LEAD · Intent 45/100                                   [_<key>_intent], first line of the email
 
-- **Browser, first party only:** two visits: the **first visit** (kept `KITWP_ATTRIBUTION_DAYS`, 90; 0 = this visit
-  only, for a site whose consent rules allow no stored data before consent) and the **latest campaign visit** (the
-  last one that came with campaign tags, an ad click id or from another website; the latest touch, else the first
-  visit). Each: the campaign tags, the click ids, `gad_campaignid`, its first page (with its query, without any
-  parameter whose value holds an "@": an email address never goes in), the site that sent it, its time (UTC).
-  Nothing leaves the browser until the visitor sends a form; nothing goes to a third party.
-- **Consent:** with a consent banner, the first visit goes to localStorage only after the visitor accepts (ads or
-  analytics, as the banner defines); until then, and after a decline, only this visit is kept (sessionStorage,
-  gone with the visit), and a decline removes the stored visits. `KITWP_ATTRIBUTION_CONSENT` "auto" reads Google
-  Consent Mode from the dataLayer; "banner" for a banner without Consent Mode, which calls
-  `window.kitwpConsent(true | false)` when the visitor chooses and on each page with the stored choice; "none": no
-  banner, stored as above.
-- **Hidden fields on every CF7 form** (the chat's post too): the latest campaign visit as `utm_*`, the click ids,
-  `gad_campaignid`, `landing_page`, `referrer`, `last_seen`; the first visit as `first_source` ... `first_content`,
-  `first_id`, `first_gclid` ... `first_msclkid`, `first_gad_campaignid`, `first_landing_page`, `first_referrer`,
-  `first_seen`. Times: "YYYY-MM-DD HH:MM" UTC.
-- **Checked on the server** as CF7 reads the post (`wpcf7_posted_data`): only those names, scalar, cleaned, capped
-  (1000 for landing pages, 500 for referrers, 16 for the times, 200 for the rest), http(s) addresses only; the rest
-  is dropped. Then the server works out the eleven (a posted standard name is always replaced). Without JavaScript
-  the form page's own address (the Referer) still gives its campaign tags and click ids. Reporting only: never
-  used to decide anything about a lead.
-- **Everywhere the lead goes:** the lead email's **Lead Attribution** table under the details (`[_kitk_source]`):
-  a title row in the email's brand colour (`KITWP_BRAND_COLOUR`; its text black or white, whichever has the higher
-  contrast; not a colour: #28292D with white), the eleven rows, then the extra rows; the plain-text form has the
-  same "Label: value" lines. Contact Form CFDB7 stores the eleven as labelled columns in the same order, then the
-  extra rows (`cfdb7_before_save_data`, values from the CF7 submission: CFDB7 keeps only the form's own tags by
-  default, so hidden fields added by script never reach it alone; the raw browser fields stay out). A leads
-  portal and a CRM connector get the posted names. The dataLayer gets `generate_lead` on /thank-you/, once per
-  sent form, with `form_name` (the CF7 form's title), `lead_source` and `lead_medium`. A refresh pushes nothing.
+Where this lead came from                                   [_<key>_source]
+Source: Paid Search (Google Ads)
+Campaign: Acme-Generic
+Keyword: emergency plumber                                  only when set
+Ad: Banner-A                                                utm_content, paid channels only
+Landing page: https://example.com/offer/?utm_source=...    full address; a link only on the site's own host
+Referral URL: https://www.example.org/list                  whenever there is a referrer, plain text
+First visit: 26 Nov (12 days ago) via Organic Search        only when it differs from the latest touch
+
+What they did
+3 visits · 6m 40s engaged · 7 pages
+Path: Home → Services → Pricing → About → Reviews → Contact +1 more
+Device: Mobile
+Clicked: Phone, Directions                                  only with click data
+Sent from: Contact page (Quote form) · Tue 9 Dec, 2:14 pm   the site's time zone
+Previous enquiry: 2 Dec                                     only when there is one
+```
+
+The form's own rows come first (no "Page" or "Received" row: Sent from says both). Each section has a title row in
+the email's brand colour (`KITWP_BRAND_COLOUR`; its text black or white, whichever reads better) over label and
+value rows in the details table's style; a row with no value is left out; plain text gets "Label: value" lines. No
+page-script data (JavaScript off, blocked storage): "Where" says "Not recorded" once, "What they did" keeps Sent from.
+The full landing address carries every UTM and click id, so they are not separate rows.
+
+**Channel** (the Source line; checked top to bottom, the first match wins), from the latest touch (else the first):
+
+| Order | Channel | Rule |
+|---|---|---|
+| 1 | Paid Search | gclid, gbraid, wbraid or msclkid present, or utm_medium is cpc or ppc |
+| 2 | Paid Social | fbclid, ttclid or li_fat_id present, or utm_medium is paid_social |
+| 3 | Email | utm_medium is email |
+| 4 | AI Assistant | Referrer is chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com or claude.ai |
+| 5 | Organic Search | Referrer is a search engine (Google, Bing, DuckDuckGo, Yahoo) |
+| 6 | Organic Social | Referrer is a social site (facebook, instagram, linkedin, tiktok, x, youtube) |
+| 7 | Other campaign | Any other UTM present |
+| 8 | Referral | Any other external referrer |
+| 9 | Direct | No referrer and no parameters |
+
+The platform in brackets comes from the click id: gclid, gbraid, wbraid = Google Ads; fbclid = Meta; msclkid =
+Microsoft Ads; ttclid = TikTok Ads; li_fat_id = LinkedIn Ads (an AI Assistant shows its name, an Other campaign its
+utm_source). The site's own host (with or without www) and config `referral_exclusions` (a booking or payment site)
+are never a referrer.
+
+**Intent score** (0 to 100; starts at 0, capped at 100; config `intent_weights`, `intent_words`, `message_fields`):
+
+| Signal | Points |
+|---|---|
+| Engaged time 2 to 5 min | +10 |
+| Engaged time over 5 min | +20 |
+| 3 to 5 pages viewed | +5 |
+| 6 or more pages viewed | +10 |
+| 2nd visit | +10 |
+| 3rd visit or later | +15 |
+| Message over 100 characters | +10 |
+| Message mentions timing or budget ("this week", "ASAP", "$", "quote", "price", any case) | +10 |
+
+The message is the first of `message`, `your-message`, `msg` the form posts. Labels (config `intent_labels`): HOT
+LEAD at 40 or more, WARM LEAD 20 to 39, NEW LEAD under 20 (the highest score the defaults allow is 65).
+
+- **The journey script** (first party, browser only; nothing leaves the browser until the visitor sends a form,
+  nothing goes to a third party): one record, `kitwp_attr`. Two touches, the **first** and the **latest** that came
+  with campaign tags, an ad click id or from another website, each kept `KITWP_ATTRIBUTION_DAYS` (90) from its own
+  time, so a recent paid click survives an old first visit (0 = this visit only). Each holds the campaign tags, the
+  click ids, `gad_campaignid`, its landing page (with its query; parameters named for a person's details or holding
+  an "@" taken out), the other site that sent it (host and path) and its time (UTC). The journey since the last
+  enquiry: visits (a new one after 30 minutes idle or with a new touch), engaged time (only while the tab is visible
+  and the visitor is active: each gap between inputs counts at most 30 seconds), pages viewed and the last 20 page
+  names (the title without the site name, or config `page_names` by path, e.g. `'/our-prices-2025/' => 'Pricing'`;
+  a reload is not a new page), the device (mobile, tablet, desktop), the clicks the AIIMS Click Tracking plugin
+  reports (its `aiims:click` event, names from config `click_names`; only when that plugin is on) and the dates of
+  earlier enquiries from this browser. The thank-you page records the enquiry and starts a new journey. A site on
+  0.9.9 to 0.15.x keeps its stored touches (`kitwp_attr_first`, `kitwp_attr_last` are carried over once).
+- **Consent:** with a consent banner, the record goes to localStorage only after the visitor accepts (ads or
+  analytics, as the banner defines); until then, and after a decline, only this visit is kept (sessionStorage, gone
+  with the visit), and a decline removes the stored record. `KITWP_ATTRIBUTION_CONSENT` "auto" reads Google Consent
+  Mode from the dataLayer; "banner" for a banner without Consent Mode, which calls `window.kitwpConsent(true |
+  false)` when the visitor chooses and on each page with the stored choice; "none": no banner, stored as above.
+- **One hidden field on every CF7 form** (`attribution`, JSON; the chat's post too), filled on load, when a form is
+  first used and again as it is sent, so no form needs new tags. **Checked on the server** as CF7 reads the post
+  (`wpcf7_posted_data`): only the allow-listed names, cleaned, capped, http(s) addresses only; the raw JSON and any
+  attribution or record name posted on its own are dropped, so a forged plain field never wins. Without JavaScript
+  the form page's own address (the Referer) still gives its campaign tags and click ids. Reporting only: never used
+  to decide anything about a lead.
+- **The dataLayer:** `generate_lead` on /thank-you/, once per sent form, with `form_name` (the CF7 form's title),
+  `lead_source`, `lead_medium`, `lead_channel` and `intent_score` (worked out in the browser with the same rules and
+  weights). A refresh pushes nothing.
+
+### The lead record
+
+Contact Form CFDB7 (`cfdb7_before_save_data`), the leads portal and a CRM connector get the same eleven posted names
+as before, worked out on the server (an empty one is "none"; a CRM mapped to them keeps working), then the new
+columns. Every text value is spreadsheet-safe (a leading `=`, `+`, `-`, `@`, tab or return gets an apostrophe).
+
+| Label | Posted name | Value |
+|---|---|---|
+| Lead Source | `lead_source` | The channel with its platform ("Paid Search (Google Ads)"); no script data: "Not recorded" |
+| Google Ads Campaign ID | `google_ads_campaign_id` | `gad_campaignid`, else `utm_id`, else numeric `utm_campaign` |
+| Google Click ID | `google_click_id` | `gclid` |
+| Landing Page | `landing_page` | The latest touch's full landing address |
+| Referrer | `referrer` | The other site that sent the latest touch |
+| Lead Source Date | `lead_source_date` | YYYY-MM-DD in the site's time zone |
+| Form Submitted From | `form_submitted_from` | The page the form was sent from |
+| First Touch Source | `first_touch_source` | The first visit's channel |
+| First Visit Date | `first_visit_date` | YYYY-MM-DD in the site's time zone |
+| First Touch Landing Page | `first_touch_landing_page` | Full address |
+| First Touch Referrer | `first_touch_referrer` | Host and path |
+| Lead Channel, Lead Platform | `lead_channel`, `lead_platform` | "Paid Search", "Google Ads" |
+| Intent Score | `intent_score` | 0 to 100 |
+| Visits, Engaged Seconds, Pages Viewed | `visits`, `engaged_seconds`, `pages_viewed` | Numbers |
+| Page Path, Device, Previous Enquiries | `page_path`, `device`, `previous_enquiries` | Names joined by " → "; mobile, tablet or desktop; UTC times |
+
 - **The CRM or app:** on live, every lead form is mapped in the app the profile's connector plugin feeds
-  (`extra_plugins` entry with `"lead_forms": true`: the live plugin checklist has the box) with the eleven posted
-  names above; the TEST lead shows them there.
+  (`extra_plugins` entry with `"lead_forms": true`: the live plugin checklist has the box) with the posted names
+  above; the TEST lead shows them there.
 - **A WordPress site the kit did not build:** `python3 <kit>/scripts/launch/lead-source-plugin.py <out_dir>
   --brand '#rrggbb'` makes a must-use plugin from these same files (the loader and a `kitwp-lead-source/` folder):
-  copy both into `wp-content/mu-plugins/`. It adds the table where the Mail tab has `<!-- kitwp-lead-source -->`,
-  else before `</body>`, else at the end (a plain-text mail gets the rows as text), to the main email only; an error
-  leaves the email as it was. `--consent banner` for a banner without Consent Mode. Never on a kit-built site.
-- **Prove it:** open a form page with `?gad_campaignid=123&gclid=TEST&utm_source=google`, send a TEST lead: the
-  email's Lead Attribution table and CFDB7 show the eleven labels in order with values (Lead Source "Google Ads",
-  Campaign ID 123, Click ID TEST); a lead from a plain visit shows Lead Source "Direct" and "none" rows.
+  copy both into `wp-content/mu-plugins/`. Its scripts put the hidden field in every CF7 form; it adds the intent
+  line and the two sections where the Mail tab has `<!-- kitwp-lead-source -->`, else before `</body>`, else at the
+  end (a plain-text mail gets the rows as text), to the main email only; an error leaves the email as it was.
+  `--consent banner` for a banner without Consent Mode. Never on a kit-built site.
+- **Prove it:** open a form page with `?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST`, look at two
+  more pages, send a TEST lead: the email starts with the intent line; Source "Paid Search (Google Ads)", Campaign
+  "Test", the landing page linked; "What they did" counts the pages; CFDB7 shows the eleven columns in order (Lead
+  Source "Paid Search (Google Ads)", Google Click ID TEST) and the new ones. A lead from a plain visit shows Source
+  "Direct" and "none" in the record.
 
-## Upgrading a kit site to the attribution standard
+## Upgrading a site on the 11-field block
 
-A live site built with an older kit (0.9.9 to 0.11.x) is brought up to the standard as its own task, one step:
+A live site built with an older kit (0.9.9 to 0.15.x: the "Lead Attribution" table of eleven rows) is brought up
+to this format as its own task:
 
-1. Back up the theme, then copy from the kit over the theme's own copies (prefix swap only, as new-site.py does):
-   `includes/forms-attribution.php`, `includes/forms-lead-source.php`, `includes/forms-mail.php` and
-   `assets/attribution.js` (a site with the must-use plugin instead: run `lead-source-plugin.py` again and replace
-   both). A site whose `forms-mail.php` was changed by hand: copy only its `_kitk_source` line.
-2. PHPCS and `php -l` on the theme; then one TEST lead per form with the Prove-it address above: the email, CFDB7
-   and the CRM show the eleven rows. Old CFDB7 rows keep their old columns.
+1. Back up the theme, then copy from the kit over the theme's own copies (prefix swap only, as new-site.py does:
+   `kitwp` to the site's prefix, `kitk` to its key): `assets/attribution.js`, `assets/attribution-lead.js` (new),
+   `includes/forms-attribution.php`, `includes/forms-lead-source.php`, `includes/forms-lead-record.php` (new),
+   `includes/forms-lead-email.php` (new), `includes/forms-autoreply.php` (new), `includes/forms-mail.php` and
+   `includes/forms-portal.php`; add the three new includes to `functions.php`'s list and the `KITWP_ATTRIBUTION`
+   constant to config.php, and copy the Theme Settings > Auto-reply fields (`build_field_groups.py`, then sync). A
+   site whose `forms-mail.php` was changed by hand: copy only the new mail-tag lines.
+2. Copy the two templates (`lead-email.html`, `autoreply-email.html`, prefix swap and the site's tokens) and paste
+   each into every CF7 form's Mail and Mail (2) tab (Mail (2): "Exclude lines with blank mail-tags" on), or re-seed
+   locally and push. Old forms need no new tags: the script adds the hidden field.
+3. Fill Theme Settings > Auto-reply (rating line, reviews link, up to four services; the newest posts are on by
+   default).
+4. A WordPress site the kit did not build: run `lead-source-plugin.py` again and replace both the loader and its
+   folder.
+5. PHPCS and `php -l` on the theme; then one TEST lead per form with the Prove-it address above. Old CFDB7 rows keep
+   their old columns.
 
 ## Form layout
 
@@ -223,7 +314,7 @@ Every lead form on every page and landing page looks the same and looks right:
 
 ## The leads portal
 
-**Optional, none by default.** Without a portal in the profile, leads go by email (with the Lead source table) and
+**Optional, none by default.** Without a portal in the profile, leads go by email (with where the lead came from) and
 Contact Form CFDB7 on live (rule 17): no Theme Settings group, no runbook item, no leads-check step, nothing blocks
 the launch. The profile names a portal with `leads_portal.constant_prefix` (for example `ACME_LEADS`; also `admin`
 and how a project is made); then every lead form also sends there, which catches the lead when the host's mail

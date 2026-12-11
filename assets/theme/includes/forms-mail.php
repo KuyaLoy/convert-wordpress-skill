@@ -148,9 +148,10 @@ function kitwp_lead_extras( $lead ) {
  * [_kitk_subject] the Subject line, [_kitk_preheader], [_kitk_tel] phone digits, [_kitk_email] email link,
  * [_kitk_when] When Needed with the picked date, [_kitk_via] Submitted Via, [_kitk_page] page link,
  * [_kitk_received] site time, [_kitk_logo] logo URL, [_kitk_site] site URL, [_kitk_year], [_kitk_name] the
- * sender's name (auto-reply greeting), [_kitk_badge] the agency badge for the footer of the lead email and the
- * auto-reply (KITWP_EMAIL_BADGE; empty when not set), [_kitk_source] the "Lead Attribution" table (the company
- * attribution standard's eleven rows, then the extra tags; kitwp_attribution_table()).
+ * sender's name, at most 40 characters (auto-reply greeting), [_kitk_badge] the agency badge for the footer of the
+ * lead email and the auto-reply (KITWP_EMAIL_BADGE; empty when not set), [_kitk_intent] the header line ("HOT LEAD ·
+ * Intent 45/100"), [_kitk_source] "Where this lead came from" and "What they did" (kitwp_attribution_table()),
+ * [_kitk_rating], [_kitk_services] and [_kitk_posts] the auto-reply's blocks (includes/forms-autoreply.php).
  * With "Exclude lines with blank mail-tags" on, a row whose tags are all empty is left out, as the static email.
  *
  * @param string|null    $output   Replacement so far.
@@ -202,12 +203,21 @@ function kitwp_lead_special_tags( $output, $name, $html, $mail_tag = null ) {
 			return $h( kitwp_email_logo_url() );
 		case '_kitk_site':
 			return $h( untrailingslashit( home_url() ) );
+		case '_kitk_intent':
+			return $h( kitwp_attribution_header( (array) $submission->get_posted_data() ) );
 		case '_kitk_source':
-			return kitwp_attribution_table( (array) $submission->get_posted_data(), $lead['page'], $html );
+			$form = $submission->get_contact_form();
+			return kitwp_attribution_table( (array) $submission->get_posted_data(), $lead['page'], $html, $form ? $form->title() : '' );
+		case '_kitk_rating':
+			return kitwp_autoreply_rating( $html );
+		case '_kitk_services':
+			return kitwp_autoreply_services( $html );
+		case '_kitk_posts':
+			return kitwp_autoreply_posts( $html );
 		case '_kitk_year':
 			return wp_date( 'Y' );
 		case '_kitk_name':
-			return $h( $lead['name'] );
+			return $h( mb_substr( $lead['name'], 0, 40, 'UTF-8' ) );
 		case '_kitk_badge':
 			$badge = kitwp_email_badge();
 			if ( ! $html || '' === $badge['src'] || '' === $badge['link'] ) {

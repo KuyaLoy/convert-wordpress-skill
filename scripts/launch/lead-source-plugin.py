@@ -5,9 +5,10 @@
                                                       [--consent auto|banner|none] [--thank-you /thank-you/]
 
 Writes <out_dir>/kitwp-lead-source.php (the loader) and <out_dir>/kitwp-lead-source/ (the theme kit's own
-forms-attribution.php, forms-lead-source.php and attribution.js, copied, so the plugin and the kit stay one code).
-Copy both into the site's wp-content/mu-plugins/. --brand: the email's brand colour for the table's title row (its
-text black or white, whichever reads better). --consent: as KITWP_ATTRIBUTION_CONSENT ("auto" reads Google Consent
+forms-attribution.php, forms-lead-source.php, forms-lead-record.php, forms-lead-email.php, attribution.js and
+attribution-lead.js, copied, so the plugin and the kit stay one code). Copy both into the site's
+wp-content/mu-plugins/. --brand: the email's brand colour for the sections' title rows (their text black or white,
+whichever reads better). --consent: as KITWP_ATTRIBUTION_CONSENT ("auto" reads Google Consent
 Mode; "banner" for a banner that calls window.kitwpConsent(); "none"). Run it from the kit, not from _plan/tools
 (it needs the kit's assets/ folder). Never install it on a site whose theme the kit built: that has it already.
 """
@@ -19,7 +20,8 @@ import sys
 
 KIT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FILES = ['assets/theme/includes/forms-attribution.php', 'assets/theme/includes/forms-lead-source.php',
-         'assets/theme/assets/attribution.js']
+         'assets/theme/includes/forms-lead-record.php', 'assets/theme/includes/forms-lead-email.php',
+         'assets/theme/assets/attribution.js', 'assets/theme/assets/attribution-lead.js']
 LOADER = 'assets/mu-plugin/kitwp-lead-source.php'
 
 
@@ -62,8 +64,9 @@ def main(argv):
         text = text.replace(token, value)
     with open(os.path.join(a.out_dir, 'kitwp-lead-source.php'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(text)
-    print(f'OK lead-source-plugin: {a.out_dir}/kitwp-lead-source.php and kitwp-lead-source/ (3 files); copy both '
-          'into wp-content/mu-plugins/, then send a TEST lead with ?utm_source=qa&utm_medium=test')
+    print(f'OK lead-source-plugin: {a.out_dir}/kitwp-lead-source.php and kitwp-lead-source/ ({len(FILES)} files); copy '
+          'both into wp-content/mu-plugins/, then send one TEST lead per form from '
+          '?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST')
     return 0
 
 

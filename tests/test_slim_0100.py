@@ -43,11 +43,11 @@ CHANGED = {
     'without forms says so in site.json). Its address and password always live in Theme Settings > Leads portal':
         (None, '0.10.2: the paragraph above, rewritten'),
     'Every lead form also says where the lead came from (form attribution, built in: UTM tags, ad click ids, landing':
-        ("Every lead form also says where the lead came from (form attribution, built in: the company standard's "
-         'eleven', '0.12.0: the company attribution standard'),
+        ('Every lead form also says where the lead came from and what the visitor did (form attribution, built in: '
+         'the', '0.16.0: the intent line and two sections in the lead email'),
     'page, referrer, first visit), in the lead email, CFDB7, the portal and `generate_lead`.':
-        ("fields, Lead Source to First Touch Referrer), in the lead email, CFDB7's columns, the portal, the CRM "
-         'mapping and', '0.12.0: the company attribution standard'),
+        ("company standard's intent line and two sections in the lead email; the eleven fields, Lead Source to "
+         'First Touch', '0.16.0: the intent line and two sections in the lead email'),
     'Every script, with what it does: `references/scripts.md`. Run them with the `python3` (or `node`)':
         ('Every script and how to run it: `references/scripts.md`.', '0.13.0: how to run them is in scripts.md'),
     'command doctor.py printed, from any shell.':

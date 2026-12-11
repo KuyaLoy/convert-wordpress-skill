@@ -30,6 +30,9 @@ then one line per finding: "<class>: <where>: <what>". Exit 1 when anything is f
                  page has no badge, linked; with --wp (WP-CLI, for example --wp wp): a CF7 form's email or auto-reply
                  in the database is not the branded HTML template. The badge parts are skipped when config.php's
                  <PREFIX>_BADGE_HIDE_NOTE records that the client asked (site.json "agency_badge_hide")
+  attribution    a kit theme without the attribution journey script (assets/attribution.js with the visits, engaged
+                 time and page path), or a seeded form (_setup/seed/forms.json) whose lead email has no intent line
+                 ([_<key>_intent]) or no "Where this lead came from" ([_<key>_source]) mail-tag
 """
 import glob
 import json
@@ -59,7 +62,8 @@ WPDB_WRITE = re.compile(r'\$wpdb\s*->\s*(insert|replace|update|query)\s*\(', re.
 LEAD_CALL = re.compile(r'\b(register_post_type|add_menu_page|add_submenu_page)\s*\(')
 # The kit's own files (theme-relative, and the must-use files by their end), skipped by lead-storage.
 KIT_FILES = {'includes/acf.php', 'includes/cleanup.php', 'includes/client-admin.php', 'includes/config.php',
-             'includes/forms-attribution.php', 'includes/forms-controls.php', 'includes/forms-lead-source.php',
+             'includes/forms-attribution.php', 'includes/forms-autoreply.php', 'includes/forms-controls.php',
+             'includes/forms-lead-source.php', 'includes/forms-lead-record.php', 'includes/forms-lead-email.php',
              'includes/forms-local-mail.php', 'includes/forms-mail.php', 'includes/forms-portal.php',
              'includes/forms-spam.php', 'includes/forms.php', 'includes/head.php', 'includes/helpers-maps.php',
              'includes/helpers.php', 'includes/media-svg.php', 'includes/media.php', 'includes/schema.php',
@@ -328,6 +332,31 @@ def check_branding(theme, wp_root, url, wp, out):
             out.append(('branding', f'CF7 "{form}"', what))
 
 
+def check_attribution(theme, wp_root, out):
+    """The lead attribution journey and the lead email's intent line and source (kit themes only)."""
+    php = [read(p) for p in files(theme, ('.php',))]
+    if not any(re.search(r'function\s+[a-z0-9]+_agency_badge\s*\(', s) for s in php):
+        return
+    js = read(os.path.join(theme, 'assets', 'attribution.js'))
+    if not all(k in js for k in ('visits', 'engaged_seconds', 'page_path')):
+        out.append(('attribution', 'assets/attribution.js', 'no journey script (visits, engaged time, page path): '
+                    'copy the kit\'s attribution.js and attribution-lead.js (forms-email.md, Upgrading a site)'))
+    seed = os.path.join(wp_root, '_setup', 'seed')
+    try:
+        with open(os.path.join(seed, 'forms.json'), encoding='utf-8') as fh:
+            forms = json.load(fh)
+    except (OSError, ValueError):
+        forms = {}
+    for key, form in (forms.items() if isinstance(forms, dict) else []):
+        f = form.get('body_file') if isinstance(form, dict) else None
+        body = read(os.path.join(seed, f)) if f and os.path.isfile(os.path.join(seed, f)) else ''
+        missing = [what for tag, what in (('intent', 'intent line'), ('source', '"Where this lead came from"'))
+                   if not re.search(r'\[_[a-z0-9]+_%s\]' % tag, body)]
+        if missing:
+            out.append(('attribution', f'_setup/seed/forms.json {key}', f'lead email: no {" and no ".join(missing)} '
+                        'mail-tag (the kit\'s lead-email.html)'))
+
+
 def status(url):
     try:
         with urllib.request.urlopen(url, timeout=15) as r:
@@ -371,6 +400,7 @@ def main(argv):
     check_launch(wp_root, out)
     check_lead_storage(theme, wp_root, out)
     check_branding(theme, wp_root, opt.get('--url', ''), opt.get('--wp', ''), out)
+    check_attribution(theme, wp_root, out)
     if opt.get('--profile'):
         check_tracking(theme, opt['--profile'], out)
     if opt.get('--url'):

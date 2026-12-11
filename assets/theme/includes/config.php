@@ -116,9 +116,9 @@ const KITWP_RECAPTCHA_LAZY = false;
 const KITWP_NOJS_LEADS = false;
 
 /**
- * Form attribution (includes/forms-attribution.php): how many days the first visit's campaign is kept in the
- * visitor's browser (first party; nothing leaves it until a form is sent). 0: this visit only (sessionStorage), for
- * a site whose consent rules allow no stored data before consent.
+ * Form attribution (includes/forms-attribution.php): how many days each touch (the first visit, the latest campaign)
+ * is kept in the visitor's browser (first party; nothing leaves it until a form is sent). 0: this visit only
+ * (sessionStorage), for a site whose consent rules allow no stored data before consent.
  */
 const KITWP_ATTRIBUTION_DAYS = 90;
 
@@ -128,6 +128,14 @@ const KITWP_ATTRIBUTION_DAYS = 90;
  * Consent Mode, which then calls window.kitwpConsent( true | false ); "none" when the site has no banner.
  */
 const KITWP_ATTRIBUTION_CONSENT = 'auto';
+
+/**
+ * Form attribution settings for this site, each key replacing the standard's default (kitwp_attribution_config() in
+ * includes/forms-lead-source.php lists them): page_names (path => name on the lead email's Path line, e.g.
+ * '/our-prices-2025/' => 'Pricing'), referral_exclusions (hosts never counted as a referral: a booking or payment
+ * site), intent_weights, intent_words, intent_labels, message_fields, click_names. Empty: the standard as it is.
+ */
+const KITWP_ATTRIBUTION = [];
 
 /**
  * The static build's image widths (the next/image sizes it serves) and its first deviceSize, which decides the

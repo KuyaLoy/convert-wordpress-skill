@@ -176,7 +176,7 @@ none is Fail. QA: fixed scope, three widths (phases-and-qa.md > QA scope, Respon
   states, motion, long content within their marks (design-check.mjs); thank-you 200 noindex, 404 page 404
   (curl -I); every placeholder on the board (text-check.py placeholders).
 - **P3 Forms and email:** every form, JavaScript off, gets 303 to `/thank-you/` (curl); branded HTML email,
-  auto-reply, honeypot, reCAPTCHA v3, the 11-row Lead Attribution table (`_setup/mail/`); a kit-default form
+  auto-reply, honeypot, reCAPTCHA v3, the intent line and lead sections (`_setup/mail/`); a kit-default form
   passes form-layout.mjs; a portal only if the profile names one (Theme Settings group), never local/staging.
 - **P4 SEO, security, speed:** head tags and JSON-LD equal to the source (seodiff.py 0); `/thank-you/` noindex, old
   URLs 301, private files 403, REST users hidden (curl -I); one H1, heading order, aria-labels, alt

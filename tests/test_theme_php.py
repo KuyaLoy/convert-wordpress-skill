@@ -194,9 +194,8 @@ class LeadsPortal(unittest.TestCase):
         code += php_function(forms, 'kitwp_leads_settings')
         code += php_function(forms, 'kitwp_leads_allowed_fields')
         code += php_function('assets/theme/includes/forms.php', 'kitwp_lead_fields')
-        for name in ('kitwp_attribution_fields', 'kitwp_attribution_touch', 'kitwp_attribution_url',
-                     'kitwp_attribution_clean'):  # 0.9.9
-            code += php_function('assets/theme/includes/forms-attribution.php', name)
+        from test_theme_kit import ATTRIBUTION  # 0.9.9; 0.16.0: the lead record too
+        code += ''.join(php_function(f, name) for f, name in ATTRIBUTION)
         code += '\n'.join(hooks) + '\n'
         code += ''.join(f"do_action( '{e}', new Kit_Form() );\n" for e in events)
         code += "echo json_encode( array_map( fn( $p ) => [ $p[0], $p[1]['headers']['Authorization'], json_decode( $p[1]['body'], true ) ], $GLOBALS['posts'] ) );"

@@ -5,6 +5,53 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## 0.16.0 (unreleased)
+
+The lead email follows the company's new attribution standard: it says how ready the lead is and what the visitor
+did, not only the eleven-row table. Clients read the first lines; the old table of field names did not tell them
+which lead to call first.
+
+### Changed
+
+- **Lead email:** the first line is "HOT LEAD · Intent 45/100" (`[_<key>_intent]`; HOT 40+, WARM 20 to 39, NEW
+  under 20). Under the form's rows (no "Page" or "Received" row any more), `[_<key>_source]` prints "Where this lead
+  came from" (Source as "Paid Search (Google Ads)", Campaign, Keyword, Ad, Landing page, Referral URL, First visit)
+  and "What they did" (visits, engaged time, pages, Path, Device, Clicked, Sent from, Previous enquiry), each row
+  only when it has a value. The landing page is a link only on the site's own host. The UTM and click-id rows are
+  gone: the full landing address carries them (`references/forms-email.md` > Where the lead came from).
+- **Channel and intent:** the standard's nine channel rules in order, the platform from the click id, and the intent
+  score from engaged time, pages, visits and the message (default weights; per site in config.php
+  `KITWP_ATTRIBUTION` or the `kitwp_attribution_config` filter). The browser gets the same rules and weights.
+- **The journey script:** `assets/attribution.js` keeps one record: the first and the latest touch (each kept
+  `KITWP_ATTRIBUTION_DAYS` from its own time, so a recent paid click survives an old first visit), visits (new after
+  30 minutes idle), engaged time (visible and active only, each gap at most 30 seconds), the last 20 page names (a
+  reload is not a new page), device, the AIIMS Click Tracking plugin's clicks and earlier enquiries. The site's own
+  host with or without www and config `referral_exclusions` are never a referrer. Stored touches from 0.9.9 to
+  0.15.x carry over once. Consent works as before.
+- **One hidden field:** `assets/attribution-lead.js` posts it all as one `attribution` JSON field on every CF7 form
+  (and the chat's post), so old forms need no new tags. The server checks it (allow-list, caps) and drops any plain
+  attribution field posted on its own. `generate_lead` adds `lead_channel` and `intent_score`.
+- **The lead record:** CFDB7, the leads portal and a CRM keep the eleven posted names, then Lead Channel, Lead
+  Platform, Intent Score, Visits, Engaged Seconds, Pages Viewed, Page Path, Device and Previous Enquiries. Every
+  value is spreadsheet-safe (no leading `=`, `+`, `-`, `@`).
+- **Auto-reply:** the name in "Hi <name>," is capped and never in the subject; three blocks, each left out when
+  empty: the rating and a reviews link, up to four service links, the two newest posts (Theme Settings > Auto-reply,
+  new). Mail (2) is seeded with "Exclude lines with blank mail-tags" on.
+- The must-use plugin for sites the kit did not build (`lead-source-plugin.py`) is made from the new files.
+- New includes: `forms-lead-record.php`, `forms-lead-email.php`, `forms-autoreply.php` (one job each, under 300
+  lines).
+
+### Added
+
+- `self-check.py` class `attribution`: a kit theme without the journey script, or a seeded lead email without the
+  intent and source mail-tags.
+
+### Upgrading
+
+- A site on the eleven-row table: `references/forms-email.md` > Upgrading a site on the 11-field block (copy the
+  scripts, includes and two templates, paste the templates into each form, fill Theme Settings > Auto-reply, one
+  TEST lead per form).
+
 ## [0.15.0] - 2026-12-11
 
 Faster QA, same quality. Responsive checks took screenshots per section, per breakpoint and per pass (image tokens

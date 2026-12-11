@@ -11,7 +11,7 @@ import unittest
 import zipfile
 
 from helpers import load, path, run
-from test_theme_kit import PORTAL, PORTAL_STUBS, php
+from test_theme_kit import ATTRIBUTION, PORTAL, PORTAL_STUBS, php
 
 pkg = load('scripts/launch/package.py', 'launch_package_0912')
 leads = load('scripts/report/leads-check.py', 'leads_check_0912')
@@ -50,9 +50,7 @@ class LeadsInThemeSettings(unittest.TestCase):
 
     FUNCS = [(PORTAL, 'kitwp_leads_settings'), (PORTAL, 'kitwp_leads_tracking'),
              (PORTAL, 'kitwp_leads_allowed_fields'), (PORTAL, 'kitwp_leads_send'),
-             ('assets/theme/includes/forms.php', 'kitwp_lead_fields')] + [
-        ('assets/theme/includes/forms-attribution.php', n) for n in
-        ('kitwp_attribution_fields', 'kitwp_attribution_url', 'kitwp_attribution_touch', 'kitwp_attribution_clean')]
+             ('assets/theme/includes/forms.php', 'kitwp_lead_fields')] + ATTRIBUTION
 
     def stubs(self, constants):
         base = PORTAL_STUBS if constants else NO_CONSTANTS

@@ -62,7 +62,7 @@ function kitwp_seed_form_defs() {
 				'additional_headers' => ! empty( $def['autoreply_reply_to'] ) ? 'Reply-To: ' . $def['autoreply_reply_to'] : '',
 				'attachments'        => '',
 				'use_html'           => true,
-				'exclude_blank'      => false,
+				'exclude_blank'      => true, // a block with nothing to show (rating, services, posts) is left out
 			],
 		];
 	}

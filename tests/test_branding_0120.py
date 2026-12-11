@@ -15,6 +15,7 @@ BC = load('scripts/report/branding_check.py', 'branding_check_0120')
 GUARD = "<?php\n/**\n * File.\n */\n\ndefined( 'ABSPATH' ) || exit;\n"
 LEAD = open(path('assets', 'seed', 'lead-email.html'), encoding='utf-8').read().replace('kitk', 'shop')
 AUTO = open(path('assets', 'seed', 'autoreply-email.html'), encoding='utf-8').read().replace('kitk', 'shop')
+JOURNEY = open(path('assets', 'theme', 'assets', 'attribution.js'), encoding='utf-8').read().replace('kitwp', 'shop')
 BRANDED = [{'form': 'Quote Form', 'mail': 'mail', 'active': True, 'html': True, 'body': LEAD},
            {'form': 'Quote Form', 'mail': 'mail_2', 'active': True, 'html': True, 'body': AUTO}]
 FOOTER = ('<footer><div class="bar">(c) Shop <a href="https://agency.example/" target="_blank" '
@@ -64,6 +65,7 @@ def kit_site(footer_call=True, config_filled=True, hide_note='', autoreply='auto
             f"const SHOP_BADGE_HIDE_NOTE = '{hide_note}';\n"
             "// shop_agency_badge() in a comment is not a call.\n"),
         'footer.php': GUARD + ('<footer><?php shop_agency_badge(); ?></footer>\n' if footer_call else '<footer></footer>\n'),
+        'assets/attribution.js': JOURNEY,  # 0.16.0: self-check's attribution class wants the journey script
     }
     for rel, text in files.items():
         os.makedirs(os.path.dirname(os.path.join(theme, rel)), exist_ok=True)

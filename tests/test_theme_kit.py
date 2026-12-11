@@ -20,6 +20,19 @@ SPAM = INC + 'forms-spam.php'
 CONTROLS = INC + 'forms-controls.php'
 MAIL = INC + 'forms-mail.php'
 PORTAL = INC + 'forms-portal.php'
+ATTRIBUTION_FILES = ('forms-attribution.php', 'forms-lead-source.php', 'forms-lead-record.php', 'forms-lead-email.php')
+
+
+def attribution_functions():
+    """0.16.0: every function of the four attribution includes, as (file, name) pairs for php()."""
+    out = []
+    for f in ATTRIBUTION_FILES:
+        with open(path(INC + f), encoding='utf-8') as fh:
+            out += [(INC + f, n) for n in re.findall(r'^function (\w+)\(', fh.read(), re.M)]
+    return out
+
+
+ATTRIBUTION = attribution_functions()
 
 BASE = r'''
 error_reporting( E_ALL );
@@ -274,10 +287,7 @@ class Portal(unittest.TestCase):
 
     FUNCS = [(PORTAL, 'kitwp_leads_tracking'), (PORTAL, 'kitwp_leads_allowed_fields'), (PORTAL, 'kitwp_leads_send'),
              (PORTAL, 'kitwp_leads_settings'),
-             (FORMS, 'kitwp_lead_fields'), (INC + 'forms-attribution.php', 'kitwp_attribution_fields'),
-             (INC + 'forms-attribution.php', 'kitwp_attribution_url'),
-             (INC + 'forms-attribution.php', 'kitwp_attribution_touch'),
-             (INC + 'forms-attribution.php', 'kitwp_attribution_clean')]
+             (FORMS, 'kitwp_lead_fields')] + ATTRIBUTION
 
     def test_ip_only_from_a_valid_public_proxy_header(self):
         body = r'''

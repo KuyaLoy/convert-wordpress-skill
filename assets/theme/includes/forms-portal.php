@@ -53,7 +53,8 @@ add_filter( 'acf/update_value/key=field_kitk_ts_leads_key', 'kitwp_leads_setting
 
 /**
  * Tracking fields a leads portal usually asks for: the form's page, the visitor's IP, Google Ads and Meta click IDs,
- * and the form attribution (kitwp_attribution_fields(): utm_*, the ad click ids, landing page, referrer, first_*).
+ * the lead record (kitwp_attribution_record(): the standard's eleven, channel, platform, intent score, the journey)
+ * and the clean attribution (kitwp_attribution_fields(): utm_*, the ad click ids, first_*), all CSV-safe.
  *
  * @param WPCF7_Submission $sub Submission.
  * @return array<string, string>
@@ -77,7 +78,8 @@ function kitwp_leads_tracking( $sub ) {
 	if ( '' === $url ) {
 		$url = (string) wp_get_referer();
 	}
-	$attribution = kitwp_attribution_clean( (array) $sub->get_posted_data() );
+	$posted      = (array) $sub->get_posted_data();
+	$attribution = array_map( 'kitwp_attribution_csv_safe', kitwp_attribution_clean( $posted ) );
 	$tracking    = [
 		'source_url' => $url,
 		'ip_address' => $ip,
@@ -88,7 +90,7 @@ function kitwp_leads_tracking( $sub ) {
 	if ( isset( $attribution['gclid'] ) ) {
 		$tracking['gclid'] = $attribution['gclid']; // the click the visit came with, kept by assets/attribution.js
 	}
-	return $tracking + $attribution;
+	return $tracking + kitwp_attribution_record( $posted ) + $attribution;
 }
 
 /**
