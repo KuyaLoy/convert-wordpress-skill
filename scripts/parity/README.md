@@ -8,7 +8,7 @@ sitemap, `/thank-you/`, and a missing URL for the 404).
 |---|---|
 | `parity.mjs` | Pixel diff (pixelmatch), visible text diff and SEO diff per route and width; HTML report in `report/` |
 | `parity.config.json` | WordPress and reference hosts, quick and full widths, blocked requests, hidden and masked elements, reveal class, frozen clock |
-| `breakpoints.mjs` | Full-run widths from the static CSS: every breakpoint and 1 px past it (`breakpointsFromCss` in the config) |
+| `breakpoints.mjs` | Pixel-perfect only (the brief or the developer says so): every CSS breakpoint and 1 px past it (`breakpointsFromCss` in the config) |
 | `swaptest.py` | P1-04 swap test: the golden master with the theme's CSS swapped in (same origin), to run `parity.mjs` against |
 | `check-section.py` | One call per section: pixel and text (region-check.mjs on the section), DOM (domdiff.py), php -l, PHPCS, duplicates; one line back |
 | `region-check.mjs` | P1-06: pixel and text diff of single regions (header, footer, pop-up, a section); images only for failures |
@@ -27,8 +27,8 @@ sitemap, `/thank-you/`, and a missing URL for the 404).
 npm install
 npx playwright install chromium
 npm run self        # reference against itself: must be 0.000%
-npm run quick       # all routes, quick widths
-npm run full        # each phase's QA run and P5: all routes, full widths
+npm run quick       # all routes, the three widths (390, 768, 1440)
+npm run full        # each phase's QA run and P5: all routes, the same three widths (+ breakpoints only if set)
 node parity.mjs --routes=/,/about/ --widths=390,1440
 ```
 

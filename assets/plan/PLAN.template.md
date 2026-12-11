@@ -25,7 +25,7 @@ Replace the static site with a WordPress site that **looks and behaves exactly t
 is never changed for a score).
 
 Success measures: every static route exists with the same slug, title, description and H1; the diffs show no
-difference at every breakpoint; states, motion and long content pass the design checks; all content editable;
+difference at 1440, 768 and 390; states, motion and long content pass the design checks; all content editable;
 leads delivered with the branded emails; no new 404s after launch; QA finds 0 before go-live.
 
 ## 2. The source
@@ -67,9 +67,12 @@ brief rules, accessibility promises; each open item with how the build handles i
 - **1:1:** each partial starts as the section's rendered HTML; the static CSS byte for byte (or the same Tailwind
   version and tokens); nothing else styles the page; the head, images (widths, sizes, srcset) and behaviour (state
   classes, timings, vanilla JS, works without JavaScript) as static.
-- **Checks:** `tests/parity/check-section.py` per section (pixel, text, DOM, php -l, PHPCS, duplicates); the full
-  parity run (every CSS breakpoint and 1 px past it) at each phase's QA; `design-check.mjs` for states (hover, focus,
+- **Checks:** `tests/parity/check-section.py` per section (pixel, text, DOM, php -l, PHPCS, duplicates); the parity run
+  at 1440, 768 and 390 at each phase's QA (the breakpoint sweep only when the brief says pixel-perfect); `design-check.mjs` for states (hover, focus,
   the clicks listed below), motion and long content, numbers first, images only for failures.
+- **Design skill:** none (1:1 guard: the design is the spec).
+- **QA scope:** the build's pages (the whole task), plus the shared parts they touch; anything else found goes
+  under "Findings (not touched)".
 - **States to check** (design-check.config.json "states"): (open menu, tabs, sliders, accordions, pop-up: the
   trigger, the region it changes, the widths)
 - **Code quality:** tokens (`@theme` or CSS variables), never one-off values, in what the build writes; only used

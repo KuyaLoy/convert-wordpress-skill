@@ -138,7 +138,8 @@ a minified bundle tens of thousands. So:
   search-replace ... --report-changed-only`; `git status --porcelain`; `vendor/bin/phpcs -q --report=summary` (the
   full report into a log only when it finds something); `composer install --no-interaction --no-progress`; `npm
   install --no-audit --no-fund --loglevel=error`; `-q` or `--quiet` where a tool has it.
-- Screenshots only for a failure, cropped to the region. Batch shell commands.
+- Screenshots only for a failure, cropped to the region, and QA's one scaled-down shot per page and width
+  (`references/phases-and-qa.md` > Responsive QA). Batch shell commands.
 - Context: at 60% one heads-up line; at 80% stop at the next safe point, checkpoint (board, both handoff files),
   send the stop report and give the continue line (`references/phases-and-qa.md` > Context and new chats). Where to
   see it per tool, and what to do without a meter: > Per tool.

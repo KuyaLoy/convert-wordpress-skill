@@ -115,7 +115,7 @@ section. Paths are relative to the skill folder.
 
 Every section, every time: **static** (copy the rendered HTML, diff 0) > **model** (fields in the builder) >
 **sync** > **dynamic** (fields replace the copy, every output escaped) > **seed** > **check and clean** in one call:
-`python3 tests/parity/check-section.py <route> --section <selector>` (pixel and text at the quick widths, DOM, php
+`python3 tests/parity/check-section.py <route> --section <selector>` (pixel and text at the three widths, DOM, php
 -l, PHPCS, duplicates; one line back, OK before moving on), plus one H1 and heading order, aria-labels, alt, schema,
 the CWV items, no notices, no console errors > the section's board row `built`. Then the phase's QA run marks them
 `checked`.
@@ -185,13 +185,13 @@ Contact, enquiries) and one "Your website" dashboard box; administrators keep th
 
 ## P5 Fix and QA loop
 
-One **full** QA run on the whole site (every route, every CSS breakpoint and 1 px past it, the design checks, old
+One **full** QA run on the QA scope (every route of the build, 1440, 768 and 390, the design checks, old
 URLs checked locally, real phones, the seeder twice, the read-only review of all the theme code; the long-content
 test pages removed before the package), then `changed-routes.py save`. Then fix passes: fix every open finding,
 re-check each fixed item, a read-only review of the changed files and their callers, pixel only on the routes
 `changed-routes.py diff` names; repeat until a re-check finds 0 and no finding is `open`. A new full run only when a
 change touched most of the theme. Clones of a proven template: every route's markup and content, the forms, pixel at
-360, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit
+390, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit
 files and helpers out of the theme, the one-off value search at 0), `RUNBOOK.md` and `htaccess-live.txt` in
 `_setup/launch/` completed, a short editing guide. Then the stop report asking for the **Go-live** (the go/no-go
 list is in the runbook).

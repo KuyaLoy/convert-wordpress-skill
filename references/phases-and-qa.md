@@ -84,7 +84,7 @@ runs 3 and 4 found new minor items in code already reviewed, and a second full p
 3. **Re-check, scoped to the change:** re-check every fixed item (each confirmed one becomes `fixed`, its section
    `fixed`); a fresh read-only review of the changed files and their callers, in full; then
    `changed-routes.py diff <local url>`: pixel and text (`parity.mjs --routes=<the changed ones>`) only on the routes
-   whose rendering changed, at the full widths. A CSS or JS change changes every route that loads it, so it re-runs
+   whose rendering changed, at the three widths (> Responsive QA). A CSS or JS change changes every route that loads it, so it re-runs
    them all. Save the baseline again once they pass.
 4. Record the re-check like a run: `<date>: re-check <n> found`. Blockers and majors found by a re-check are fixed
    at once, in the next pass. A new minor found outside the changed code is logged and fixed in the next fix pass,
@@ -97,7 +97,7 @@ runs 3 and 4 found new minor items in code already reviewed, and a second full p
 
 A site built from a template site that passed P5 (same theme, other content: a chain's other branches) does not
 repeat the template's full review. Its QA: every route's markup and content against its own source
-(`domdiff.py`, `seodiff.py`), every form posted (JavaScript on and off, the right recipients), pixel at 360, 768 and
+(`domdiff.py`, `seodiff.py`), every form posted (JavaScript on and off, the right recipients), pixel at 390, 768 and
 1440, the self-check, and its own launch files. A finding in shared theme code is fixed in the template and in every
 clone, then re-checked there as above.
 
@@ -107,13 +107,13 @@ Every QA run checks the items that apply to what the phase built (P5: all of the
 
 | Area (was a role) | Check | How |
 |---|---|---|
-| Scope (owner) | Every request in the task is met or listed as open; nothing outside scope added | The task vs the board |
-| 1:1 visual (UI) | Pixel diff within anti-aliasing at every test width and 1 px past each breakpoint; no restyled CSS | `tests/parity/` (`parity.mjs`, `breakpoints.mjs`, `region-check.mjs`) |
+| Scope (owner) | Every request in the task is met or listed as open; nothing outside scope added; QA stays inside the QA scope (> QA scope) | The task vs the board |
+| 1:1 visual (UI) | Parity numbers within anti-aliasing at 1440, 768 and 390; looks right on one scaled screenshot per page and width; no restyled CSS | `tests/parity/` (`parity.mjs`, `region-check.mjs`); > Responsive QA |
 | 1:1 markup and text | DOM and text diff clean; one H1, heading order as the source; alt text; aria-labels | `domdiff.py`, `parity.mjs` text and SEO output, `check-section.py` per section |
 | States (UI, UX) | Hover, focus-visible and the clicks PLAN.md lists (open menu, tabs, sliders) equal to the source in the same state | `design-check.mjs --states` |
 | Motion (UI) | Transition and animation duration, delay and easing equal to the source (pass marks in design-check.config.json) | `design-check.mjs --motion` |
-| Long content (UX, P2 on) | Every field filled long: no page overflow and no clipped text from 320 to 1920 | `long-content.php make <route>`, `design-check.mjs --long` |
-| Behaviour (UX) | Menus, pop-ups, forms, keyboard, focus, reduced motion as the source | Real browser at 390 and 1440 |
+| Long content (UX, P2 on) | Every field filled long: no page overflow and no clipped text at 1440, 768 and 390 | `long-content.php make <route>`, `design-check.mjs --long` |
+| Behaviour (UX) | Menus, pop-ups, forms, keyboard, focus, reduced motion as the source | Real browser at 1440, 768 and 390 (> Responsive QA) |
 | Editing (UX) | Every text and image editable; fields in page order with instructions; Theme Settings for repeated items; missing content is a marked placeholder in its field (never in a template), each one a `decided` finding and a client to-do | wp-admin as the client's Editor; `grep -rn PLACEHOLDER _setup/seed` |
 | Code | `php -l`, PHPCS clean (escaping helpers registered, no blanket ignores), the duplicate function check, every output escaped, globals prefixed, no notices in debug.log, no console errors | `check-section.py`, the theme's composer scripts; debug.log |
 | Code quality | Tokens, not one-off values (the search finds 0 in what the build wrote); only used kit files and helpers ship; sections under about 15 fields and 250 lines; one job per file, JS enqueued; no task or ticket IDs in comments; `npm run lint` passes | `references/build.md` > Code quality; the read-only check reads the changed files |
@@ -122,6 +122,60 @@ Every QA run checks the items that apply to what the phase built (P5: all of the
 | SEO (P4 on) | Titles, descriptions, canonicals, robots, theme-color, viewport, icons, og and twitter tags and every JSON-LD value equal to the source, with the same HTTP status; /thank-you/ noindex; old URLs 301 | `tests/parity/seodiff.py <source> <local url>`, `curl -I` (`curl.exe -I` in Windows PowerShell) |
 | Security (P4 on) | No secrets in files, private files 403, REST users hidden, file editing off, nonces and capability checks | `live-qa.py --hidden` style checks locally, a code read |
 | Speed (P4 on) | LCP preload and fetchpriority, sized srcset, nothing lazy above the fold, reserved media space, deferred JS; local Lighthouse not below the source | `references/seo-security.md` > Performance |
+
+## QA scope: fixed before pass 1
+
+Before the first QA pass, write the QA scope on the board (BUILD-MAP.md > QA findings, the `QA scope:` line): the
+pages, sections or files the task changed or named, plus the shared parts those changes touch (header, footer, a
+template, a shared include or stylesheet). A full build's scope is the build's pages: the whole task. A change after
+launch: only what it changed and what that shares.
+
+- Every QA pass, re-check and read-only reader checks only that list.
+- Anything found outside it goes under "Findings (not touched)" in the stop report and the report: never into a fix
+  pass, never into an option that grows the task.
+- No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
+- A fix pass never adds pages to the scope. The fix loop still runs until a re-check finds 0, inside the scope.
+
+## Responsive QA: three widths
+
+Three widths, no other breakpoint sweep: **1440** (desktop), **768** (tablet), **390** (phone). Per page in the QA
+scope and per width, in this order:
+
+1. **One DOM script run**, output to `_plan/logs/responsive-<page>@<width>.txt`: no horizontal scroll, nothing cut
+   off or past the edge, text at least about 14 px on the phone, tap targets about 44 px, images not stretched (the
+   script below, in Playwright's `page.evaluate` or the browser tool's JavaScript); the menu opens and closes
+   (`design-check.mjs --states`, the open menu click); no console errors. Each line is a candidate: the screenshot
+   confirms it.
+2. **One screenshot per page per width**, scaled down (about half size), read once for "does it look right":
+   layout, spacing, order, anything overlapping. Never a screenshot per section or per breakpoint.
+3. **Re-check passes** look again only at the pages that changed (`changed-routes.py diff`).
+
+The 1:1 evidence stays in numbers, at the same three widths: the parity diffs of the golden master against
+WordPress (`check-section.py`, `parity.mjs`, `region-check.mjs`: pixel share, text, DOM; the same site before and
+after, no image opened unless a row fails). **No pixel-perfect pass by default:** the breakpoint sweep
+(`breakpoints.mjs`: every CSS breakpoint and 1 px past it, `breakpointsFromCss` in parity.config.json) and reading
+diff images run only when the brief or the developer says pixel-perfect.
+
+```js
+(() => {
+  const W = document.documentElement.clientWidth, phone = W < 768, out = [];
+  const tag = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList[0] ? '.' + e.classList[0] : '');
+  if (document.documentElement.scrollWidth > W) out.push(`h-scroll: page ${document.documentElement.scrollWidth} px`);
+  for (const e of document.body.querySelectorAll('*')) {
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (!r.width || !r.height || s.visibility === 'hidden' || r.left >= W) continue;
+    if (r.right > W + 1) out.push(`past the edge: ${tag(e)}`);
+    if (/hidden|clip/.test(s.overflow) && e.scrollWidth > e.clientWidth + 1 && e.innerText.trim()) out.push(`cut off: ${tag(e)}`);
+    const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (phone && text && parseFloat(s.fontSize) < 14) out.push(`text ${s.fontSize}: ${tag(e)}`);
+    if (phone && e.matches('a, button, input, select, textarea, [role="button"]') && !e.closest('p')
+      && (r.width < 44 || r.height < 44)) out.push(`tap ${Math.round(r.width)}x${Math.round(r.height)}: ${tag(e)}`);
+    if (e.tagName === 'IMG' && e.naturalWidth && s.objectFit === 'fill'
+      && Math.abs(r.width / r.height - e.naturalWidth / e.naturalHeight) > 0.03) out.push(`stretched: ${tag(e)}`);
+  }
+  return [...new Set(out)].slice(0, 40).join('\n') || 'OK responsive: 0 found';
+})();
+```
 
 ## The read-only QA check
 
@@ -136,6 +190,7 @@ Brief it in a few lines:
 Read-only QA for <site>, phase <P>. Do not change any file, setting or database.
 Read: BUILD-MAP.md (Pages, QA findings), _plan/PLAN.md, report/design-check.json (if run), and the files this phase changed: <list>.
 Check them against the QA checklist in <kit>/references/phases-and-qa.md (the rows for this phase).
+QA scope (check only this; anything else goes under "Findings (not touched)"): <the QA scope line>.
 Script results are in: <parity output folder>. Local site: <url>.
 Reply with findings only, one line each: where | what | blocker, major or minor. Nothing found: "0 found".
 ```

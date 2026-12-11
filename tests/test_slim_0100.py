@@ -55,6 +55,21 @@ CHANGED = {
     '<what>, started HH:MM; I continue by myself when it finishes.` (the time from the clock); a real stop never says':
         ('<what>, started HH:MM; I continue by myself when it finishes.` (clock time); a real stop never says',
          '0.14.2: shorter, so SKILL.md does not grow with hallmark in rule 19'),
+    'scripts copy markup and print summaries (detail stays in files); screenshots only as cropped failures. Context:':
+        ("scripts copy markup and print summaries; screenshots: cropped failures, QA's one per page and width. Context:",
+         '0.15.0: QA takes one scaled screenshot per page and width (phases-and-qa.md > Responsive QA)'),
+    'report PDF, the client pack, the task comment and the stakeholder message handed to the developer.':
+        ('report PDF, client pack, task comment and stakeholder message handed to the developer.',
+         '0.15.0: shorter, so SKILL.md does not grow with the QA scope and widths pointer'),
+    '`python3 tests/parity/check-section.py <route> --section <selector>` (pixel and text at the quick widths, DOM, php':
+        ('`python3 tests/parity/check-section.py <route> --section <selector>` (pixel and text at the three widths, DOM, php',
+         '0.15.0: three widths (1440, 768, 390), no breakpoint sweep'),
+    'One **full** QA run on the whole site (every route, every CSS breakpoint and 1 px past it, the design checks, old':
+        ('One **full** QA run on the QA scope (every route of the build, 1440, 768 and 390, the design checks, old',
+         '0.15.0: the QA scope and three widths, no breakpoint sweep'),
+    '360, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit':
+        ('390, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit',
+         '0.15.0: the phone width is 390'),
 }
 
 

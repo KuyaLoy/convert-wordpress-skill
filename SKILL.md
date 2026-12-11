@@ -89,7 +89,7 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
     (`references/glossary.md`), exact clicks, the `Next:` line (rule 15) in plain words at the end; `developer` =
     short (asked at intake).
 14. **Spend less:** read the summary, not whole files; never read node_modules, minified, vendor or lock files;
-    scripts copy markup and print summaries (detail stays in files); screenshots only as cropped failures. Context:
+    scripts copy markup and print summaries; screenshots: cropped failures, QA's one per page and width. Context:
     60% a heads-up line; 80% checkpoint at a safe point and give the continue line (phases-and-qa.md > Context
     and new chats). No meter (Antigravity, T3 Code): checkpoint at every page and phase end (agents.md > Per tool).
 15. **Never stop silently.** Every turn that ends without the work going on (a phase closed, a part done, a
@@ -157,27 +157,27 @@ one call when the state changes, the rest unchanged: `▶ RUNNING | <title>` whi
 
 ## Start: intake
 
-Open `references/phase-steps.md` > Start: intake. An existing project: the summary, gate.py, the Next action. A new
-one: `doctor.py`, `start.py`, `new-site.py --plan-only`; ask once, in one batch, what is still open.
+Open `references/phase-steps.md` > Start: intake. Existing: the summary, gate.py, the Next action. New:
+`doctor.py`, `start.py`, `new-site.py --plan-only`; ask once, in one batch, what is open.
 
 ## What each phase must prove
 
 At each phase start: `references/phase-steps.md` > the phase's heading. A phase closes only through gate.py
-with QA's findings logged (rule 6); each item is `Pass|Fail | item | evidence` (pasted tool output, rule 16);
-none is Fail.
+with QA's findings logged (rule 6); each item is `Pass|Fail | item | evidence` (pasted output, rule 16);
+none is Fail. QA: fixed scope, three widths (phases-and-qa.md > QA scope, Responsive QA).
 
 - **P0 Plan (no code):** `PLAN.md`, `CONTENT-MODEL.md`, `OLD-SITE-URLS.md`; every page and section on the board
   (gate.py); forms and where leads go, placeholders, live plugin checklist, leads portal, recommended additions
   (PLAN.md); **Plan OK** (`ok <date>`).
-- **P1 Setup:** WordPress, ACF PRO, CF7, Yoast SEO active (one `setup.py` run OK); theme active (PHPCS 0); golden
-  master against itself and swap test 0.000% (parity, swaptest.py); nothing to sync (sync.php); seeder second run
+- **P1 Setup:** WordPress, ACF PRO, CF7, Yoast SEO active (`setup.py` OK); theme active (PHPCS 0); golden
+  master against itself and swap test 0.000% (swaptest.py); nothing to sync (sync.php); seeder second run
   "same"; header and footer 0 (region-check.mjs, domdiff.py).
 - **P2 Pages:** every section static, diff 0 before its fields, then `check-section.py` OK and the row `built`;
   states, motion, long content within their marks (design-check.mjs); thank-you 200 noindex, 404 page 404
   (curl -I); every placeholder on the board (text-check.py placeholders).
 - **P3 Forms and email:** every form, JavaScript off, gets 303 to `/thank-you/` (curl); branded HTML email,
   auto-reply, honeypot, reCAPTCHA v3, the 11-row Lead Attribution table (`_setup/mail/`); a kit-default form
-  passes form-layout.mjs; a portal only if the profile names one (Theme Settings group), never from local/staging.
+  passes form-layout.mjs; a portal only if the profile names one (Theme Settings group), never local/staging.
 - **P4 SEO, security, speed:** head tags and JSON-LD equal to the source (seodiff.py 0); `/thank-you/` noindex, old
   URLs 301, private files 403, REST users hidden (curl -I); one H1, heading order, aria-labels, alt
   (check-section.py); local Lighthouse not below the source.
@@ -187,9 +187,9 @@ none is Fail.
 - **P6 Launch:** each manual step one at a time (the developer's "done"); the package (package.py output);
   `installer.php` 404 (curl -I); production, debug off (wp-config); the live plugin checklist (RUNBOOK,
   plugin-check.py --env live); a failed check rolled back.
-- **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop (as
-  measured); three test leads (the developer's confirmation); `report.html` (`text-check.py fill` OK); the PDF,
-  client pack, task comment, stakeholder message.
+- **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop; three
+  test leads (the developer's confirmation); `report.html` (`text-check.py fill` OK); the PDF, client pack, task
+  comment, stakeholder message.
 
 ## Scripts
 
@@ -200,4 +200,4 @@ Every script and how to run it: `references/scripts.md`.
 Every route 1:1 and editable; forms and emails proven on live; tracking and the conversion proven; old URLs
 redirect; installer and private files not public; any ACF PRO licence active, the fields menu visible; every item of the live
 plugin checklist ticked (RUNBOOK section 4); QA found 0 before go-live; every phase closed through gate.py; the board, handoff files and gotchas current; the
-report PDF, the client pack, the task comment and the stakeholder message handed to the developer.
+report PDF, client pack, task comment and stakeholder message handed to the developer.

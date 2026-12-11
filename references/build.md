@@ -215,13 +215,14 @@ stay theme files.
 - Snapshots (`snapshot.php`, local only): any URL with `?<prefix>_snapshot=1` also saves its HTML to
   `_setup/snapshots/`: the DOM diff's input and the cloud mirror's source.
 - `tests/parity/` (never deployed; its README has every command): `parity.mjs` pixel, text and SEO diffs per route
-  and width; `breakpoints.mjs` every CSS breakpoint and 1 px past it; `domdiff.py` the DOM of each region (ignores
+  and width; `breakpoints.mjs` every CSS breakpoint and 1 px past it (pixel-perfect only); `domdiff.py` the DOM of each region (ignores
   `style` and `srcset`: compare those separately); `mkmirror.py` and `serve.py` for runs where the local sites are not
   reachable.
 - Stable shots: motion off, scroll reveal forced, the clock frozen, maps and chat masked, fixed waits (map iframes
   never reach network idle), the viewport grown and images loaded first.
 - Self-test first: the golden master against itself must be 0.000%.
-- Quick widths (390, 768, 1440) per section; the full set (every breakpoint and 1 px above) at each phase's QA run and in P5.
+- Three widths (390, 768, 1440) per section, at each phase's QA run and in P5; no breakpoint sweep unless the brief
+  or the developer says pixel-perfect (`references/phases-and-qa.md` > Responsive QA).
 - Reading results: 0.000% with equal heights is the goal. A 0.1 to 0.3% band is usually an image caught mid
   srcset swap. One wild shot with fallback fonts is a font that loaded late under load: re-run that shot first.
 - Where to run: wherever a browser reaches both sites. A cloud shell cannot reach `.test` sites: use snapshots, the
@@ -239,7 +240,7 @@ node design-check.mjs --states        # hover and focus-visible of every link, b
                                       # plus each "states" entry: click a trigger (menu, tab, slider arrow), compare the region
 node design-check.mjs --motion        # transition and animation: property, duration, delay, easing, iterations per element
 php long-content.php make /about/     # a copy at /kit-long-test-about/: title, every text field ~3x, WYSIWYG x3, rows doubled
-node design-check.mjs --long --routes=/kit-long-test-about/   # 320 to 1920: page overflow, clipped text
+node design-check.mjs --long --routes=/kit-long-test-about/   # 390, 768, 1440: page overflow, clipped text
 php long-content.php remove           # deletes exactly the IDs it made (marker _kitwp_long_test)
 ```
 

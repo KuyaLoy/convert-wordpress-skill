@@ -50,7 +50,7 @@ developer agrees to first.
 2. `node _plan/tools/report/track.mjs https://<domain> <GTM-ID> / /thank-you/`: the container loaded, the
    dataLayer events, the tag hosts; the ads conversion request only on `/thank-you/`.
 3. Real phones (the developer): iOS Safari and Android Chrome: menu, pop-up, forms, call links.
-4. A quick visual pass at 390 and 1440 on Home, one page per template, Contact and the thank-you page.
+4. A quick visual pass at 1440, 768 and 390 on Home, one page per template, Contact and the thank-you page.
 
 ## Test leads
 

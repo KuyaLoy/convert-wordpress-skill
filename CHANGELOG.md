@@ -5,6 +5,41 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-11
+
+Faster QA, same quality. Responsive checks took screenshots per section, per breakpoint and per pass (image tokens
+multiplied), and QA passes could wander outside the task; both made QA run long.
+
+### Changed
+
+- Responsive QA uses three widths: 1440 (desktop), 768 (tablet), 390 (phone); no other breakpoint sweep. Per page
+  and width: one DOM script run to `_plan/logs/` (horizontal scroll, cut off, text about 14 px on the phone, tap
+  targets about 44 px, stretched images, the menu, console errors), then one scaled-down screenshot read once for
+  layout, spacing and order. Re-check passes look again only at the pages that changed
+  (`references/phases-and-qa.md` > Responsive QA, with the script).
+- The parity numbers (golden master against WordPress) stay the 1:1 evidence, at the same three widths. The
+  breakpoint sweep (`breakpoints.mjs`) and reading diff images are a pixel-perfect pass, run only when the brief or
+  the developer says pixel-perfect.
+- `scripts/parity/parity.config.json`: quick and full widths are 390, 768, 1440 (were six widths each);
+  `design-check.config.json` long-content widths 390, 768, 1440 (were 320 to 1920). Docs in `build.md`,
+  `phase-steps.md`, `qa-report.md`, `agents.md`, the parity README and `parity.mjs` match; clones are checked at 390
+  (was 360).
+- SKILL.md rule 14: screenshots are cropped failures and QA's one per page and width. "What each phase must prove"
+  points at the QA scope and the three widths. Shorter wording in the intake, P1 and P6 Live QA lines, the proof
+  intro and Done means, so SKILL.md does not grow.
+- `tests/test_slim_0100.py`: the changed 0.9.16 lines are listed as changed on purpose.
+
+### Added
+
+- QA scope, fixed before pass 1 (`references/phases-and-qa.md` > QA scope, the `QA scope:` line in BUILD-MAP.md):
+  the pages, sections or files the task changed or named, plus the shared parts they touch (a full build: its
+  pages). Anything outside it goes under "Findings (not touched)", never into a fix pass or an option that grows the
+  task; no "A or B" option that adds scope; a fix pass adds no pages. The read-only reader's brief names the scope.
+- PLAN.md template: "Design skill: none (1:1 guard: the design is the spec)" and the QA scope line.
+- `references/gotchas.md`: the screenshot cost lesson.
+- `tests/test_qa_scope_0150.py`: three widths, no breakpoint sweep, no pixel-perfect pass by default, the width
+  defaults, the scope lock, the design skill line, SKILL.md no larger than 0.14.2, the CHANGELOG entry.
+
 ## [0.14.2] - 2026-12-03
 
 hallmark under the 1:1 guard. hallmark (a design skill for new pages) triggers on "build or design something new",

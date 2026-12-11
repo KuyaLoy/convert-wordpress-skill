@@ -1,8 +1,8 @@
 /**
  * 1:1 parity check: the WordPress build against the static reference, page by page and width by width.
  *
- *   npm run quick                                all routes, quick widths
- *   npm run full                                 all routes, full widths (+ every CSS breakpoint and 1 px above)
+ *   npm run quick                                all routes, the three widths (390, 768, 1440)
+ *   npm run full                                 the same (+ every CSS breakpoint and 1 px above, pixel-perfect only)
  *   node parity.mjs --routes=/,/about/ --widths=390,1440
  *   node parity.mjs --self                       reference against itself: must be 0.000% everywhere
  *   node parity.mjs --keep=all                   keep every screenshot (default: only failing rows)

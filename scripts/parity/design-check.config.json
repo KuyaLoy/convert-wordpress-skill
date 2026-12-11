@@ -4,7 +4,7 @@
   "maxElements": 80,
   "stateWidths": [390, 1440],
   "motionWidth": 1440,
-  "longWidths": [320, 375, 768, 1024, 1440, 1920],
+  "longWidths": [390, 768, 1440],
   "longRoutes": [],
   "longIgnore": [".swiper", ".splide", ".slick-list", ".glide__track", ".flickity-viewport", "[data-marquee]"],
   "states": [],
