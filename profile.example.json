@@ -1,5 +1,5 @@
 {
-  "_about": "Defaults for one developer or agency. Copy to profile.local.json (git ignores it) and fill it in. The skill reads it at intake; the site's own answers win.",
+  "_about": "Defaults for one developer or agency. Copy to ~/.config/convert-to-wordpress/profile.local.json (outside the skill folder) and fill it in. The skill reads it at intake; the site's own answers win.",
   "developer": "Your name (test leads are named 'TEST <developer> - please ignore')",
   "agency": "",
   "_level_about": "\"new\": plain words, every term explained once, exact clicks, the \"Next:\" line in plain words at the end of each stop report. \"developer\": short and technical.",
