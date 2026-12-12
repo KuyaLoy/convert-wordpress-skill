@@ -3,7 +3,7 @@ build it could restyle the design the build must copy, like impeccable and unslo
 import re
 import unittest
 
-from helpers import path
+from helpers import SKILL_CAP, path
 
 
 def read(*p):
@@ -20,7 +20,7 @@ class HallmarkGuard(unittest.TestCase):
                       'design is the spec.', flat)
 
     def test_skill_not_larger_than_0141(self):
-        self.assertLessEqual(len(self.skill.encode('utf-8')), 16828)
+        self.assertLessEqual(len(self.skill.encode('utf-8')), SKILL_CAP)
 
     def test_changelog(self):
         self.assertIn('## [0.14.2] - 2026-12-03', read('CHANGELOG.md'))

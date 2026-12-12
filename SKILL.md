@@ -13,7 +13,7 @@ Insights aimed at a pass (a target, not a must). Any stack, any kind of
 business, any country and language.
 
 **Open first:** an existing project: `ai-handoff-summary.md`, then gate.py (Start: intake). A new one: Start:
-intake below. Each phase: `references/phases-and-qa.md` at its start. Not in Claude Code (Codex, Antigravity, T3
+intake below. Not in Claude Code (Codex, Antigravity, T3
 Code, others): `references/agents.md` > Per tool, for what each Claude-only step becomes there.
 
 **The yardstick for every choice:** fast, quality, best practice, low usage, straightforward: seen from the
@@ -46,7 +46,7 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
 | `references/qa-report.md` | Live QA, test leads, the report, the task comment |
 | `references/handover.md` | After live QA: the client pack (website sheet, editing guide, message) |
 | `references/gotchas.md` | Before anything risky (search it for the step's word, do not read it whole). Add every new lesson there |
-| `references/agents.md` | Each agent; beginner mode; fewer tokens; which model for which step; > Per tool when not in Claude Code |
+| `references/agents.md` | Each agent; beginner mode; fewer tokens; which model for which step |
 | `references/phase-steps.md` | Each phase's steps (one section) |
 | `references/scripts.md` | Every script and what it does, when you need one this file does not name |
 | `references/glossary.md` | Plain-word meanings for newcomers |
@@ -140,7 +140,7 @@ python3 _plan/tools/build-map/render.py BUILD-MAP.md _plan/progress.html   # pro
 python3 _plan/tools/report/self-check.py <wp_root> --url <local url> --profile <kit>/profile.local.json  # before every QA run
 ```
 
-Run gate.py at the start of every session. Write `ok <date>` in "Developer gates" only after the developer says it in
+Write `ok <date>` in "Developer gates" only after the developer says it in
 the chat. After `--close`: update both handoff files. The progress page: update the board's "## Now" lines, render
 and push at every unit end (a page built, a QA run collected, a fix batch, a site done) and every stop; before a long
 step (a QA run, a full pixel run) write Now and push first. In Claude the page is live (the artifact database:
@@ -167,8 +167,7 @@ with QA's findings logged (rule 6); each item is `Pass|Fail | item | evidence` (
 none is Fail. QA: fixed scope, three widths (phases-and-qa.md > QA scope, Responsive QA).
 
 - **P0 Plan (no code):** `PLAN.md`, `CONTENT-MODEL.md`, `OLD-SITE-URLS.md`; every page and section on the board
-  (gate.py); forms and where leads go, placeholders, live plugin checklist, leads portal, recommended additions
-  (PLAN.md); **Plan OK** (`ok <date>`).
+  (gate.py); all rules at the plan (above) and the recommended additions line (PLAN.md); **Plan OK** (`ok <date>`).
 - **P1 Setup:** WordPress, ACF PRO, CF7, Yoast SEO active (`setup.py` OK); theme active (PHPCS 0); golden
   master against itself and swap test 0.000% (swaptest.py); nothing to sync (sync.php); seeder second run
   "same"; header and footer 0 (region-check.mjs, domdiff.py).

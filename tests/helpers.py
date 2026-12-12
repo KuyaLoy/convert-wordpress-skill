@@ -8,6 +8,8 @@ import subprocess
 import sys
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# SKILL.md's byte cap, one for every size test: the 0.19.0 SKILL.md (16,632 bytes) plus about 1%.
+SKILL_CAP = 16800
 
 
 def path(*parts):

@@ -3,7 +3,7 @@ Command Center project, upward in Classic. SKILL.md does not grow."""
 import re
 import unittest
 
-from helpers import path
+from helpers import SKILL_CAP, path
 
 
 def read(*p):
@@ -22,7 +22,7 @@ class LeanCC(unittest.TestCase):
     agents = read('references', 'agents.md')
 
     def test_skill_not_larger_than_0130(self):
-        self.assertLessEqual(len(self.skill.encode('utf-8')), 16848)
+        self.assertLessEqual(len(self.skill.encode('utf-8')), SKILL_CAP)
 
     def test_old_thresholds_gone(self):
         for text in (self.skill, self.pq, self.agents):

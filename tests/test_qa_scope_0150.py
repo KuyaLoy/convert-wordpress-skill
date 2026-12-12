@@ -5,7 +5,7 @@ unless the brief says so; the QA scope is fixed before pass 1; the plan names it
 import json
 import unittest
 
-from helpers import path
+from helpers import SKILL_CAP, path
 
 
 def read(*p):
@@ -60,7 +60,7 @@ class ScopeAndDesignSkill(unittest.TestCase):
     def test_skill_md_points_and_stays_small(self):
         skill = read('SKILL.md')
         self.assertIn('QA: fixed scope, three widths (phases-and-qa.md > QA scope, Responsive QA).', flat(skill))
-        self.assertLessEqual(len(skill.encode('utf-8')), 16825)
+        self.assertLessEqual(len(skill.encode('utf-8')), SKILL_CAP)
 
     def test_changelog(self):
         self.assertIn('## [0.15.0] - 2026-12-11', read('CHANGELOG.md'))

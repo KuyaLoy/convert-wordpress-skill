@@ -88,6 +88,23 @@ CHANGED = {
     '1920). States and motion at the end of each page; all three in each QA run from P2 on. The pass marks are in':
         ('and 1440). States and motion at the end of each page; all three in each QA run from P2 on. The pass marks are in',
          '0.15.0: the second half of the long-content line above'),
+    # 0.19.0, the lean release: a rule said twice in SKILL.md is said once (the full text stays where it is named).
+    'intake below. Each phase: `references/phases-and-qa.md` at its start. Not in Claude Code (Codex, Antigravity, T3':
+        ('intake below. Not in Claude Code (Codex, Antigravity, T3', '0.19.0: said once, in the Read table'),
+    '| `references/agents.md` | Each agent; beginner mode; fewer tokens; which model for which step; > Per tool when not in Claude Code |':
+        ('| `references/agents.md` | Each agent; beginner mode; fewer tokens; which model for which step |',
+         '0.19.0: said once, in Open first'),
+    'Run gate.py at the start of every session. Write `ok <date>` in "Developer gates" only after the developer says it in':
+        ('Write `ok <date>` in "Developer gates" only after the developer says it in',
+         '0.19.0: said once, in Open first and Start: intake'),
+    # 0.19.0: Recommended additions are one line from what the task already knows, never a five-area review.
+    "- **Recommended additions, raised at the plan** (PLAN.md's list, and first in the Plan OK message): form":
+        ("- **Recommended additions, raised at the plan** (PLAN.md's list, and first in the Plan OK message): one line",
+         '0.19.0: one line from what the task already knows'),
+    'attribution, SEO, site speed, testing, tracking; for each, what the site lacks and what we recommend, one line with':
+        (None, '0.19.0: the line above (never a review of the five areas)'),
+    'its size ("nothing to add" is a valid line). Form attribution is built in by default; the rest are':
+        (None, '0.19.0: the line above; form attribution is still built in by default'),
 }
 
 

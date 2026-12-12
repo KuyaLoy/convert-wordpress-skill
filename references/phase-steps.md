@@ -1,7 +1,6 @@
 # The phase steps in full
 
-SKILL.md keeps the rules, the phase list and what each phase must prove; the steps of each phase are here, moved
-unchanged in 0.10.0. Open the phase's section at its start (with `references/phases-and-qa.md`), and only that
+SKILL.md keeps the rules, the phase list and what each phase must prove; the steps of each phase are here. Open the phase's section at its start (with `references/phases-and-qa.md`), and only that
 section. Paths are relative to the skill folder.
 
 ## Contents
@@ -65,9 +64,8 @@ section. Paths are relative to the skill folder.
   marked placeholders, a chat or search if the source has one, the live plugin checklist. All of it now, so no rule
   reopens finished work later. The OK message lists the downloads of P1 (WordPress, theme, ACF PRO zip, Contact Form
   7, Yoast SEO).
-- **Recommended additions, raised at the plan** (PLAN.md's list, and first in the Plan OK message): form
-  attribution, SEO, site speed, testing, tracking; for each, what the site lacks and what we recommend, one line with
-  its size ("nothing to add" is a valid line). Form attribution is built in by default; the rest are
+- **Recommended additions, raised at the plan** (PLAN.md's list, and first in the Plan OK message): one line
+  from what the task already knows, never a review of the five areas ("nothing to add" is a valid line). Form attribution is built in by default; the rest are
   recommendations: the developer decides, approved ones go into the plan, the others into the report. Anything else
   that changes the work (a risk, a blocker, a better way) is said in one line as soon as it is known, never first
   at done.
@@ -119,6 +117,11 @@ Every section, every time: **static** (copy the rendered HTML, diff 0) > **model
 -l, PHPCS, duplicates; one line back, OK before moving on), plus one H1 and heading order, aria-labels, alt, schema,
 the CWV items, no notices, no console errors > the section's board row `built`. Then the phase's QA run marks them
 `checked`.
+**Build to the checklist:** the phase's `Pass|Fail` lines (SKILL.md > What each phase must prove, and the plan's
+checks) run after each section or page, not first at the phase end; a failing line is fixed on the spot (the
+build's own work, not a QA finding). Every deliberate difference from the source is written as a decision when it
+is made (on the board or in PLAN.md, the task's notes.md in a Command Center project, and the report's
+clarifications), so QA does not flag it.
 
 **Design checks** (numbers first, images only for failures; `references/build.md` > Design checks):
 `design-check.mjs --states` (hover, focus and the clicks PLAN.md lists: open menu, tabs, sliders, against the source
@@ -191,7 +194,7 @@ URLs checked locally, real phones, the seeder twice, the read-only review of all
 test pages removed before the package), then `changed-routes.py save`. Then fix passes: fix every open finding,
 re-check each fixed item, a read-only review of the changed files and their callers, pixel only on the routes
 `changed-routes.py diff` names; repeat until a re-check finds 0 and no finding is `open`: pass 1, a pass 2 only for
-its fixes, a pass 3 only for client-facing errors (0.18.0: pass 1 is the full run; then the lead decides the
+its fixes, a pass 3 only for client-facing errors (pass 1 is the full run; then the lead decides the
 rest). A new full run only when a
 change touched most of the theme. Clones of a proven template: every route's markup and content, the forms, pixel at
 390, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit

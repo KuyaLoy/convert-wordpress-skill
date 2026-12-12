@@ -5,7 +5,7 @@ import os
 import re
 import unittest
 
-from helpers import path
+from helpers import SKILL_CAP, path
 
 SELF_CHECK = ('re-read the changed files', 'as if someone else wrote', 'checked by you afterwards',
               'double-check', 'check your own work', 'review your own')
@@ -29,7 +29,7 @@ class TokenDiet(unittest.TestCase):
     skill = read('SKILL.md')
 
     def test_skill_smaller_than_0102(self):
-        self.assertLess(len(self.skill.encode('utf-8')), 16969)
+        self.assertLess(len(self.skill.encode('utf-8')), SKILL_CAP)
 
     def test_no_self_check_lines(self):
         for d in DOCS:

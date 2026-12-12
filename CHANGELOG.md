@@ -5,6 +5,30 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-12
+
+The lean release: slim text, stay inside the task, right the first time. Documentation and tests only; no script
+changed, no file renamed, no command or option removed.
+
+- **Slimmer skill text (item 18):** the dated history tags and origin stories left SKILL.md and the references; each
+  is kept word for word under "Rule history (moved from the skill text in 0.19.0)" at the end of this file. Pointers
+  SKILL.md said twice are said once (gate.py at a session start, phases-and-qa.md at each phase, agents.md > Per
+  tool, the P0 plan items). SKILL.md 16,803 -> 16,632 bytes; one byte cap for every size test
+  (`tests/helpers.py` `SKILL_CAP = 16800`, was 16,825 to 16,969).
+- **Stay inside the task (item 21):** "Findings (not touched)" holds only what was seen while doing the task, never
+  searched for. The read-only reader reports nothing outside its locked scope except at most 3 one-line items it
+  happened to see, never into a fix pass (`references/phases-and-qa.md` > QA scope, the reader's brief, Seen after
+  pass 1). Recommended additions at the plan: one line from what the task already knows, never a review of the five
+  areas (`references/phase-steps.md` > P0, `assets/plan/PLAN.template.md`); form attribution stays built in on every
+  lead form.
+- **Right the first time (item 22):** P2 builds to the checklist: the phase's `Pass|Fail` lines run after each
+  section or page, a failing line fixed on the spot; every deliberate difference from the source is written as a
+  decision when it is made, so QA does not flag it (`references/phase-steps.md` > P2). A content task after launch
+  may prove its text with the zoho-command-center skill's shared `scripts/doc_check.py`, in any AI tool; a site
+  conversion keeps this kit's parity checks and `text-check.py` (`references/launch.md` > Changes on live).
+- Tests: `tests/test_lean_release.py` (every edited rule's operative words, no dated tag left, every moved tag in
+  Rule history, the items 21 and 22 lines); older tests point at the new lines and the one cap.
+
 ## [0.18.0] - 2026-12-12
 
 Faster QA without lowering quality (the lead, 11 and 12 Dec 2026). On real tasks the read-only reader re-ran every
@@ -1123,3 +1147,24 @@ First public version.
 - `handoff.md` and `ai-handoff-summary.md` in every project, so any agent or developer can carry on.
 - Install and run guides for Claude, Codex, Cursor, Gemini CLI, Antigravity, Grok Build and other agents.
 - Any business, any country, any language.
+
+## Rule history (moved from the skill text in 0.19.0)
+
+The dated tags and origin stories that were in the skill text, word for word, by file and rule. The rules
+themselves stay in the skill with their operative words.
+
+- references/phases-and-qa.md > The fix loop, step 4: 0.18.0:
+- references/phases-and-qa.md > Pass 1, then only what needs it (at most 3): (0.18.0, the lead, 12 Dec 2026: a real task ran about nine QA passes in three chats, because each pass searched wider; then "maybe 3 passes for those ... need ng client fix ... token din usage less" and "1 pass diba? if kailangan then 2 and if reallyneede 3 dun palang diba?")
+- references/phases-and-qa.md > QA in the background: (0.18.0)
+- references/phases-and-qa.md > QA sized to the task: (0.18.0, the lead, 11 Dec 2026: a real task's QA took 20 minutes on one page built on an existing template)
+- references/phases-and-qa.md > The read-only QA check > Proves, not repeats: (0.18.0, the lead, 11 Dec 2026: a real task's reader re-ran all 19 checks the build had already proved)
+- references/phases-and-qa.md > The read-only QA check > Pass 2 checks only pass 1's findings: (0.18.0)
+- references/phases-and-qa.md > The read-only QA check > Decisions for the lead, not findings: (0.18.0, the lead, 11 and 12 Dec 2026: on a real task 3 of 4 findings were decisions already logged; another counted wording as findings)
+- references/phases-and-qa.md > The read-only QA check > Not checked: (0.18.0)
+- references/phases-and-qa.md > The stop report > Where it goes: (0.14.0, matching zoho-command-center 3.0.0)
+- references/phases-and-qa.md > The stop report > Decisions after a QA pass: (0.18.0)
+- references/phases-and-qa.md > Context and new chats: (0.14.0, matching zoho-command-center 3.0.0's task tab; was 50% and 75%)
+- references/phases-and-qa.md > The progress page: 0.9.5 added
+- references/phase-steps.md > The phase steps in full (intro): moved unchanged in 0.10.0
+- references/phase-steps.md > P5 Fix and QA loop: 0.18.0:
+- references/gotchas.md > Leads sender on wpcf7_mail_failed: since 0.9.4

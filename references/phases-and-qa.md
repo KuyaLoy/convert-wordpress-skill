@@ -89,14 +89,12 @@ runs 3 and 4 found new minor items in code already reviewed, and a second full p
 4. Record the re-check like a run: `<date>: re-check <n> found`. Blockers and majors found by a re-check are fixed at
    once, in the next pass. A new minor found outside the changed code is logged and fixed in the next fix pass, with
    no new full run for it. Repeat 2 and 3 until a re-check finds 0 and no finding is `open`: pass 1, a pass 2 only for
-   its fixes, a pass 3 only for client-facing errors (0.18.0: > Pass 1, then only what needs it, below).
+   its fixes, a pass 3 only for client-facing errors (> Pass 1, then only what needs it, below).
 5. A new full run only when a change touched most of the theme (a refactor, a new starter, a CSS rebuild that moved
    most rules): say why on the board.
 6. Then launch prep (runbook, htaccess-live.txt, editing guide) and the stop report asking for the go-live.
 
-**Pass 1, then only what needs it (at most 3)** (0.18.0, the lead, 12 Dec 2026: a real task ran about nine QA passes
-in three chats, because each pass searched wider; then "maybe 3 passes for those ... need ng client fix ... token din
-usage less" and "1 pass diba? if kailangan then 2 and if reallyneede 3 dun palang diba?"). Pass 1 is the full run
+**Pass 1, then only what needs it (at most 3)**. Pass 1 is the full run
 (step 1); it always runs, and it is the only full sweep. Pass 1 finds 0: QA 0, no pass 2. Otherwise one fix pass
 (step 2); pass 2 is the re-check (step 3) of pass 1's findings and what their fixes touched, nothing else. What pass
 2 notices outside them goes on its "Seen after pass 1" list for the lead (> The read-only QA check), never a new
@@ -108,7 +106,7 @@ list, each with the fix you propose, and the lead's word decides: fix them and c
 | evidence` lines, no further reader; each becomes `fixed`), or accept them (each becomes `decided`, the lead's word
 its reason). Every pass after pass 1 reads only what it re-checks (fewer tokens).
 
-**QA in the background** (0.18.0): while the reader runs, draft the stop report (after go-live, the report too);
+**QA in the background**: while the reader runs, draft the stop report (after go-live, the report too);
 show nothing as done before the loop ends (QA 0, or the lead's word on the last list). A finding updates the
 drafts.
 
@@ -152,6 +150,9 @@ launch: only what it changed and what that shares.
 - Every QA pass, re-check and read-only reader checks only that list.
 - Anything found outside it goes under "Findings (not touched)" in the stop report and the report: never into a fix
   pass, never into an option that grows the task.
+- "Findings (not touched)" holds only what was seen while doing the task, never searched for. The read-only reader
+  reports nothing outside its locked scope except at most 3 one-line items it happened to see; they go there (or
+  on its "Seen after pass 1" list), never into a fix pass.
 - No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
 - A fix pass never adds pages to the scope. The fix loop still runs until a re-check finds 0, inside the scope: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (> The fix loop).
 
@@ -169,8 +170,7 @@ scope and per width, in this order:
    layout, spacing, order, anything overlapping. Never a screenshot per section or per breakpoint.
 3. **Re-check passes** look again only at the pages that changed (`changed-routes.py diff`).
 
-**QA sized to the task** (0.18.0, the lead, 11 Dec 2026: a real task's QA took 20 minutes on one page built on an
-existing template). The build's full run (P5) stays the one full sweep at 1440, 768 and 390. A change after launch
+**QA sized to the task**. The build's full run (P5) stays the one full sweep at 1440, 768 and 390. A change after launch
 that is a page or content on an existing template (no layout, template, CSS, header or footer change): 1440 and 390
 only, about 15 tool calls for the reader. A layout, template, CSS, header or footer change: 768 too. The reader's
 brief names the size (> The read-only QA check).
@@ -210,24 +210,22 @@ in Claude Code `model: "sonnet"`), else a new chat with the same brief. The chat
 It reads the numbers first (the scripts' summaries, `report/design-check.json`) and opens images only for failing
 rows. It reads, runs read-only commands and reports; it changes nothing.
 
-- **Proves, not repeats** (0.18.0, the lead, 11 Dec 2026: a real task's reader re-ran all 19 checks the build had
-  already proved). First it proves the evidence it is given is real: each script summary or JSON
+- **Proves, not repeats**. First it proves the evidence it is given is real: each script summary or JSON
   (`report/design-check.json`, the parity output, the self-check) and each `Pass|Fail` line of the phase: the output
   exists and says what is claimed. Weak evidence: no output, a check that cannot fail (a hard-coded pass, a compare
   that strips what it compares), output that does not match the line. Then it re-runs only the risky items (forms,
   payments, tracking, SEO tags, the live status), every weak line, the visual check and speed, and one or two strong
   lines of its own choosing as a sample. A sample that does not reproduce is a finding, and then it re-runs
   everything. Never a claim taken on trust.
-- **Pass 2 checks only pass 1's findings** (0.18.0) and what their fixes touched; a pass 3 only pass 2's
-  client-facing errors. Anything new it notices goes on one "Seen after pass 1" list for the lead, one line each, never a finding or a new pass; something serious (a
+- **Pass 2 checks only pass 1's findings** and what their fixes touched; a pass 3 only pass 2's
+  client-facing errors. Anything new it notices goes on one "Seen after pass 1" list for the lead, one line each (at most 3), never a finding or a new pass; something serious (a
   broken page, a security hole) is named first on that list.
-- **Decisions for the lead, not findings** (0.18.0, the lead, 11 and 12 Dec 2026: on a real task 3 of 4 findings
-  were decisions already logged; another counted wording as findings). A `decided` finding or a decision on the board
+- **Decisions for the lead, not findings**. A `decided` finding or a decision on the board
   or in PLAN.md logged before the QA pass started, and a wording, tone or other judgment item that breaks no rule,
   check or source line, go under "Decisions for the lead", one line each (what, where it is logged, what the source
   says): never a finding, no fix loop. Still a finding: a decision that breaks a hard rule, security, a form or the
   page; one logged after the pass started; source text not copied 1:1 with no logged decision.
-- **Not checked** (0.18.0): the reply's "Not checked" line names what was not run and any assumption the result
+- **Not checked**: the reply's "Not checked" line names what was not run and any assumption the result
   rests on (e.g. "live files judged from the page output"); no list of the files read.
 
 Brief it in a few lines:
@@ -237,7 +235,7 @@ Read-only QA for <site>, phase <P>, pass <1: full run | 2: re-check of pass 1's 
 QA size: <full run: 1440, 768 and 390 | a page or content on an existing template: 1440 and 390, about 15 tool calls | a layout, template, CSS, header or footer change: 1440, 768 and 390>.
 Read: BUILD-MAP.md (Pages, QA findings), _plan/PLAN.md, report/design-check.json (if run), and the files this phase changed: <list>.
 Check them against the QA checklist in <kit>/references/phases-and-qa.md (the rows for this phase).
-QA scope (check only this; anything else goes under "Findings (not touched)"): <the QA scope line>.
+QA scope (check only this; nothing outside it except at most 3 one-line items you happened to see, under "Findings (not touched)"; never search for them): <the QA scope line>.
 Script results are in: <parity output folder>. Local site: <url>.
 Prove each script summary and Pass|Fail line first; re-run only the risky, weak, visual and speed items and a sample (<kit>/references/phases-and-qa.md > The read-only QA check).
 Reply with findings first, one line each: where | what | blocker, major or minor. Nothing found: "0 found".
@@ -254,7 +252,7 @@ from the board. At the top, in large type: Now (the board's Doing line, with the
 waiting on the developer or blocked, and the time the page was rendered ("n min ago" while it is open). Then the
 phases, pages x sections x status, every QA finding with its status (counts per status and per QA run, open first,
 fixed and decided folded), the log. The page and the JSON keys are the same as the figma-to-wordpress skill's
-progress page, so a lead or a Command Center reads both the same way (0.9.5 added `now` with `step` and `started`,
+progress page, so a lead or a Command Center reads both the same way (`now` with `step` and `started`,
 `next`, `waiting`, `blocked`; `updated` is the render time). Publish the page privately once and keep its link
 (`"url"` in progress.json stays when the page is rendered again; other tools keep the local file, below).
 
@@ -315,7 +313,7 @@ Decisions: <each one taken on your own, with the default chosen> (or "none")
 Next: <step> — waiting on <who>
 ```
 
-Where it goes (0.14.0, matching zoho-command-center 3.0.0):
+Where it goes:
 - **Lean Command Center project** (handoff.md says `Mode: Command Center`): to the developer in this chat (the task
   tab), under "## Stops" in the task's notes.md and on the task's own row in `board.md` (zoho-command-center's
   `board.py set`; with no shell, edit only your own row). Never a message to a parent session or Command Center.
@@ -324,7 +322,7 @@ Where it goes (0.14.0, matching zoho-command-center 3.0.0):
 - No Command Center and no parent: to the developer, with the recommended step first ("Proceed: <step>").
 
 A subagent ends its reply with the same `Next:` line. After a QA pass, the reader's "Decisions for the lead" and "Seen
-after pass 1" lines go under Decisions, one line each, for the lead to confirm or overrule (0.18.0).
+after pass 1" lines go under Decisions, one line each, for the lead to confirm or overrule.
 
 ## Context and new chats
 
@@ -335,7 +333,7 @@ changed since: the local site answers, the database is there, gate.py, and the f
 touched since the last check (`git status --porcelain` or their times). It does not re-read the whole plan or re-run QA.
 
 Check the chat's context use at each step (in Claude Code: the usage tool, or `/context`). The same in every
-project (0.14.0, matching zoho-command-center 3.0.0's task tab; was 50% and 75%).
+project.
 
 - Under 60%: keep working. Never checkpoint earlier "to have room for the next step".
 - 60%: one heads-up line to the developer, then keep working: "Context <n>%: I stop and save at 80%."

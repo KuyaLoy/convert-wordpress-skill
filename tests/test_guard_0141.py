@@ -4,7 +4,7 @@ welcome for forms and uploads. SKILL.md does not grow."""
 import re
 import unittest
 
-from helpers import path
+from helpers import SKILL_CAP, path
 
 
 def read(*p):
@@ -33,7 +33,7 @@ class Guard(unittest.TestCase):
         self.assertEqual(nums[-1], '19')
 
     def test_skill_not_larger_than_0140(self):
-        self.assertLessEqual(len(self.skill.encode('utf-8')), 16836)
+        self.assertLessEqual(len(self.skill.encode('utf-8')), SKILL_CAP)
 
     def test_changelog(self):
         self.assertIn('## [0.14.1] - 2026-12-03', read('CHANGELOG.md'))

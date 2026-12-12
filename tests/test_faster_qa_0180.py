@@ -6,7 +6,7 @@ line names its assumptions."""
 import re
 import unittest
 
-from helpers import path
+from helpers import SKILL_CAP, path
 
 
 def read(*p):
@@ -69,12 +69,12 @@ class FasterQA(unittest.TestCase):
         self.assertIn('repeat until it finds 0: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors', self.pq)
         self.assertIn('until a re-check finds 0, inside the scope: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors',
                       flat(section(self.pq, 'QA scope: fixed before pass 1')))
-        self.assertIn('a pass 3 only for client-facing errors (0.18.0: pass 1 is the full run', flat(read('references', 'phase-steps.md')))
+        self.assertIn('a pass 3 only for client-facing errors (pass 1 is the full run', flat(read('references', 'phase-steps.md')))
         skill = read('SKILL.md')
         self.assertIn('until a re-check finds 0, 1 to 3 passes; launch prep', skill)
         self.assertIn('one fix loop until QA finds 0 (1 to 3 passes)', skill)
         self.assertIn('until QA finds 0: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors', flat(read('README.md')))
-        self.assertLessEqual(len(skill.encode('utf-8')), 16825)
+        self.assertLessEqual(len(skill.encode('utf-8')), SKILL_CAP)
 
     def test_pass_2_and_not_checked(self):
         s = flat(section(self.pq, 'The read-only QA check'))

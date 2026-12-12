@@ -195,6 +195,10 @@ same wp-config,
   0700 modes, and LiteSpeed answers 403).
 - Field group edits made on live write JSON into the live theme: copy `acf-json/` back to local.
 - The developer may install plugins on live after the move: list them before writing the handoff.
+- A content task (a doc into a page, a copy edit) may prove its text with the zoho-command-center skill's shared
+  checker, `python <zoho skill folder>/scripts/doc_check.py --help`, in any AI tool (Claude Code, Codex,
+  Antigravity, Muse Code), instead of writing its own checks script. A site conversion keeps this kit's parity
+  checks and `text-check.py`.
 
 ## Host quirks
 

@@ -3,7 +3,7 @@ own commands are written with compact flags. SKILL.md does not grow."""
 import re
 import unittest
 
-from helpers import path
+from helpers import SKILL_CAP, path
 
 
 def read(*p):
@@ -28,7 +28,7 @@ class LeanLog(unittest.TestCase):
             self.assertIn(p, rule)
 
     def test_skill_not_larger_than_0120(self):
-        self.assertLessEqual(len(self.skill.encode('utf-8')), 16849)
+        self.assertLessEqual(len(self.skill.encode('utf-8')), SKILL_CAP)
 
     def test_agents_spend_fewer_tokens(self):
         s = re.sub(r'\s+', ' ', section(read('references', 'agents.md'), 'Spend fewer tokens'))
