@@ -73,7 +73,7 @@ section. Paths are relative to the skill folder.
 ## P1 Setup (in one go, after the Plan OK)
 
 1. **P1-01 WordPress, admin, settings, plugins:** one command, `python3 _plan/tools/setup/setup.py
-   <wp_root>/_plan/site.json --profile <kit>/profile.local.json`. From site.json and doctor.json it creates the local
+   <wp_root>/_plan/site.json --profile ~/.config/convert-to-wordpress/profile.local.json`. From site.json and doctor.json it creates the local
    database if missing (never drops one), gets WordPress with checksums (or verifies the one a local app made), writes
    wp-config (local, debug log, no file editing, an `ACF_PRO_LICENSE` line), starts `serve-wp.py` when the local app
    has no site addresses, then `install-wp.py`: the default local admin from the profile (`local_admin`, e.g.

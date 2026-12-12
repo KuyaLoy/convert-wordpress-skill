@@ -11,7 +11,7 @@ Plan about 2 hours on a quiet day (not Friday). The developer does the hosting s
 - [ ] New copy the static site did not have (a blog page, say) approved by the client; new URLs told to whoever
       runs SEO.
 - [ ] reCAPTCHA v3 keys made for {{LIVE_HOST}}; badge position decided.
-- [ ] Plugin zips are the newest: `python3 _plan/tools/launch/plugin-versions.py --profile <kit>/profile.local.json`
+- [ ] Plugin zips are the newest: `python3 _plan/tools/launch/plugin-versions.py --profile ~/.config/convert-to-wordpress/profile.local.json`
       lists each zip's plugin, version and file date; the developer confirms each or replaces it in their folder
       (the agent never updates a zip).
 - [ ] Mail: SPF includes the server (and the host's outgoing filter, if any); DMARC exists (cPanel > Email
@@ -107,7 +107,7 @@ Plan about 2 hours on a quiet day (not Friday). The developer does the hosting s
    Profile plugins come only from the developer's plugin folder (`plugin_zips`), never downloaded elsewhere. Prove
    the list: `wp plugin list --format=json --fields=name,status,title` on the server (or the Plugins screen, one
    per line) saved as `_plan/live-plugins.json`, then
-   `python3 _plan/tools/report/plugin-check.py _plan/site.json --env live --profile <kit>/profile.local.json --list _plan/live-plugins.json`
+   `python3 _plan/tools/report/plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list _plan/live-plugins.json`
    says OK (missing, inactive or extra plugins are a FAIL). live-qa.py checks the reCAPTCHA script on the form pages.
 <!-- if:tracking -->
 <!-- if:trackplugin -->
@@ -169,7 +169,7 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 - [ ] No lead forms on this site (site.json "forms" is empty): no test leads.
 <!-- /unless:forms -->
 - [ ] Real phones (iOS Safari, Android Chrome): menu, forms, call links.
-- [ ] `python3 _plan/tools/report/nova-ready.py https://{{LIVE_HOST}} --profile <kit>/profile.local.json --wp "wp @live" --user <Nova's login>` OK;
+- [ ] `python3 _plan/tools/report/nova-ready.py https://{{LIVE_HOST}} --profile ~/.config/convert-to-wordpress/profile.local.json --wp "wp @live" --user <Nova's login>` OK;
       the report says "Nova: {{DEVELOPER}} connects and confirms." (the lead confirms it; never claimed).
 - [ ] PageSpeed Insights, mobile and desktop, on Home, one template page, Contact (numbers go in the report as they are).
 - [ ] Search Console: sitemap `sitemap_index.xml` submitted (whoever owns SEO).
@@ -185,7 +185,7 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 - [ ] Duplicator > Backups: delete every backup; then Plugins: deactivate and delete Duplicator (Pro).
 - [ ] File Manager: `wp-content/backups-dup-pro/` (or `backups-dup-lite/`, `duplicator-backups/`) and any installer
       or archive file in `public_html` deleted.
-- [ ] `plugin-check.py _plan/site.json --env live --profile <kit>/profile.local.json --list _plan/live-plugins.json
+- [ ] `plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list _plan/live-plugins.json
       --files _plan/live-files.txt --done` says OK with a fresh plugin list and `ls -a ~/public_html
       ~/public_html/wp-content` saved as `_plan/live-files.txt` ("Duplicator gone").
 

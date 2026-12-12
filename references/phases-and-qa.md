@@ -45,7 +45,7 @@ Everything else waits, so the build keeps moving and every fix is made once, wit
 
 ## The self-check before every QA run
 
-`python3 _plan/tools/report/self-check.py <wp_root> --url <local url> --profile <kit>/profile.local.json` before every
+`python3 _plan/tools/report/self-check.py <wp_root> --url <local url> --profile ~/.config/convert-to-wordpress/profile.local.json` before every
 QA run (phase QA, the P5 full run, each re-check). It finds the classes a build can catch itself (the list is in
 the script's own header; `references/scripts.md`). Fix what it finds first (it is the build's own work, not a QA
 finding), then the full PHPCS and lint run (`qa-run.md` > Before each QA run), then QA. It never replaces QA.

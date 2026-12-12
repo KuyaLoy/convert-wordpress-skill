@@ -28,7 +28,7 @@ Paths are relative to this file's folder:
 | `references/` | The detailed guides. Read only the one you need, when you need it (table below) |
 | `scripts/` | The tools. `new-site.py` copies them into the project's `_plan/tools/` |
 | `assets/` | Templates: theme code, seed examples, plan documents, the board, handoff, launch, report |
-| `profile.local.json` | The developer's or agency's defaults (never committed); start from `profile.example.json` |
+| `profile.local.json` | The developer's defaults, in `~/.config/convert-to-wordpress/` (outside the skill); from `profile.example.json` |
 
 No `scripts/` folder next to this file (a copy saved inside a chat app)? The kit is a clone of
 https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where theirs is (none yet: ask, then clone it).
@@ -139,15 +139,13 @@ leads portal (only when the profile names one); a running task keeps its rules w
 python3 _plan/tools/build-map/gate.py BUILD-MAP.md           # 0 may close, 1 open items listed, 2 a rule broken
 python3 _plan/tools/build-map/gate.py BUILD-MAP.md --close   # opens the next phase
 python3 _plan/tools/build-map/render.py BUILD-MAP.md _plan/progress.html   # progress page + progress.json
-python3 _plan/tools/report/self-check.py <wp_root> --url <local url> --profile <kit>/profile.local.json  # before every QA run
+python3 _plan/tools/report/self-check.py <wp_root> --url <local url> --profile ~/.config/convert-to-wordpress/profile.local.json  # before QA
 ```
 
-Write `ok <date>` in "Developer gates" only after the developer says it in
-the chat. After `--close`: update both handoff files. The progress page: update the board's "## Now" lines, render
+Write `ok <date>` in "Developer gates" only after the developer says it in the chat. After `--close`: update both handoff files. The progress page: update the board's "## Now" lines, render
 and push at every unit end (a page built, a QA run collected, a fix batch, a site done) and every stop; before a long
 step (a QA run, a full pixel run) write Now and push first. In Claude the page is live (the artifact database:
-the open page updates itself); elsewhere the static page is a
-local file the developer keeps open: `render.py ... --refresh 30 --open` (references/progress-page.md). Resume short: checkpoint at a page, site or phase end with the exact next step; a resume re-checks only what
+it updates itself); elsewhere a local file the developer keeps open: `render.py ... --refresh 30 --open` (references/progress-page.md). Resume short: checkpoint at a page, site or phase end with the exact next step; a resume re-checks only what
 can have changed. **Running, not stopped:** a turn that ends while its own work keeps running (a background command,
 a subagent, a check) starts its last message, its recap and the progress page's Now line with `RUNNING, not stopped:
 <what>, started HH:MM; I continue by myself when it finishes.` (clock time); a real stop never says

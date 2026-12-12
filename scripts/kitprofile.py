@@ -46,9 +46,10 @@ def _moved(p):
 def find(given=None, home=None):
     """The profile's path, or None when there is none. A given path that is not there and nothing else found:
     the given path comes back, so the script's own "cannot read" message names what was asked for."""
+    given = os.path.expanduser(given) if given else given  # "~/.config/..." from a shell that leaves ~ as it is
     if given and os.path.isfile(given):
         return _moved(given)
-    env = os.environ.get('KITWP_PROFILE', '').strip()
+    env = os.path.expanduser(os.environ.get('KITWP_PROFILE', '').strip())
     if env and os.path.isfile(env):
         return env
     new = os.path.join(config_dir(home), NAME)

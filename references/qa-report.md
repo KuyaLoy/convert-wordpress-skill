@@ -40,7 +40,7 @@ developer agrees to first.
    - WebP: with `--image`, a browser that accepts WebP gets `image/webp`.
    - reCAPTCHA: every checked page with a Contact Form 7 form loads the reCAPTCHA script (include the contact page
      in `--routes`). The rest of the live plugin checklist is ticked in RUNBOOK section 4.
-   - Plugins: `plugin-check.py _plan/site.json --env live --profile <kit>/profile.local.json --list <wp plugin list
+   - Plugins: `plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list <wp plugin list
      JSON>` says OK: exactly the live list, each active, nothing else unless the task asked (staging: `--env
      staging`). After live QA is at 0 and the report is done, Duplicator is deleted: `--done --files <listing>`.
 
@@ -51,7 +51,7 @@ developer agrees to first.
    dataLayer events, the tag hosts; the ads conversion request only on `/thank-you/`.
 3. Real phones (the developer): iOS Safari and Android Chrome: menu, pop-up, forms, call links.
 4. A quick visual pass at 1440, 768 and 390 on Home, one page per template, Contact and the thank-you page.
-5. Nova readiness: `python3 _plan/tools/report/nova-ready.py https://<domain> --profile <kit>/profile.local.json`
+5. Nova readiness: `python3 _plan/tools/report/nova-ready.py https://<domain> --profile ~/.config/convert-to-wordpress/profile.local.json`
    (add `--wp "wp @live" --user <Nova's login>` with WP-CLI) says OK: REST API, application passwords, the bridge's
    recovery endpoint, the Administrator role. It never proves the connection; the lead confirms it
    (`references/launch.md` > After the installer).

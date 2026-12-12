@@ -57,7 +57,8 @@ git clone https://github.com/KuyaLoy/convert-wordpress-skill ~/.claude/skills/co
 Claude apps (claude.ai, Cowork): upload the folder as a skill, or keep a clone on your machine and tell the agent
 where it is. Agents without skill support: ask them to read `SKILL.md` and follow it.
 
-Then copy `profile.example.json` to `profile.local.json` (never committed) and fill in your defaults: your name,
+Then copy `profile.example.json` to `~/.config/convert-to-wordpress/profile.local.json` (outside the skill
+folder; Windows `%USERPROFILE%\.config\convert-to-wordpress\`) and fill in your defaults: your name,
 the Bcc list for lead emails, your task tracker, your local stack, your host, the path to your ACF PRO zip (if
 you use it), how much explaining you want (`level`).
 
@@ -73,7 +74,7 @@ python3 ~/.claude/skills/convert-to-wordpress/scripts/update.py --add-command  o
 
 (Use your agent's skills folder from the table above; on Windows `py -3` instead of `python3`.) A git clone updates
 with `git pull` and stops if you edited the skill's own files; any other install gets the release zip from GitHub,
-after a backup in `_backups/`. Your `profile.local.json` is kept. Then start a new chat. A project you already
+after a backup in `_backups/`. A profile still next to SKILL.md is kept (move it to the folder above). Then start a new chat. A project you already
 started keeps its own copy of the tools: `new-site.py <wp_root>/_plan/site.json --force` refreshes them (kit code
 only, backup first). A copy saved inside a Claude app updates by uploading the new version there.
 

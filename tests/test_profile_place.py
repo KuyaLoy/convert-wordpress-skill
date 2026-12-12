@@ -80,6 +80,14 @@ class Place(unittest.TestCase):
         write(self.new, json.dumps({'acf_pro_license': KEY}))
         self.assertEqual(self.find(self.old), (self.new, ''))  # the plan says <kit>/profile.local.json; it moved
 
+    def test_tilde_path_as_the_docs_write_it(self):
+        write(self.new, json.dumps({'acf_pro_license': KEY}))
+        given = os.path.join(self.tmp, 'given.json')
+        write(given, '{}')
+        norm = os.path.normpath
+        self.assertEqual(norm(self.find('~/.config/convert-to-wordpress/profile.local.json')[0]), norm(self.new))
+        self.assertEqual(norm(self.find(KITWP_PROFILE='~/../given.json')[0]), norm(given))
+
     def test_make_wp_config_finds_the_moved_profile(self):
         write(self.new, json.dumps({'acf_pro_license': KEY}))
         site = os.path.join(self.tmp, 'site')

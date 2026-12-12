@@ -48,7 +48,7 @@ Details: `references/setup.md` > Starter plugins, `references/launch.md` > After
 After the plan OK, without asking at each step (the plan lists the downloads):
 
 ```
-python3 _plan/tools/setup/setup.py <wp_root>/_plan/site.json --profile <kit>/profile.local.json [--dry-run]
+python3 _plan/tools/setup/setup.py <wp_root>/_plan/site.json --profile ~/.config/convert-to-wordpress/profile.local.json [--dry-run]
 ```
 
 One command (doctor.py ran at intake): the local database if missing, WordPress with checksums, wp-config (local,

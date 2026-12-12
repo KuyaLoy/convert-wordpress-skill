@@ -100,7 +100,8 @@ The fields:
 | `lead.to`, `lead.bcc`, `lead.from` | Lead email recipients and sender |
 | `cache_plugin`, `task_plugins` | The live cache plugin when not the profile's (`"none"` when the host caches); plugins the task asks for beyond the kit's list (names or `{"name", "slug", "where"}`) |
 
-The profile (`profile.local.json` next to SKILL.md, never committed; start from `profile.example.json`) holds the
+The profile (`~/.config/convert-to-wordpress/profile.local.json`, outside the skill folder; or the path in
+`KITWP_PROFILE`; start from `profile.example.json`; `scripts/kitprofile.py` finds it) holds the
 developer's or agency's defaults: `level` (`new` or `developer`), `oks` (`group` or `each`), Bcc list, task
 tracker, stakeholder role and channel, admin username, local app (doctor.py fills it, with an OK), host, extra
 plugins, reply style. site.json wins where both set a value.
@@ -141,7 +142,7 @@ make-wp-config.py.
 All of P1-01 runs in one go after the Plan OK (it listed these downloads); no question at each step:
 
 ```
-python3 _plan/tools/setup/setup.py <wp_root>/_plan/site.json --profile <kit>/profile.local.json [--dry-run]
+python3 _plan/tools/setup/setup.py <wp_root>/_plan/site.json --profile ~/.config/convert-to-wordpress/profile.local.json [--dry-run]
 ```
 
 It reads site.json (`wp_root`, `local_host`, `site_name`, `timezone`, `wordpress`, `serve`) and `_plan/doctor.json`
@@ -174,7 +175,7 @@ in the app, then:
 **Then, for both:**
 
 ```
-python3 _plan/tools/setup/install-wp.py <wp_root> --url http://<site>.test --title "<Site>"         --profile <kit>/profile.local.json [--timezone <Area/City>] [--php <doctor's php>] [--dry-run]
+python3 _plan/tools/setup/install-wp.py <wp_root> --url http://<site>.test --title "<Site>"         --profile ~/.config/convert-to-wordpress/profile.local.json [--timezone <Area/City>] [--php <doctor's php>] [--dry-run]
 ```
 
 - Local only: it refuses unless wp-config says `WP_ENVIRONMENT_TYPE` local and the URL is a local address
@@ -254,15 +255,15 @@ ACF PRO, Contact Form 7 and Yoast SEO, installed by install-wp.py in P1 (the Pla
   licence, so the `ACF_PRO_LICENSE` line stays commented. Never ACF PRO and SCF active together.
 - ACF PRO: the developer's zip from their ACF account (the profile's `plugin_zips.acf_pro` path, if set). The
   licence, either way typed by the developer, never by the agent:
-  - **Pre-activated:** the developer puts the key once in `profile.local.json` as `acf_pro_license` (git-ignored, in
-    the skill folder, which is never served). setup.py and make-wp-config.py (`--profile <kit>/profile.local.json`)
+  - **Pre-activated:** the developer puts the key once in `profile.local.json` as `acf_pro_license` (outside
+    the skill folder, never served). setup.py and make-wp-config.py (`--profile ~/.config/convert-to-wordpress/profile.local.json`)
     then write `define( 'ACF_PRO_LICENSE', '...' );` active in every LOCAL wp-config (`--env local` only), so ACF PRO
     activates itself on that URL. The value is never printed, logged, or written to notes, reports, handoff files,
     git or the client pack. A rerun writes the profile's current key; a key the developer pasted by hand is kept.
   - **By hand:** the developer pastes the key into the commented `ACF_PRO_LICENSE` line (or enters it in ACF >
     Updates).
   - **Clones** (one site copied to new URLs, several sites from one template): run
-    `make-wp-config.py <copy> --existing --profile <kit>/profile.local.json` on each copy, so each activates on its
+    `make-wp-config.py <copy> --existing --profile ~/.config/convert-to-wordpress/profile.local.json` on each copy, so each activates on its
     own URL.
   - **Live:** the key is not written there by default. Duplicator copies the local wp-config, so at launch the
     `ACF_PRO_LICENSE` line is removed from the live wp-config unless the developer chooses to keep it (then ACF

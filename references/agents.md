@@ -36,13 +36,14 @@ a parent session), it says what to do without it.
 | T3 Code | the folder of the agent it runs (Claude Code or Codex above; Antigravity's folder is linked in) | the same |
 | Claude apps (claude.ai, Cowork) | Upload the folder as a skill (zipped), or save it from a skill card | |
 
-Install by cloning the repo into one of those folders. The developer's own defaults go in `profile.local.json` next
-to SKILL.md (never committed).
+Install by cloning the repo into one of those folders. The developer's own defaults go in
+`~/.config/convert-to-wordpress/profile.local.json` (Windows `%USERPROFILE%\.config\...`), outside every skill
+folder, so no agent that loads the skill reads them (an old one next to SKILL.md still works and says "moved").
 
 Updating: `/update-convert-wordpress-skill` (added once with `python3 <kit>/scripts/update.py --add-command`), or
 when the developer asks to update the skill: `update.py --check` first (installed and newest version, what is
 new), then ask (it downloads), then `update.py`. A git clone updates with `git pull --ff-only` and stops on local
-edits; any other install gets the release zip after a backup in `_backups/`; `profile.local.json` is kept. A new
+edits; any other install gets the release zip after a backup in `_backups/`; a profile still next to SKILL.md is kept. A new
 chat reads the new version. A copy saved in a Claude app updates by uploading the new version there.
 
 ## Per tool: Claude Code, Codex, Antigravity, T3 Code
