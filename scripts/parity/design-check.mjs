@@ -13,9 +13,10 @@
  * Elements are matched between the two sites by their DOM path (tag and position from <body>), which the 1:1 DOM
  * diff already keeps equal. Output: report/design-check.json (rows: check, route, width, selector, state, prop,
  * ref, got, pass, image); line 1 OK|FAIL design-check: n of m pass, then the failing rows (at most 20).
- * Exit 1 when a row fails. The figma-to-wordpress skill writes the same row shape for its Figma checks.
+ * Exit 1 when a row fails, 2 when it cannot run (Playwright not found: the FIX line, pw.mjs). The figma-to-wordpress
+ * skill writes the same row shape for its Figma checks.
  */
-import { chromium } from 'playwright';
+import { chromium as loadChromium } from './pw.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -25,6 +26,7 @@ const here = (f) => new URL(f, import.meta.url);
 const PCFG = JSON.parse(fs.readFileSync(here('./parity.config.json')));
 const CFG = JSON.parse(fs.readFileSync(here('./design-check.config.json')));
 const PM = CFG.passMarks;
+const chromium = await loadChromium(); // the project's Playwright, then NODE_PATH, then `npm root -g`
 const OUT = path.resolve(arg('out', 'report'));
 const IMG = path.join(OUT, 'design-check');
 const modes = ['states', 'motion', 'long'].filter(flag);

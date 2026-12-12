@@ -81,7 +81,9 @@ system) and which local WordPress app to use. Needed, by step:
   a source that is only a web address, Node.js and Playwright with Chromium (the capture).
 - From P1 Setup: a local WordPress app (Laragon, Local, MAMP, XAMPP, WampServer, Herd, DDEV, wp-env or a native
   PHP and MySQL), PHP 8.1 to 8.4; Node.js 18 or later and Playwright with Chromium (`npm install -g playwright`,
-  then `npx playwright install chromium`) for the diffs and the report; Composer for PHPCS. WP-CLI is optional.
+  then `npx playwright install chromium`) for the diffs and the report (the scripts find the project's, then the
+  global one through `npm root -g`; exit 2 means not found: run the FIX line it prints); Composer for PHPCS.
+  WP-CLI is optional.
 - No Python at all (`python3`, `py -3` and `python` all fail): install it first (Windows `winget install -e --id
   Python.Python.3.12`, Mac `xcode-select --install` or python.org), open a new terminal, then run doctor.py. On a
   Mac the first `python3` may ask to install the Command Line Tools: say yes, wait, run it again.
