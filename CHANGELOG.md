@@ -5,6 +5,43 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-12
+
+The weekly release from the skills review (findings 1 to 15, the cwp parts): smaller per-phase reads, scripts that
+never fail falsely on Windows, one responsive script, the profile outside the skill folder. No file renamed, no
+command or option removed; a moved heading keeps a "Moved to <file> > <heading>" line.
+
+- **Per-phase read split (F6):** `references/phases-and-qa.md` keeps the core (phases, plan rules, gates, stops,
+  context): 29,359 -> 8,860 bytes. The QA run, fix loop, checklist, scope, three widths and the reader's brief moved
+  to `references/qa-run.md`; the progress page to `references/progress-page.md`; the leads-portal text to
+  `references/leads-portal.md`, read only if the settings name a portal.
+- **QA scope line (F2)** in the reader's brief and **rule lists at plan time (F9)** in `phases-and-qa.md` > All rules
+  at the plan: the same words as the other build skills.
+- **One responsive script (F4):** `scripts/report/responsive.mjs` (figma-to-wordpress owns it; the same file):
+  overflow, clipped text, text over an image under 4.5:1, tap targets under 24x24 px, one call per site. It replaces
+  the pasted DOM snippet in `qa-run.md` > Responsive QA.
+- **Script fixes (F3):** every Python script writes UTF-8 (a cp1252 Windows pipe no longer crashes it after its work
+  is saved). gate.py closes P5 on the last QA entry: "<date>: 0 found" or "accepted by the lead <date>: <IDs>" (each
+  of those findings `decided`); an older "0 found" no longer counts. Playwright: the project's, NODE_PATH, then
+  `npm root -g`; not found = exit 2 with a FIX line (`pw.mjs`, now also used by `design-check.mjs`).
+  `tests/test_doctor.py` passes on Windows (its fake tools are .cmd files there).
+- **Faster section checks (F11):** `check-section.py` lints only the theme's PHP files changed since the last
+  commit (plus new ones); `--full` lints all. One full PHPCS (with docblocks) and `npm run lint` before each QA run,
+  one checks.md line (`qa-run.md` > Before each QA run).
+- **Profile outside the skill folder (F14):** `scripts/kitprofile.py` finds the profile for every script: the
+  `--profile` path, else `KITWP_PROFILE`, else `~/.config/convert-to-wordpress/profile.local.json`, else the old
+  `<kit>/profile.local.json` (still read; says "moved" once). A plan's old `--profile <kit>/profile.local.json` keeps
+  working after the move. doctor.py says where the profile is. Docs name the new place.
+- **One value per rule (F7):** context 60% heads-up, 80% checkpoint and continue in the same chat; a running task
+  keeps its rules when the skill updates; a cheaper model for the read-only reader, never in an L task; QA budget
+  about 15 / 40 / 80 tool calls; a section split at 300 lines (as self-check.py); the task comment posted by the task
+  tab only on the lead's OK on the draft.
+- **Tests by behaviour (F8):** `tests/test_docs.py`: size caps, every "file > Section" pointer resolves, every named
+  script exists, the shared blocks carried whole, old values gone, the old headings stay or point, the hard rules'
+  key words, every Python script under a cp1252 stdout. Nine per-version sentence-lock files and the doc-sentence
+  tests in five others are gone (history stays in git). New: `test_phases.GateP5`, `test_check_section_changed.py`,
+  `test_profile_place.py`, `test_playwright_loader.py`, `test_responsive.py`.
+
 ## [0.19.0] - 2026-12-12
 
 The lean release: slim text, stay inside the task, right the first time. Documentation and tests only; no script
