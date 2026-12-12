@@ -1,6 +1,6 @@
 # Phases, QA and the fix loop
 
-Read at the start of every phase (the core; a moved heading points to its new file). At a QA run:
+Read at the start of every phase (the core). At a QA run:
 `references/qa-run.md`. Before the first render of the progress page: `references/progress-page.md`. The project's rules: `_plan/PLAN.md`; the status: `BUILD-MAP.md`,
 checked by `_plan/tools/build-map/gate.py`.
 
@@ -26,9 +26,8 @@ checklist (RUNBOOK section 4), old URLs and redirects, whether the site has a bl
 Rule lists at plan time: when the task has a rule list (banned words, compliance phrases, PII patterns), the plan
 writes the full list into checks.md as one grep check over the whole scope, run after each section. The attribution
 and PII cleaner comes from the landing-page starter (its attribution code and lead-test cases), never rewritten per
-project. (landing-page: `assets/nextjs-starter/src/lib/attribution.ts` + `attribution-server.ts`, cases in its
-`scripts/lead-test.mjs`; this kit's theme ships them as `attribution.js` + `forms-attribution.php`, rule 16.) No
-task folder: PLAN.md's checks.
+project. (This kit's theme ships them as `attribution.js` + `forms-attribution.php`, rule 16.) No task folder:
+PLAN.md's checks.
 
 A skill update during a task: a running task keeps its rules (its brief and plan win); the new ones apply from its
 next task, or from a boundary the lead names (a site or phase end, never inside a QA run or a fix pass).
@@ -53,31 +52,31 @@ finding), then the full PHPCS run (`qa-run.md` > Before each QA run), then QA. I
 
 ## The fix loop: one full run, then re-check what changed
 
-Moved to `qa-run.md` (same heading).
+Moved to `qa-run.md` > The fix loop: one full run, then re-check what changed.
 
 ## Clones of a proven template
 
-Moved to `qa-run.md` (same heading).
+Moved to `qa-run.md` > Clones of a proven template.
 
 ## The QA checklist
 
-Moved to `qa-run.md` (same heading).
+Moved to `qa-run.md` > The QA checklist.
 
 ## QA scope: fixed before pass 1
 
-Moved to `qa-run.md` (same heading).
+Moved to `qa-run.md` > QA scope: fixed before pass 1.
 
 ## Responsive QA: three widths
 
-Moved to `qa-run.md` (same heading).
+Moved to `qa-run.md` > Responsive QA: three widths.
 
 ## The read-only QA check
 
-Moved to `qa-run.md` (same heading).
+Moved to `qa-run.md` > The read-only QA check.
 
 ## The progress page
 
-Moved to `progress-page.md` (same heading).
+Moved to `progress-page.md` > The progress page.
 
 ## The developer's two gates
 
