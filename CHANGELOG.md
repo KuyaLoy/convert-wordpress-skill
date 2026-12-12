@@ -1167,4 +1167,3 @@ themselves stay in the skill with their operative words.
 - references/phases-and-qa.md > The progress page: 0.9.5 added
 - references/phase-steps.md > The phase steps in full (intro): moved unchanged in 0.10.0
 - references/phase-steps.md > P5 Fix and QA loop: 0.18.0:
-- references/gotchas.md > Leads sender on wpcf7_mail_failed: since 0.9.4

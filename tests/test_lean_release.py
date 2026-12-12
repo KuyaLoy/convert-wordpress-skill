@@ -27,7 +27,6 @@ KEEP = [
     ('references/phases-and-qa.md', '`now` with `step` and `started`, `next`, `waiting`, `blocked`; `updated` is the render time'),
     ('references/phase-steps.md', "the steps of each phase are here. Open the phase's section at its start"),
     ('references/phase-steps.md', 'a pass 3 only for client-facing errors (pass 1 is the full run; then the lead decides the rest)'),
-    ('references/gotchas.md', 'hook `wpcf7_mail_failed` too (the kit does;'),
     ('SKILL.md', 'an existing project: `ai-handoff-summary.md`, then gate.py'),
     ('SKILL.md', 'Existing: the summary, gate.py, the Next action.'),
     ('SKILL.md', '| `references/phases-and-qa.md` | At the start of every phase'),
@@ -63,7 +62,6 @@ MOVED = [
     ('references/phases-and-qa.md', 'The progress page', '0.9.5 added'),
     ('references/phase-steps.md', 'The phase steps in full (intro)', 'moved unchanged in 0.10.0'),
     ('references/phase-steps.md', 'P5 Fix and QA loop', '0.18.0:'),
-    ('references/gotchas.md', 'Leads sender on wpcf7_mail_failed', 'since 0.9.4'),
 ]
 # Items 21 (stay inside the task) and 22 (right the first time).
 ITEMS = [
