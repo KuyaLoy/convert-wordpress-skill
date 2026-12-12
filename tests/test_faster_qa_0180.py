@@ -1,7 +1,7 @@
 """0.18.0: faster QA without lowering quality (the lead, 11 and 12 Dec 2026). The read-only reader proves the
 evidence it is given and re-runs only what can be wrong; QA is sized to the task; decisions logged before the pass
 and judgment items are "Decisions for the lead", never findings; the build chat drafts while the reader runs; pass 1
-is the only full sweep and pass 2 re-checks only its findings; two passes, then the lead decides; the "Not checked"
+is the only full sweep and pass 2 re-checks only its findings; two passes (a third only for client-facing errors), then the lead decides; the "Not checked"
 line names its assumptions."""
 import re
 import unittest
@@ -57,22 +57,22 @@ class FasterQA(unittest.TestCase):
 
     def test_two_passes_then_stop(self):
         loop = flat(section(self.pq, 'The fix loop: one full run, then re-check what changed'))
-        for p in ('Repeat 2 and 3 until a re-check finds 0 and no finding is `open`, at most two passes',
-                  '**Two passes, then stop**', 'Pass 1 is the full run (step 1) and the only full sweep',
+        for p in ('Repeat 2 and 3 until a re-check finds 0 and no finding is `open`, two passes, a third only for client-facing errors',
+                  '**Two passes, a third only for client-facing errors**', 'Pass 1 is the full run (step 1) and the only full sweep',
                   'pass 2 is the re-check (step 3) of pass 1\'s findings and what their fixes touched, nothing else',
-                  '"Seen after pass 1"', 'Pass 2 finds 0: QA 0.', 'each with the fix you propose',
-                  'no third reader', 'or accept them (each becomes `decided`'):
+                  '"Seen after pass 1"', 'Pass 2 finds 0: QA 0.', 'pass 3 re-checks only those items', 'never a third pass for wording or judgment items', 'each with the fix you propose', 'Every pass after pass 1 reads only what it re-checks',
+                  'no further reader', 'or accept them (each becomes `decided`'):
             self.assertIn(p, loop)
         self.assertIn('**QA in the background**', loop)
         self.assertIn('show nothing as done before the loop ends', loop)
-        self.assertIn('repeat until it finds 0, at most two passes', self.pq)
-        self.assertIn('until a re-check finds 0, inside the scope, at most two passes',
+        self.assertIn('repeat until it finds 0, two passes, a third only for client-facing errors', self.pq)
+        self.assertIn('until a re-check finds 0, inside the scope, two passes, a third only for client-facing errors',
                       flat(section(self.pq, 'QA scope: fixed before pass 1')))
-        self.assertIn('at most two passes (0.18.0:', flat(read('references', 'phase-steps.md')))
+        self.assertIn('a third only for client-facing errors (0.18.0:', flat(read('references', 'phase-steps.md')))
         skill = read('SKILL.md')
-        self.assertIn('until a re-check finds 0, two passes at most; launch prep', skill)
-        self.assertIn('one fix loop until QA finds 0 (at most two passes)', skill)
-        self.assertIn('until QA finds 0, at most two passes', flat(read('README.md')))
+        self.assertIn('until a re-check finds 0, 2 or 3 passes; launch prep', skill)
+        self.assertIn('one fix loop until QA finds 0 (2 or 3 passes)', skill)
+        self.assertIn('until QA finds 0, two passes, a third only for client-facing errors', flat(read('README.md')))
         self.assertLessEqual(len(skill.encode('utf-8')), 16825)
 
     def test_pass_2_and_not_checked(self):

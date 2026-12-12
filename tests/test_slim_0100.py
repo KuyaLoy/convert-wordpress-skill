@@ -74,14 +74,14 @@ CHANGED = {
         ('(the page from `long-content.php make <route>` with every field long: no overflow, no clipped text at 390, 768',
          '0.15.0: long content at the three widths, like longWidths in design-check.config.json'),
     'description: Converts any existing website (plain HTML, Next.js, React, Astro, Vue and other stacks) into a 1:1 WordPress site with the same design, URLs, SEO and tracking, every page editable in ACF PRO and every form in Contact Form 7. Phase by phase (plan, setup in one go, pages section by section, forms and email, SEO/security/speed), QA after each phase, one fix loop until QA finds 0, then go-live, live QA and the report. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion".':
-        ('description: Converts any existing website (plain HTML, Next.js, React, Astro, Vue and other stacks) into a 1:1 WordPress site with the same design, URLs, SEO and tracking, every page editable in ACF PRO and every form in Contact Form 7. Phase by phase (plan, setup in one go, pages section by section, forms and email, SEO/security/speed), QA after each phase, one fix loop until QA finds 0 (at most two passes), then go-live, live QA and the report. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion".',
-         '0.18.0: at most two QA passes (phases-and-qa.md > The fix loop)'),
+        ('description: Converts any existing website (plain HTML, Next.js, React, Astro, Vue and other stacks) into a 1:1 WordPress site with the same design, URLs, SEO and tracking, every page editable in ACF PRO and every form in Contact Form 7. Phase by phase (plan, setup in one go, pages section by section, forms and email, SEO/security/speed), QA after each phase, one fix loop until QA finds 0 (2 or 3 passes), then go-live, live QA and the report. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion".',
+         '0.18.0: 2 or 3 QA passes (phases-and-qa.md > The fix loop)'),
     "| P5 Fix and QA loop | One full QA run; fix passes, each re-checking what changed, until a re-check finds 0; launch prep | The developer's **Go-live** |":
-        ("| P5 Fix and QA loop | One full QA run; fix passes, each re-checking what changed, until a re-check finds 0, two passes at most; launch prep | The developer's **Go-live** |",
-         '0.18.0: at most two QA passes'),
+        ("| P5 Fix and QA loop | One full QA run; fix passes, each re-checking what changed, until a re-check finds 0, 2 or 3 passes; launch prep | The developer's **Go-live** |",
+         '0.18.0: 2 or 3 QA passes'),
     '`changed-routes.py diff` names; repeat until a re-check finds 0 and no finding is `open`. A new full run only when a':
-        ('`changed-routes.py diff` names; repeat until a re-check finds 0 and no finding is `open`, at most two passes (0.18.0:',
-         '0.18.0: at most two QA passes (phase-steps.md > P5)'),
+        ('`changed-routes.py diff` names; repeat until a re-check finds 0 and no finding is `open`, two passes, a third only for',
+         '0.18.0: 2 or 3 QA passes (phase-steps.md > P5)'),
     'render.py writes the rows, ArtifactData sends them, the open page updates itself); elsewhere the static page is a':
         ('the open page updates itself); elsewhere the static page is a',
          '0.18.0: shorter, so SKILL.md does not grow with the two-pass rule; phases-and-qa.md > The progress page has the rows'),

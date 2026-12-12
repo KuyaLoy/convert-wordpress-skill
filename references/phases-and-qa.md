@@ -32,7 +32,7 @@ security, tester, QA) are the items of the QA checklist below.
 | P2 Pages | Every page, section by section | QA run (findings logged), every section `checked` |
 | P3 Forms and email | CF7 forms, branded emails, thank-you redirect, spam protection | QA run (findings logged) |
 | P4 SEO, security, speed | SEO plugin, schema, old URLs, headings and ARIA, hardening, Core Web Vitals | QA run (findings logged) |
-| P5 Fix and QA loop | Fix every finding; full QA on the whole site; repeat until it finds 0, at most two passes (> The fix loop); launch prep | QA "0 found" (or the lead's word on the pass 2 list) and the developer's **Go-live** |
+| P5 Fix and QA loop | Fix every finding; full QA on the whole site; repeat until it finds 0, two passes, a third only for client-facing errors (> The fix loop); launch prep | QA "0 found" (or the lead's word on the last list) and the developer's **Go-live** |
 | P6 Launch and live QA | Live, live QA, the report and the client pack | Done |
 
 Rules, enforced by gate.py (exit 0 the phase may close, 1 open items listed, 2 the board breaks a rule):
@@ -88,24 +88,27 @@ runs 3 and 4 found new minor items in code already reviewed, and a second full p
    them all. Save the baseline again once they pass.
 4. Record the re-check like a run: `<date>: re-check <n> found`. Blockers and majors found by a re-check are fixed
    at once, in the next pass. A new minor found outside the changed code is logged and fixed in the next fix pass,
-   with no new full run for it. Repeat 2 and 3 until a re-check finds 0 and no finding is `open`, at most two passes
-   (0.18.0: > Two passes, then stop, below).
+   with no new full run for it. Repeat 2 and 3 until a re-check finds 0 and no finding is `open`, two passes, a third only for client-facing errors
+   (0.18.0: > Two passes, a third only for client-facing errors, below).
 5. A new full run only when a change touched most of the theme (a refactor, a new starter, a CSS rebuild that moved
    most rules): say why on the board.
 6. Then launch prep (runbook, htaccess-live.txt, editing guide) and the stop report asking for the go-live.
 
-**Two passes, then stop** (0.18.0, the lead, 12 Dec 2026: a real task ran about nine QA passes in three chats,
-because each pass searched wider). Pass 1 is the full run (step 1) and the only full sweep; then one fix pass (step
-2); pass 2 is the re-check (step 3) of pass 1's findings and what their fixes touched, nothing else. What pass 2
-notices outside them goes on its "Seen after pass 1" list for the lead (> The read-only QA check), never a new
-finding or a new pass, so step 4's "next pass" ends here. A finding marked `decided` in the fix pass was logged after
-pass 1 started: it stays on the list, with its reason. Pass 2 finds 0: QA 0. Not 0: stop; the remaining items go to
-the lead in one list, each with the fix you propose, and the lead's word decides: fix them and check them yourself
-(`Pass|Fail | item | evidence` lines, no third reader; each becomes `fixed`), or accept them (each becomes
-`decided`, the lead's word its reason).
+**Two passes, a third only for client-facing errors** (0.18.0, the lead, 12 Dec 2026: a real task ran about nine QA
+passes in three chats, because each pass searched wider; then "maybe 3 passes for those ... need ng client fix ...
+token din usage less"). Pass 1 is the full run (step 1) and the only full sweep; then one fix pass (step 2); pass 2
+is the re-check (step 3) of pass 1's findings and what their fixes touched, nothing else. What pass 2 notices outside
+them goes on its "Seen after pass 1" list for the lead (> The read-only QA check), never a new finding or a new pass,
+so step 4's "next pass" ends here. A finding marked `decided` in the fix pass was logged after pass 1 started: it
+stays on the list, with its reason. Pass 2 finds 0: QA 0. Pass 2 still finds real errors that would reach the client
+(wrong text, a broken link, a form, the layout): fix them, and pass 3 re-checks only those items; never a third pass
+for wording or judgment items. Then stop: what is left goes to the lead in one list, each with the fix you propose,
+and the lead's word decides: fix them and check them yourself (`Pass|Fail | item | evidence` lines, no further
+reader; each becomes `fixed`), or accept them (each becomes `decided`, the lead's word its reason). Every pass after
+pass 1 reads only what it re-checks (fewer tokens).
 
 **QA in the background** (0.18.0): while the reader runs, draft the stop report (after go-live, the report too);
-show nothing as done before the loop ends (QA 0, or the lead's word on the pass 2 list). A finding updates the
+show nothing as done before the loop ends (QA 0, or the lead's word on the last list). A finding updates the
 drafts.
 
 ## Clones of a proven template
@@ -149,8 +152,8 @@ launch: only what it changed and what that shares.
 - Anything found outside it goes under "Findings (not touched)" in the stop report and the report: never into a fix
   pass, never into an option that grows the task.
 - No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
-- A fix pass never adds pages to the scope. The fix loop still runs until a re-check finds 0, inside the scope, at
-  most two passes (> The fix loop).
+- A fix pass never adds pages to the scope. The fix loop still runs until a re-check finds 0, inside the scope,
+  two passes, a third only for client-facing errors (> The fix loop).
 
 ## Responsive QA: three widths
 
@@ -215,8 +218,8 @@ rows. It reads, runs read-only commands and reports; it changes nothing.
   payments, tracking, SEO tags, the live status), every weak line, the visual check and speed, and one or two strong
   lines of its own choosing as a sample. A sample that does not reproduce is a finding, and then it re-runs
   everything. Never a claim taken on trust.
-- **Pass 2 checks only pass 1's findings** (0.18.0) and what their fixes touched. Anything new it notices goes on
-  one "Seen after pass 1" list for the lead, one line each, never a finding or a new pass; something serious (a
+- **Pass 2 checks only pass 1's findings** (0.18.0) and what their fixes touched; a pass 3 only pass 2's
+  client-facing errors. Anything new it notices goes on one "Seen after pass 1" list for the lead, one line each, never a finding or a new pass; something serious (a
   broken page, a security hole) is named first on that list.
 - **Decisions for the lead, not findings** (0.18.0, the lead, 11 and 12 Dec 2026: on a real task 3 of 4 findings
   were decisions already logged; another counted wording as findings). A `decided` finding or a decision on the board
@@ -230,7 +233,7 @@ rows. It reads, runs read-only commands and reports; it changes nothing.
 Brief it in a few lines:
 
 ```
-Read-only QA for <site>, phase <P>, pass <1: full run | 2: re-check of pass 1's findings: IDs>. Do not change any file, setting or database.
+Read-only QA for <site>, phase <P>, pass <1: full run | 2: re-check of pass 1's findings: IDs | 3: client-facing errors left after pass 2: IDs>. Do not change any file, setting or database.
 QA size: <full run: 1440, 768 and 390 | a page or content on an existing template: 1440 and 390, about 15 tool calls | a layout, template, CSS, header or footer change: 1440, 768 and 390>.
 Read: BUILD-MAP.md (Pages, QA findings), _plan/PLAN.md, report/design-check.json (if run), and the files this phase changed: <list>.
 Check them against the QA checklist in <kit>/references/phases-and-qa.md (the rows for this phase).
@@ -238,7 +241,7 @@ QA scope (check only this; anything else goes under "Findings (not touched)"): <
 Script results are in: <parity output folder>. Local site: <url>.
 Prove each script summary and Pass|Fail line first; re-run only the risky, weak, visual and speed items and a sample (<kit>/references/phases-and-qa.md > The read-only QA check).
 Reply with findings first, one line each: where | what | blocker, major or minor. Nothing found: "0 found".
-Then, one line each: Decisions for the lead; Seen after pass 1 (pass 2 only); Not checked (with any assumption the result rests on). No list of the files read.
+Then, one line each: Decisions for the lead; Seen after pass 1 (passes 2 and 3); Not checked (with any assumption the result rests on). No list of the files read.
 ```
 
 Add its findings to the list (no duplicates of the scripts' findings). Without subagents: a new chat with the same

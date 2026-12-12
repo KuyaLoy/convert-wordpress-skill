@@ -30,10 +30,15 @@ and tests only; no script changed.
   before the loop ends.
 - **Pass 2 re-checks only pass 1's findings** and what their fixes touched; anything new goes on one "Seen after
   pass 1" list for the lead (something serious named first), never a new finding or pass.
-- **Two passes, then stop** (> The fix loop, the phases table, `references/phase-steps.md` > P5, SKILL.md, README):
-  the full run, one fix pass, one re-check. Re-check 0: QA 0. Not 0: the remaining items go to the lead in one list,
-  each with the proposed fix; the lead's word decides (fix and the chat's own check, no third reader; or accept as
-  `decided`).
+- **Two passes, a third only for client-facing errors** (> The fix loop, the phases table,
+  `references/phase-steps.md` > P5, SKILL.md, README): the full run, one fix pass, one re-check. Re-check 0: QA 0.
+  Real errors that would reach the client left (wrong text, a broken link, a form, the layout): fixed, and pass 3
+  re-checks only those; never for wording or judgment items. Then what is left goes to the lead in one list, each
+  with the proposed fix; the lead's word decides (fix and the chat's own check, no further reader; or accept as
+  `decided`). Every pass after pass 1 reads only what it re-checks.
+- **Every tool** (`references/agents.md`): an agent with no column of its own (e.g. Muse Code) runs the read-only
+  check as a read-only subagent if it has one, else a new chat with the same QA brief; the rules stay in
+  phases-and-qa.md, tool-neutral.
 - **Not checked:** the reader's reply and the stop report's State line name any assumption the result rests on; no
   list of the files read.
 - SKILL.md stays under its size cap: the progress-page line points at phases-and-qa.md for how the live page's rows
