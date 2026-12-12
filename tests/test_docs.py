@@ -66,7 +66,7 @@ OLD_HEADINGS = ['The phases', 'All rules at the plan', 'QA after each phase: it 
 # Values the shared process rules replaced (zoho-command-center owns them): none may come back in the docs.
 OLD_VALUES = [r'\b50 ?%', r'\b75 ?%', r'(?i)open a new (tab|chat)', r'(?i)\bsonnet\b', r'(?i)faster model',
               r'(?i)applies at the next', r'(?i)never posts? (in|to) zoho', r'\b250 lines',
-              r'(?i)checkpoint or new chat']
+              r'(?i)checkpoint or new chat', r'(?i)for the developer; they post them']
 POINTER = re.compile(r'`?((?:[\w.-]+/)*[\w.-]+\.md)`?\s*>\s*([A-Z0-9"][^\n`|]*)')
 DATED = re.compile(r'learned \d|\b\d{1,2} (Nov|Dec) 2026|2026-1\d-\d\d(?!T)', re.I)  # an ISO time is sample data
 

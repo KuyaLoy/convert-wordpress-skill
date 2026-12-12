@@ -98,7 +98,8 @@ Plain language for the client: no phase or step numbers, no tool names, no inter
 
 ## The task tracker and the stakeholder message
 
-Draft both for the developer; they post them.
+Draft both and show them first. In a Command Center task the task tab posts each one only on the lead's OK typed
+in that tab on that draft (zoho-command-center; no standing OK skips the draft); otherwise the developer posts them.
 
 - **Task comment:** the live URL; what was checked (pages, old links and campaign URLs, GTM, the thank-you
   conversion, forms and emails, spam protection); the WordPress login (URL, username, `[PASTE PASSWORD HERE]`);
