@@ -26,8 +26,8 @@ Website: https://kuyaloy.github.io/convert-wordpress-skill/
   JSON with stable keys, sync, seed, clean). Pixel, DOM, text and SEO diffs prove each page.
 - **Phase by phase, straight through:** plan (your OK), setup in one go (WordPress, the default local admin, ACF
   PRO, Contact Form 7, Yoast, the theme), pages section by section, forms and email, SEO, security and speed. QA
-  after each phase only logs findings; one fix loop at the end until QA finds 0, two passes, a third only for
-  client-facing errors (then you decide
+  after each phase only logs findings; one fix loop at the end until QA finds 0: pass 1, a pass 2 only for its
+  fixes, a pass 3 only for client-facing errors (then you decide
   what is left); then your go for live.
 - **QA that is not the author:** `gate.py`, the parity scripts and a fresh read-only subagent check every phase.
 - **Goes live and proves it:** a Duplicator runbook (the free plugin is enough) with rollback, live QA (pages,

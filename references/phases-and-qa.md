@@ -32,7 +32,7 @@ security, tester, QA) are the items of the QA checklist below.
 | P2 Pages | Every page, section by section | QA run (findings logged), every section `checked` |
 | P3 Forms and email | CF7 forms, branded emails, thank-you redirect, spam protection | QA run (findings logged) |
 | P4 SEO, security, speed | SEO plugin, schema, old URLs, headings and ARIA, hardening, Core Web Vitals | QA run (findings logged) |
-| P5 Fix and QA loop | Fix every finding; full QA on the whole site; repeat until it finds 0, two passes, a third only for client-facing errors (> The fix loop); launch prep | QA "0 found" (or the lead's word on the last list) and the developer's **Go-live** |
+| P5 Fix and QA loop | Fix every finding; full QA on the whole site; repeat until it finds 0: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (> The fix loop); launch prep | QA "0 found" (or the lead's word on the last list) and the developer's **Go-live** |
 | P6 Launch and live QA | Live, live QA, the report and the client pack | Done |
 
 Rules, enforced by gate.py (exit 0 the phase may close, 1 open items listed, 2 the board breaks a rule):
@@ -86,26 +86,27 @@ runs 3 and 4 found new minor items in code already reviewed, and a second full p
    `changed-routes.py diff <local url>`: pixel and text (`parity.mjs --routes=<the changed ones>`) only on the routes
    whose rendering changed, at the three widths (> Responsive QA). A CSS or JS change changes every route that loads it, so it re-runs
    them all. Save the baseline again once they pass.
-4. Record the re-check like a run: `<date>: re-check <n> found`. Blockers and majors found by a re-check are fixed
-   at once, in the next pass. A new minor found outside the changed code is logged and fixed in the next fix pass,
-   with no new full run for it. Repeat 2 and 3 until a re-check finds 0 and no finding is `open`, two passes, a third only for client-facing errors
-   (0.18.0: > Two passes, a third only for client-facing errors, below).
+4. Record the re-check like a run: `<date>: re-check <n> found`. Blockers and majors found by a re-check are fixed at
+   once, in the next pass. A new minor found outside the changed code is logged and fixed in the next fix pass, with
+   no new full run for it. Repeat 2 and 3 until a re-check finds 0 and no finding is `open`: pass 1, a pass 2 only for
+   its fixes, a pass 3 only for client-facing errors (0.18.0: > Pass 1, then only what needs it, below).
 5. A new full run only when a change touched most of the theme (a refactor, a new starter, a CSS rebuild that moved
    most rules): say why on the board.
 6. Then launch prep (runbook, htaccess-live.txt, editing guide) and the stop report asking for the go-live.
 
-**Two passes, a third only for client-facing errors** (0.18.0, the lead, 12 Dec 2026: a real task ran about nine QA
-passes in three chats, because each pass searched wider; then "maybe 3 passes for those ... need ng client fix ...
-token din usage less"). Pass 1 is the full run (step 1) and the only full sweep; then one fix pass (step 2); pass 2
-is the re-check (step 3) of pass 1's findings and what their fixes touched, nothing else. What pass 2 notices outside
-them goes on its "Seen after pass 1" list for the lead (> The read-only QA check), never a new finding or a new pass,
-so step 4's "next pass" ends here. A finding marked `decided` in the fix pass was logged after pass 1 started: it
-stays on the list, with its reason. Pass 2 finds 0: QA 0. Pass 2 still finds real errors that would reach the client
-(wrong text, a broken link, a form, the layout): fix them, and pass 3 re-checks only those items; never a third pass
-for wording or judgment items. Then stop: what is left goes to the lead in one list, each with the fix you propose,
-and the lead's word decides: fix them and check them yourself (`Pass|Fail | item | evidence` lines, no further
-reader; each becomes `fixed`), or accept them (each becomes `decided`, the lead's word its reason). Every pass after
-pass 1 reads only what it re-checks (fewer tokens).
+**Pass 1, then only what needs it (at most 3)** (0.18.0, the lead, 12 Dec 2026: a real task ran about nine QA passes
+in three chats, because each pass searched wider; then "maybe 3 passes for those ... need ng client fix ... token din
+usage less" and "1 pass diba? if kailangan then 2 and if reallyneede 3 dun palang diba?"). Pass 1 is the full run
+(step 1); it always runs, and it is the only full sweep. Pass 1 finds 0: QA 0, no pass 2. Otherwise one fix pass
+(step 2); pass 2 is the re-check (step 3) of pass 1's findings and what their fixes touched, nothing else. What pass
+2 notices outside them goes on its "Seen after pass 1" list for the lead (> The read-only QA check), never a new
+finding or a new pass, so step 4's "next pass" ends here. A finding marked `decided` in the fix pass was logged after
+pass 1 started: it stays on the list, with its reason. Pass 2 finds 0: QA 0. Pass 3 only when pass 2 still finds real
+errors that would reach the client (wrong text, a broken link, a form, the layout): fix them, and pass 3 re-checks
+only those items; never a third pass for wording or judgment items. Then stop: what is left goes to the lead in one
+list, each with the fix you propose, and the lead's word decides: fix them and check them yourself (`Pass|Fail | item
+| evidence` lines, no further reader; each becomes `fixed`), or accept them (each becomes `decided`, the lead's word
+its reason). Every pass after pass 1 reads only what it re-checks (fewer tokens).
 
 **QA in the background** (0.18.0): while the reader runs, draft the stop report (after go-live, the report too);
 show nothing as done before the loop ends (QA 0, or the lead's word on the last list). A finding updates the
@@ -152,8 +153,7 @@ launch: only what it changed and what that shares.
 - Anything found outside it goes under "Findings (not touched)" in the stop report and the report: never into a fix
   pass, never into an option that grows the task.
 - No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
-- A fix pass never adds pages to the scope. The fix loop still runs until a re-check finds 0, inside the scope,
-  two passes, a third only for client-facing errors (> The fix loop).
+- A fix pass never adds pages to the scope. The fix loop still runs until a re-check finds 0, inside the scope: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (> The fix loop).
 
 ## Responsive QA: three widths
 
