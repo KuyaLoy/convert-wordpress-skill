@@ -63,7 +63,7 @@ def find(given=None, home=None):
 
 def where(home=None):
     """('given'|'env'|'new'|'old'|'none', path) without a --profile: what doctor.py reports."""
-    env = os.environ.get('KITWP_PROFILE', '').strip()
+    env = os.path.expanduser(os.environ.get('KITWP_PROFILE', '').strip())  # as find() reads it
     if env and os.path.isfile(env):
         return 'env', env
     new = os.path.join(config_dir(home), NAME)

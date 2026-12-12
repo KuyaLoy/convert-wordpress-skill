@@ -4,6 +4,10 @@ Read at the start of every phase (the core). At a QA run:
 `references/qa-run.md`. Before the first render of the progress page: `references/progress-page.md`. The project's rules: `_plan/PLAN.md`; the status: `BUILD-MAP.md`,
 checked by `_plan/tools/build-map/gate.py`.
 
+## Contents
+
+The headings below; QA run parts: `qa-run.md`; progress page: `progress-page.md`.
+
 ## The phases
 
 The phase table is in SKILL.md > The phases. One agent builds the whole site, phase by phase; the old roles (owner,

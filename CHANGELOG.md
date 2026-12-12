@@ -12,7 +12,7 @@ never fail falsely on Windows, one responsive script, the profile outside the sk
 command or option removed; a moved heading keeps a "Moved to <file> > <heading>" line.
 
 - **Per-phase read split (F6):** `references/phases-and-qa.md` keeps the core (phases, plan rules, gates, stops,
-  context): 29,359 -> 8,885 bytes. The QA run, fix loop, checklist, scope, three widths and the reader's brief moved
+  context): 29,359 -> 8,981 bytes. The QA run, fix loop, checklist, scope, three widths and the reader's brief moved
   to `references/qa-run.md`; the progress page to `references/progress-page.md`; the leads-portal text to
   `references/leads-portal.md`, read only if the settings name a portal.
 - **QA scope line (F2)** in the reader's brief and **rule lists at plan time (F9)** in `phases-and-qa.md` > All rules

@@ -57,7 +57,7 @@ SHARED = {
         'never rewritten per project.'),
 }
 # The 0.19.0 headings of phases-and-qa.md (other files point at them): each stays, as itself or as a "Moved to" line.
-OLD_HEADINGS = ['The phases', 'All rules at the plan', 'QA after each phase: it only logs',
+OLD_HEADINGS = ['Contents', 'The phases', 'All rules at the plan', 'QA after each phase: it only logs',
                 'The self-check before every QA run', 'The fix loop: one full run, then re-check what changed',
                 'Clones of a proven template', 'The QA checklist', 'QA scope: fixed before pass 1',
                 'Responsive QA: three widths', 'The read-only QA check', 'The progress page',

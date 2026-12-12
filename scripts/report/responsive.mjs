@@ -252,7 +252,11 @@ async function main() {
   if (fails.length > 40) console.log(`... ${fails.length - 40} more in ${file}`);
   console.log(`${failed ? 'ISSUES' : 'OK'} responsive: ${a.route.length} route(s) x ${widths.join('/')}, ${failed} issue(s)`
     + `${a.section ? ` in section ${a.section}` : ''}. Full: ${file}`);
-  process.exit(loadErrors === a.route.length * widths.length ? 2 : failed ? 1 : 0);
+  if (loadErrors === a.route.length * widths.length) {
+    console.log(`FIX: no page loaded: start the site and check --base ${a.base} and the --route paths`);
+    process.exit(2);
+  }
+  process.exit(failed ? 1 : 0);
 }
 
 // Run only as a script, never on import by the tests.

@@ -88,6 +88,15 @@ class Place(unittest.TestCase):
         self.assertEqual(norm(self.find('~/.config/convert-to-wordpress/profile.local.json')[0]), norm(self.new))
         self.assertEqual(norm(self.find(KITWP_PROFILE='~/../given.json')[0]), norm(given))
 
+    def test_doctor_where_reads_a_tilde_env_as_find_does(self):
+        given = os.path.join(self.tmp, 'given.json')
+        write(given, '{}')
+        code = ('import sys, os; sys.path.insert(0, sys.argv[1]); import kitprofile; '
+                'print(kitprofile.where()[0])')
+        r = subprocess.run([sys.executable, '-c', code, os.path.join(self.kit, 'scripts')], capture_output=True,
+                           text=True, encoding='utf-8', env={**self.env, 'KITWP_PROFILE': '~/../given.json'})
+        self.assertEqual(r.stdout.strip(), 'env', r.stderr)
+
     def test_make_wp_config_finds_the_moved_profile(self):
         write(self.new, json.dumps({'acf_pro_license': KEY}))
         site = os.path.join(self.tmp, 'site')
