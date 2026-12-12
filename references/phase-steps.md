@@ -190,7 +190,8 @@ One **full** QA run on the QA scope (every route of the build, 1440, 768 and 390
 URLs checked locally, real phones, the seeder twice, the read-only review of all the theme code; the long-content
 test pages removed before the package), then `changed-routes.py save`. Then fix passes: fix every open finding,
 re-check each fixed item, a read-only review of the changed files and their callers, pixel only on the routes
-`changed-routes.py diff` names; repeat until a re-check finds 0 and no finding is `open`. A new full run only when a
+`changed-routes.py diff` names; repeat until a re-check finds 0 and no finding is `open`, at most two passes (0.18.0:
+the full run, one fix pass, one re-check; not 0, the lead decides the rest). A new full run only when a
 change touched most of the theme. Clones of a proven template: every route's markup and content, the forms, pixel at
 390, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit
 files and helpers out of the theme, the one-off value search at 0), `RUNBOOK.md` and `htaccess-live.txt` in

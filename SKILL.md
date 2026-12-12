@@ -1,6 +1,6 @@
 ---
 name: convert-to-wordpress
-description: Converts any existing website (plain HTML, Next.js, React, Astro, Vue and other stacks) into a 1:1 WordPress site with the same design, URLs, SEO and tracking, every page editable in ACF PRO and every form in Contact Form 7. Phase by phase (plan, setup in one go, pages section by section, forms and email, SEO/security/speed), QA after each phase, one fix loop until QA finds 0, then go-live, live QA and the report. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion".
+description: Converts any existing website (plain HTML, Next.js, React, Astro, Vue and other stacks) into a 1:1 WordPress site with the same design, URLs, SEO and tracking, every page editable in ACF PRO and every form in Contact Form 7. Phase by phase (plan, setup in one go, pages section by section, forms and email, SEO/security/speed), QA after each phase, one fix loop until QA finds 0 (at most two passes), then go-live, live QA and the report. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion".
 license: GPL-2.0-or-later
 ---
 
@@ -123,7 +123,7 @@ One agent builds the whole site. No role-play team in the chat: the old roles ar
 | P2 Pages | Every page, section by section | QA logs |
 | P3 Forms and email | CF7 forms, branded emails, thank-you, spam protection | QA logs |
 | P4 SEO, security, speed | SEO plugin, schema, old URLs, ARIA, hardening, Core Web Vitals | QA logs |
-| P5 Fix and QA loop | One full QA run; fix passes, each re-checking what changed, until a re-check finds 0; launch prep | The developer's **Go-live** |
+| P5 Fix and QA loop | One full QA run; fix passes, each re-checking what changed, until a re-check finds 0, two passes at most; launch prep | The developer's **Go-live** |
 | P6 Launch and live QA | Live, live QA, the report and the client pack | Done |
 
 **QA per phase** = the self-check first (`self-check.py`: the build fixes what it finds before QA starts) + gate.py
@@ -144,7 +144,7 @@ Run gate.py at the start of every session. Write `ok <date>` in "Developer gates
 the chat. After `--close`: update both handoff files. The progress page: update the board's "## Now" lines, render
 and push at every unit end (a page built, a QA run collected, a fix batch, a site done) and every stop; before a long
 step (a QA run, a full pixel run) write Now and push first. In Claude the page is live (the artifact database:
-render.py writes the rows, ArtifactData sends them, the open page updates itself); elsewhere the static page is a
+the open page updates itself); elsewhere the static page is a
 local file the developer keeps open: `render.py ... --refresh 30 --open` (references/phases-and-qa.md > The progress
 page). Resume short: checkpoint at a page, site or phase end with the exact next step; a resume re-checks only what
 can have changed. **Running, not stopped:** a turn that ends while its own work keeps running (a background command,
