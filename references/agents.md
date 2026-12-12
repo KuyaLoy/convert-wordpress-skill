@@ -58,7 +58,7 @@ agents).
 | Ask the developer (intake, gates) | The question tool (AskUserQuestion) | `request_user_input` | Numbered options in the text, the recommended one first, then wait | A numbered list, then wait |
 | The fresh read-only QA check | A subagent | A subagent (`spawn_agent`) | A subagent (`invoke_subagent`), not a new conversation | E.g. Muse Code: a read-only subagent if it has one, else a new chat with the same QA brief |
 | Browser steps (installer, wp-admin, live checks) | Claude in Chrome or the desktop app's browser pane | The in-app browser (`browser_use`) | The lead's Chrome through the chrome-devtools MCP (zoho-command-center 2.10.2 sets it up); list the pages first; act only on the task's own site tabs; the built-in browser pane only as a fallback | The kit's Playwright scripts; else the URL and the exact clicks for the developer |
-| The progress page | The Artifact, live with the database (`references/phases-and-qa.md`) | The local file: `render.py BUILD-MAP.md _plan/progress.html --refresh 30 --open`, same content | The same local file | The same local file |
+| The progress page | The Artifact, live with the database (`references/progress-page.md`) | The local file: `render.py BUILD-MAP.md _plan/progress.html --refresh 30 --open`, same content | The same local file | The same local file |
 | Context used | Desktop app: the usage tool; CLI: `/context` | `/status` | No meter: checkpoint at every page end and phase end | The tool's meter if it has one, else as Antigravity |
 | The chat's state in its title | Desktop app: `set_session_title` with "self" | Skip (no title tool) | The conversation's title | Skip |
 | Hooks | None needed: the skill runs without hooks | None needed | None needed | None needed |
@@ -139,7 +139,7 @@ a minified bundle tens of thousands. So:
   full report into a log only when it finds something); `composer install --no-interaction --no-progress`; `npm
   install --no-audit --no-fund --loglevel=error`; `-q` or `--quiet` where a tool has it.
 - Screenshots only for a failure, cropped to the region, and QA's one scaled-down shot per page and width
-  (`references/phases-and-qa.md` > Responsive QA). Batch shell commands.
+  (`references/qa-run.md` > Responsive QA). Batch shell commands.
 - Context: at 60% one heads-up line; at 80% stop at the next safe point, checkpoint (board, both handoff files),
   send the stop report and give the continue line (`references/phases-and-qa.md` > Context and new chats). Where to
   see it per tool, and what to do without a meter: > Per tool.
@@ -173,8 +173,9 @@ a minified bundle tens of thousands. So:
 When the agent can start subagents, use them where the team needs a second pair of eyes or parallel hands:
 
 - the read-only QA check at the end of each phase: a fresh subagent that did not write the code, run in the
-  background (each tool's call is in > Per tool), on a faster model where the tool lets you pick, e.g. Sonnet;
-  without subagents, a new chat with the same brief (the brief is in `references/phases-and-qa.md`);
+  background (each tool's call is in > Per tool); a cheaper model is allowed for it, never in an L task (a whole
+  conversion is L);
+  without subagents, a new chat with the same brief (the brief is in `references/qa-run.md`);
 - a long mechanical job (seeding a batch of pages, exporting content); its result goes through the phase's QA;
 - independent research (plugin docs, a host's limits) whose sources go into PLAN.md (Research sources).
 

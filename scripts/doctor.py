@@ -29,6 +29,12 @@ import socket
 import subprocess
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kitprofile import where as profile_where  # noqa: E402  the one profile resolver
+
 ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
 ap.add_argument('--name', default='my-site', help='the site name, for the suggested folder and address')
 ap.add_argument('--json', help='also write the report as JSON to this file')
@@ -322,6 +328,15 @@ else:
                          'site), then run this again',
                   'linux': 'Suggested: install Local (localwp.com), or PHP 8.1+ and MariaDB (then serve-wp.py), '
                            'then run this again'}[OSN])
+# The profile lives outside every skill folder (kitprofile.py): say where it is, or where to write it.
+NEW_PROFILE = HOME + '/.config/convert-to-wordpress/profile.local.json'
+prof_kind, prof_path = profile_where(a.home)
+prof_path = prof_path.replace('\\', '/')
+lines.append({'env': f'Profile: {prof_path} (KITWP_PROFILE)', 'new': f'Profile: {prof_path}',
+              'old': f'Profile: {prof_path} works; move it (and profile.local.assets) to '
+                     f'{os.path.dirname(NEW_PROFILE)}/',
+              'none': f'Profile: none yet: write it at {NEW_PROFILE} (from profile.example.json and the intake answers, '
+                      'with the developer\'s OK)'}[prof_kind])
 for w in warnings[:3]:
     lines.append('Warning: ' + w['text'])
 if not warnings:
@@ -332,7 +347,8 @@ print('\n'.join(lines[:15]))
 
 if a.json:
     report = {'os': OSN, 'skill': skill, 'python': tools['python']['command'], 'tools': tools, 'stacks': stacks,
-              'suggestion': suggestion, 'warnings': warnings, 'missing': missing, 'ok': ok}
+              'suggestion': suggestion, 'warnings': warnings, 'missing': missing, 'ok': ok,
+              'profile': {'where': prof_kind, 'path': prof_path, 'new_path': NEW_PROFILE}}
     os.makedirs(os.path.dirname(os.path.abspath(a.json)), exist_ok=True)
     json.dump(report, open(a.json, 'w', encoding='utf-8'), indent=2)
 sys.exit(0 if ok else 3)

@@ -34,6 +34,12 @@ import os
 import re
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ (a project: _plan/tools/)
+from kitprofile import find  # noqa: E402  the one profile resolver
+
 CORE = [('ACF PRO', ['advanced-custom-fields-pro', 'secure-custom-fields']),
         ('Contact Form 7', ['contact-form-7']), ('Yoast SEO', ['wordpress-seo'])]
 LIVE_ONLY = [('Contact Form CFDB7', ['contact-form-cfdb7']), ('Converter for Media', ['webp-converter-for-media'])]
@@ -185,7 +191,7 @@ def main(argv=None):
             site = json.load(fh)
         profile = {}
         if a.profile:
-            with open(a.profile, encoding='utf-8') as fh:
+            with open(find(a.profile), encoding='utf-8') as fh:
                 profile = json.load(fh)
     except (OSError, ValueError) as e:
         print(f'FAIL plugin-check: cannot read {e}')

@@ -35,6 +35,9 @@ import sys
 import urllib.request
 import zipfile
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 REPO = 'KuyaLoy/convert-wordpress-skill'
 NAME = 'convert-to-wordpress'
 COMMAND = 'update-convert-wordpress-skill'

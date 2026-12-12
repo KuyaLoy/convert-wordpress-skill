@@ -16,6 +16,9 @@ starter theme brings one), readme.html and wp-content/upgrade*.
 import os
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 args = [x for x in sys.argv[1:]]
 check = starter = None
 if '--check' in args:

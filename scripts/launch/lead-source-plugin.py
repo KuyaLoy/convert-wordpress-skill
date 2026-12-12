@@ -18,6 +18,9 @@ import re
 import shutil
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 KIT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FILES = ['assets/theme/includes/forms-attribution.php', 'assets/theme/includes/forms-lead-source.php',
          'assets/theme/includes/forms-lead-record.php', 'assets/theme/includes/forms-lead-email.php',

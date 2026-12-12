@@ -52,6 +52,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import branding_check  # noqa: E402 (the shared branding checks, next to this script)
 

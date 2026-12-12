@@ -232,7 +232,7 @@ stay theme files.
   never reach network idle), the viewport grown and images loaded first.
 - Self-test first: the golden master against itself must be 0.000%.
 - Three widths (390, 768, 1440) per section, at each phase's QA run and in P5; no breakpoint sweep unless the brief
-  or the developer says pixel-perfect (`references/phases-and-qa.md` > Responsive QA).
+  or the developer says pixel-perfect (`references/qa-run.md` > Responsive QA).
 - Reading results: 0.000% with equal heights is the goal. A 0.1 to 0.3% band is usually an image caught mid
   srcset swap. One wild shot with fallback fonts is a font that loaded late under load: re-run that shot first.
 - Where to run: wherever a browser reaches both sites. A cloud shell cannot reach `.test` sites: use snapshots, the
@@ -280,14 +280,14 @@ five rules, in the same order, are in the figma-to-wordpress skill.
    developer words in them (a {token} only with plain words saying what it does). A fresh install deletes CF7's
    sample form and WordPress's draft privacy page; the seeder points the privacy setting at the site's page.
 3. **Comments say why.** Never a task, ticket or design-tool ID: history lives in git and the task tracker.
-4. **Size limits.** A section past about 15 fields or 250 lines is split into smaller partials or a clone group; one
+4. **Size limits.** A section past about 15 fields or 300 lines is split into smaller partials or a clone group; one
    job per file (form logic, markup and JS apart); JS lives in a file and is enqueued, never printed inline (data for
    it through `wp_add_inline_script()` or a data attribute).
 5. **Gates, at every phase gate and before DONE:** PHPCS clean with the theme's escaping helpers registered in
    `phpcs.xml.dist` (`customEscapingFunctions` and `customAutoEscapedFunctions`: `kitwp_inline`, `kitwp_img`,
    `kitwp_inline_svg`, `kitwp_html`... add the build's own); no blanket ignores (a specific `phpcs:ignore` with its
    reason is fine). `npm run lint` (ESLint and Prettier; _tw has it, new-site.py adds it to Barebones with the copied
-   static CSS left out of Prettier). The read-only code review (`references/phases-and-qa.md`) at every phase gate,
+   static CSS left out of Prettier). The read-only code review (`references/qa-run.md`) at every phase gate,
    not only the first.
 
 **The one-off search** in the theme folder before each phase gate and DONE, any shell:

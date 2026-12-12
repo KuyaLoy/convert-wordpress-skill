@@ -14,7 +14,7 @@ then one line per finding: "<class>: <where>: <what>". Exit 1 when anything is f
   php-gap        "?>" and "<?php" with only whitespace between: prints a blank line (in <head>, too)
   unused         a theme function defined and never called or hooked
   missing-file   a theme file path in the code that does not exist (a fallback logo, a favicon)
-  size           a theme PHP or JS file over 300 lines (the guide is about 250, one job per file)
+  size           a theme PHP or JS file over 300 lines (rule 11: split at 300, one job per file)
   leftover       starter or kit leftovers: readme.txt files, the starter's author, feed links, a starter palette
   launch         _setup/launch: an unfilled {{TOKEN}}, a doubled www in the host rule, acf-json or readme.html not
                  denied in htaccess-live.txt
@@ -48,6 +48,12 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ (a project: _plan/tools/)
+from kitprofile import find  # noqa: E402  the one profile resolver
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import branding_check  # noqa: E402 (the shared branding checks, next to this script)
@@ -468,7 +474,7 @@ def main(argv):
     if opt.get('--wp'):
         check_tokens(theme, wp_root, opt['--wp'], out)
     if opt.get('--profile'):
-        check_tracking(theme, opt['--profile'], out)
+        check_tracking(theme, find(opt['--profile']), out)
     if opt.get('--url'):
         check_public(opt['--url'], wp_root, theme, out)
     classes = sorted({c for c, _, _ in out})

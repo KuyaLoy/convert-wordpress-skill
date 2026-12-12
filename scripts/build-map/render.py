@@ -16,7 +16,7 @@ phases, pages with sections, findings, log; 0.9.5 adds now, next, waiting, block
 default: next to out.html) and renders out.html from that JSON: the Now/Next line and the update time at the top,
 phases, pages x sections x status, every QA finding with its status (counts per status and per QA run), the log.
 Self-contained (no requests; one tiny inline script turns the time into "n min ago"). Publish it as a private page
-and republish to the same link at every unit end and every stop (references/phases-and-qa.md > The progress page).
+and republish to the same link at every unit end and every stop (references/progress-page.md).
 
 The page layout and CSS follow figma-to-wordpress's scripts/progress.py (MIT licence), so both skills show the
 same page.
@@ -27,6 +27,9 @@ import json
 import os
 import re
 import sys
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import live  # noqa: E402  (next to this file)

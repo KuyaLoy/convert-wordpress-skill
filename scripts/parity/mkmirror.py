@@ -21,6 +21,10 @@ import json
 import os
 import re
 import shutil
+import sys
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--snapshots', required=True)

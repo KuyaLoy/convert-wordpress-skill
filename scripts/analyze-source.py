@@ -23,6 +23,9 @@ import os
 import re
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 SKIP = {'node_modules', '.git', '.next', '.cache', '.vercel', '.turbo', 'coverage'}
 CODE = ('.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.vue', '.svelte', '.astro', '.mdx', '.md', '.html', '.css', '.scss', '.php', '.json')
 

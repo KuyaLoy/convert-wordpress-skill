@@ -29,6 +29,12 @@ import socket
 import subprocess
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ (a project: _plan/tools/)
+from kitprofile import find  # noqa: E402  the one profile resolver
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCAL_DB = re.compile(r'^(localhost|127\.0\.0\.1|::1|\[::1\])$', re.I)
 LOCAL_URL = re.compile(r'^(localhost|127\.0\.0\.1|\[::1\]|[a-z0-9.-]+\.(test|localhost|local))(:\d+)?$', re.I)
@@ -74,6 +80,8 @@ def main():
     ap.add_argument('--zip', help='a WordPress zip downloaded elsewhere (no network here)')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
+    if a.profile:
+        a.profile = find(a.profile)  # a moved profile is still found (kitprofile.py)
 
     try:
         site = json.load(open(a.site_json, encoding='utf-8'))

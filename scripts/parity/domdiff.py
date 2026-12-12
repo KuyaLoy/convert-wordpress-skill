@@ -21,6 +21,9 @@ import sys
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = {
     'regions': {'header': {'tag': 'header'}, 'main': {'tag': 'main'}, 'footer': {'tag': 'footer'}},

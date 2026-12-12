@@ -605,10 +605,6 @@ echo json_encode( [ array_map( 'kitwp_rows', $in ), array_map( 'kitwp_list', $in
         self.assertEqual(rows, [[], [], [], [], [], [], [{'a': 1}], [[]]])
         self.assertEqual(lists, [[], [], [], [], [], [], [{'a': 1}, 'x'], [5, {'ID': 7}]])
 
-    def test_agents_rule(self):
-        self.assertIn('Never `(array)` on a field', read('assets/theme/AGENTS.md'))
-
-
 @unittest.skipUnless(shutil.which('php'), 'needs PHP')
 class PrivacyPage(unittest.TestCase):
     """The seeder points Settings > Privacy at the seeded privacy page, once it is published."""

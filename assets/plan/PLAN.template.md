@@ -71,7 +71,7 @@ brief rules, accessibility promises; each open item with how the build handles i
 - **States to check** (design-check.config.json "states"): (open menu, tabs, sliders, accordions, pop-up: the
   trigger, the region it changes, the widths)
 - **Code quality:** tokens (`@theme` or CSS variables), never one-off values, in what the build writes; only used
-  kit files ship; sections under about 15 fields and 250 lines; `npm run lint` and the read-only review per phase.
+  kit files ship; sections under about 15 fields and 300 lines; `npm run lint` and the read-only review per phase.
 - **Seeding:** exporters write `_setup/seed/`; Tools > Seeder (local only), idempotent (the second run: "same").
 - **Security and speed:** no secrets in files or chats; file editing off; private files 403 and out of the package;
   debug off on live; Core Web Vitals from the first section; caching rules in htaccess-live.txt; on live the cache plugin
@@ -106,8 +106,8 @@ seed > `check-section.py <route> --section <selector>` (one line; OK before movi
 - A phase is done when gate.py says it may close (every step DONE, its QA run recorded, no open blocker; P0: the
   Plan OK; P5: QA "0 found", no finding open, the Go-live). The build is done when the site is live, live QA passes,
   and the report and client pack are handed over.
-- Start: read ai-handoff-summary.md, run gate.py. During: one section at a time; context checked at each step (from
-  50% finish the section or page and continue in a new chat; cap 75%). Stop: both handoff files (and the progress
+- Start: read ai-handoff-summary.md, run gate.py. During: one section at a time; context checked at each step (60% a
+  heads-up line; 80% checkpoint at a safe point and continue in the same chat, never a new one). Stop: both handoff files (and the progress
   page after a phase closes), then the stop report upward with the `Next: <step> — waiting on <who>` line.
 
 ## 6. Research sources (with the date checked)

@@ -31,6 +31,9 @@ import re
 import sys
 import time
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 KEY = 'kitk'                     # ACF key prefix (new-site.py fills it)
 THEME = '{{THEME}}'              # theme folder name
 LEADS_PORTAL = '{{LEADS_PORTAL}}' == 'yes'  # new-site.py: yes only when the profile names a leads portal

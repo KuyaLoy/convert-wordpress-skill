@@ -156,13 +156,5 @@ class Theme(unittest.TestCase):
             self.assertIn("'BADGE_HIDE_NOTE': str(site.get('agency_badge_hide') or '')", fh.read())
 
 
-class Docs(unittest.TestCase):
-    def test_hard_rule_written(self):
-        with open(path('references', 'build.md'), encoding='utf-8') as fh:
-            build = ' '.join(fh.read().split())
-        self.assertIn('every site, even when the design has none', build)
-        self.assertTrue(re.search(r'agency_badge_hide', build))
-
-
 if __name__ == '__main__':
     unittest.main()

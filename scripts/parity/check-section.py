@@ -2,15 +2,17 @@
 """One check per section (P2 step "check" and "clean"), in one call with one line back.
 
     python3 check-section.py <route> [--section <selector>] [--widths quick|390,1440] [--php php]
-                             [--skip pixel,dom,php,phpcs,dup]
+                             [--skip pixel,dom,php,phpcs,dup] [--full]
 
 Run it in the theme's tests/parity/ (npm install done once). The hosts come from parity.config.json (REF=... and
 WP=... override them). It runs:
   pixel and text: with --section, region-check.mjs on that element at the widths (nothing hidden); without it,
                   parity.mjs on the whole route (pixel, text and SEO);
   dom:            both pages fetched, domdiff.py on the section (or header, main and footer);
-  php:            php -l on every PHP file of the theme (vendor, node_modules and tests left out);
-  phpcs:          the theme's vendor/bin/phpcs with its phpcs.xml.dist (WARN when composer install was not run);
+  php:            php -l on the theme's PHP files changed since the last commit, plus new untracked ones (git;
+                  vendor, node_modules and tests left out); --full, or no git repository: every PHP file;
+  phpcs:          the theme's vendor/bin/phpcs with its phpcs.xml.dist on the same files (WARN when composer
+                  install was not run); the one full run (and its docblock sniff) is before QA, not per section;
   dup:            the duplicate function check (two global functions with one name take the site down; php -l
                   cannot see it).
 Line 1: OK|WARN|FAIL check-section <route> [<section>]: one number per part. Then the failing lines only (at most 20).
@@ -24,6 +26,9 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 THEME_ROOT = os.path.dirname(os.path.dirname(HERE))  # <theme>/tests/parity -> <theme>
@@ -73,6 +78,23 @@ def php_files():
                 yield os.path.join(d, f)
 
 
+def changed_php():
+    """The theme's PHP files changed since the last commit plus untracked ones, or None without git (or a commit)."""
+    out = []
+    for cmd in (['git', 'diff', '--name-only', '--relative', 'HEAD', '--', '.'],
+                ['git', 'ls-files', '--others', '--exclude-standard', '--', '.']):
+        code, text = run(cmd, cwd=THEME_ROOT)
+        if code:
+            return None
+        out += [l.strip() for l in text.splitlines() if l.strip().endswith('.php')]
+    files = []
+    for rel in dict.fromkeys(out):
+        full = os.path.join(THEME_ROOT, *rel.split('/'))
+        if os.path.isfile(full) and not SKIP_DIRS & set(rel.split('/')[:-1]):
+            files.append(full)
+    return files
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('route')
@@ -80,6 +102,7 @@ def main():
     ap.add_argument('--widths', default='quick')
     ap.add_argument('--php', default=os.environ.get('PHP', 'php'))
     ap.add_argument('--skip', default='')
+    ap.add_argument('--full', action='store_true', help='lint every PHP file of the theme, not only the changed ones')
     a = ap.parse_args()
     skip = set(x.strip() for x in a.skip.split(',') if x.strip())
     if re.match(r'^[A-Za-z]:[\\/]', a.route):
@@ -142,24 +165,29 @@ def main():
             m = re.search(r'(\d+) same, (\d+) differ', out)
             record('dom', code, out, f"dom {'same' if not code else (m.group(2) + ' differ' if m else 'differs')}",
                    [l for l in out.splitlines()[1:]])
-    # PHP lint.
+    # PHP lint: the changed files (git), or every file with --full or without git.
     files = list(php_files())
+    changed = None if a.full else changed_php()
+    lint, scope = (files, '') if changed is None else (changed, ' changed')
     if 'php' not in skip:
         bad = []
-        for f in files:
+        for f in lint:
             code, out = run([a.php, '-l', f])
             if code:
                 bad.append(f'php -l: {os.path.relpath(f, THEME_ROOT)}: ' + (out.splitlines() or ['?'])[0][:200])
-        record('php', 1 if bad else 0, '\n'.join(bad) or f'{len(files)} files OK', f'php -l {len(files) - len(bad)}/{len(files)}', bad)
+        record('php', 1 if bad else 0, '\n'.join(bad) or f'{len(lint)} files OK',
+               f'php -l {len(lint) - len(bad)}/{len(lint)}{scope}', bad)
     # PHPCS.
     if 'phpcs' not in skip:
         exe = os.path.join(THEME_ROOT, 'vendor', 'bin', 'phpcs' + ('.bat' if os.name == 'nt' else ''))
-        if not os.path.exists(exe):
+        if changed == []:
+            parts.append('phpcs 0 changed')
+        elif not os.path.exists(exe):
             warn = True
             parts.append('phpcs not installed')
             fails.append('phpcs: run composer install in the theme folder once')
         else:
-            code, out = run([exe, '-q', '--report=summary'], cwd=THEME_ROOT)
+            code, out = run([exe, '-q', '--report=summary'] + (changed or []), cwd=THEME_ROOT)
             m = re.search(r'A TOTAL OF (\d+) ERRORS? AND (\d+) WARNINGS?', out)
             record('phpcs', code, out, 'phpcs clean' if not code else (f'phpcs {m.group(1)} errors {m.group(2)} warnings' if m else 'phpcs fails'),
                    [l.strip() for l in out.splitlines() if re.search(r'\s\d+\s+\d+\s*$|A TOTAL OF', l)][:8])

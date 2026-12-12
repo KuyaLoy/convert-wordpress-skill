@@ -81,7 +81,7 @@ taken live on cPanel.
 - Keeping every parity screenshot filled 1.7 GB: keep only failures (the default).
 - Screenshots read per section, per breakpoint and per QA pass are image tokens multiplied: QA ran to five
   continuations. Three widths, one DOM run and one scaled screenshot per page and width; re-checks only changed
-  pages (`references/phases-and-qa.md` > Responsive QA).
+  pages (`references/qa-run.md` > Responsive QA).
 - Content changed on purpose (real phone/email instead of the source's placeholders): swap it on the reference with
   `refReplace` AFTER the page settles. React hydration re-renders text after "load" and undoes an early swap.
 

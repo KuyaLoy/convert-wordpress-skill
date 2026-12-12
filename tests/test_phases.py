@@ -123,6 +123,44 @@ class Gate(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
 
 
+class GateP5(unittest.TestCase):
+    """0.20.0: P5 closes on the last QA entry only: "0 found", or the lead's word on what is left."""
+
+    @staticmethod
+    def p5(qa, rows):
+        def edit(t):
+            for n, name in enumerate(('Plan', 'Setup', 'Pages', 'Forms and email', 'SEO, security, speed')):
+                t = set_phase(done_steps(t, n), n, name, 'DONE')
+            t = set_phase(t, 5, 'Fix and QA loop', 'IN PROGRESS')
+            t = done_steps(t, 5).replace('| Plan OK | |', '| Plan OK | ok 1 Nov 2026 |')
+            t = t.replace('| todo |', '| checked |').replace('| Go-live | |', '| Go-live | ok 12 Dec 2026 |')
+            for row in rows:
+                t = finding(t, row)
+            return re.sub(r'(\| P5 Fix and QA loop \|[^|]+\| IN PROGRESS \| )', lambda m: m.group(1) + qa, t)
+        return run('scripts/build-map/gate.py', board(tempfile.mkdtemp(), edit))
+
+    def test_closes_on_the_leads_word(self):
+        rows = ['| F-003 | P5 run 1 | Home / Hero | 2 px shift | minor | decided |',
+                '| F-007 | P5 run 1 | About / Team | photo crop | minor | decided |']
+        r = self.p5('1 Dec 2026: 3 found; 12 Dec 2026: re-check 2 found; accepted by the lead 12 Dec 2026: F-003, F-007',
+                    rows)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_accepted_findings_must_be_decided(self):
+        rows = ['| F-003 | P5 run 1 | Home / Hero | 2 px shift | minor | fixed |']
+        r = self.p5('12 Dec 2026: re-check 1 found; accepted by the lead 12 Dec 2026: F-003, F-009', rows)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn('finding F-003 is fixed, not decided', r.stdout)
+        self.assertIn('no finding F-009', r.stdout)
+
+    def test_an_older_zero_found_does_not_count(self):
+        rows = ['| F-001 | P5 run 2 | Home / Hero | 2 px shift | minor | fixed |']
+        r = self.p5('1 Dec 2026: 0 found; 2 Dec 2026: re-check 2 found', rows)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn('the last entry says 2 found', r.stdout)
+        self.assertEqual(self.p5('1 Dec 2026: 2 found; 2 Dec 2026: re-check 0 found', rows).returncode, 0)
+
+
 class Render(unittest.TestCase):
     def test_progress_page_and_shared_json(self):
         tmp = tempfile.mkdtemp()

@@ -18,6 +18,9 @@ import sys
 
 from bs4 import BeautifulSoup, Comment
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 if len(sys.argv) < 3:
     print(__doc__)
     sys.exit(2)

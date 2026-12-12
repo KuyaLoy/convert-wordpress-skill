@@ -36,6 +36,12 @@ import shutil
 import string
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ (a project: _plan/tools/)
+from kitprofile import find  # noqa: E402  the one profile resolver
+
 ap = argparse.ArgumentParser()
 ap.add_argument('site')
 ap.add_argument('--db')
@@ -59,9 +65,9 @@ def profile_license():
     """The developer's ACF PRO key from the profile, for a local site only ('' when none). Never printed."""
     if a.env != 'local':
         return ''
-    kit_profile = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                               'profile.local.json')
-    path = a.profile or kit_profile
+    path = find(a.profile)  # --profile, KITWP_PROFILE, ~/.config/convert-to-wordpress, then the kit's old place
+    if not path:
+        return ''
     try:
         with open(path, encoding='utf-8') as fh:
             key = str(json.load(fh).get('acf_pro_license') or '').strip()

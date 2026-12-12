@@ -14,9 +14,13 @@ def touch(path, text=''):
 
 
 def fake_bin(folder, tools):
-    """Executables that print a version line, so doctor.py can be tested on any machine."""
+    """Executables that print a version line, so doctor.py can be tested on any machine. Windows finds a command
+    only with an extension from PATHEXT, so there each one is a .cmd file."""
     os.makedirs(folder, exist_ok=True)
     for name, out in tools.items():
+        if os.name == 'nt':
+            touch(os.path.join(folder, name + '.cmd'), f'@echo off\r\necho {out}\r\n')
+            continue
         p = os.path.join(folder, name)
         touch(p, f'#!/bin/sh\necho "{out}"\n')
         os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)

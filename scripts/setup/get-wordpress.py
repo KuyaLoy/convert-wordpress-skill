@@ -21,6 +21,9 @@ import sys
 import urllib.request
 import zipfile
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 ap = argparse.ArgumentParser()
 ap.add_argument('site')
 ap.add_argument('--version', default='latest')

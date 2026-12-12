@@ -25,7 +25,7 @@ Status: ACTIVE
 - 1:1 with the static site: copy its markup and CSS; fields replace content only. The diff decides.
 - Never type passwords, licence keys or API keys (only install-wp.py reads the local admin password, never shown).
 - BUILD-MAP is private. Stakeholder updates: plain language, verified facts, no phase numbers.
-- After every PHP save: php -l, PHPCS, the duplicate function check. Context from 50%: checkpoint, new chat.
+- After every PHP save: php -l, PHPCS, the duplicate function check. Context: 60% a heads-up; 80% checkpoint, continue in the same chat.
 
 ## Open questions
 - (none yet)

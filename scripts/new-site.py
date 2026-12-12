@@ -44,6 +44,12 @@ import re
 import shutil
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kitprofile import asset, find  # noqa: E402  the one profile resolver
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 TEXT = ('.php', '.js', '.mjs', '.py', '.json', '.md', '.txt', '.html', '.xml', '.dist', '.css', '.scss', '.htaccess')
@@ -126,8 +132,8 @@ if not a.site_json:
     ap.error('give site.json (or --start <wp_root> at intake)')
 
 site = json.load(open(a.site_json, encoding='utf-8'))
-prof_path = a.profile or os.path.join(SKILL, 'profile.local.json')
-profile = json.load(open(prof_path, encoding='utf-8')) if os.path.exists(prof_path) else {}
+prof_path = find(a.profile)  # --profile, KITWP_PROFILE, ~/.config/convert-to-wordpress, then the kit's old place
+profile = json.load(open(prof_path, encoding='utf-8')) if prof_path and os.path.exists(prof_path) else {}
 
 errors = []
 for k in ('site_name', 'domain', 'wp_root', 'local_host', 'theme', 'prefix', 'key', 'starter'):
@@ -156,7 +162,7 @@ lead = {k: v for k, v in profile.get('lead', {}).items() if not k.startswith('_'
 branding = {k: v for k, v in profile.get('branding', {}).items() if not k.startswith('_')}
 for _b in ('email_badge_png', 'site_badge'):
     if branding.get(_b) and not os.path.isabs(branding[_b]):
-        branding[_b] = os.path.join(SKILL, branding[_b])
+        branding[_b] = asset(branding[_b], prof_path) if prof_path else os.path.join(SKILL, branding[_b])
     if branding.get(_b) and not os.path.exists(branding[_b]):
         sys.exit(f'profile branding.{_b} not found: ' + branding[_b])
 for k, v in site.get('lead', {}).items():
@@ -801,7 +807,7 @@ if not a.plan_only:
                  os.path.join(root, 'wp-content', 'mu-plugins', f'{prefix}-environment.php')))
 for tool in ('acf', 'seed', 'build-map', 'report', 'launch', 'setup'):
     add_tree(os.path.join(S, tool), os.path.join(root, '_plan', 'tools', tool))
-for f in ('analyze-source.py', 'snapshot-routes.mjs'):
+for f in ('analyze-source.py', 'snapshot-routes.mjs', 'kitprofile.py'):
     plan.append((os.path.join(S, f), os.path.join(root, '_plan', 'tools', f)))
 add_tree(os.path.join(A, 'seed'), os.path.join(root, '_setup', 'seed'))
 add_tree(os.path.join(A, 'handover'), os.path.join(root, '_setup', 'handover'))

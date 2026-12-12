@@ -15,6 +15,12 @@ import re
 import sys
 import zipfile
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ (a project: _plan/tools/)
+from kitprofile import asset, find  # noqa: E402  the one profile resolver
+
 HEADER = re.compile(rb'^[ \t/*#@]*(Plugin Name|Version):\s*(.+?)\s*$', re.M | re.I)
 
 
@@ -35,17 +41,17 @@ def main():
     ap.add_argument('--profile', required=True)
     ap.add_argument('--json')
     a = ap.parse_args()
+    a.profile = find(a.profile)
     try:
         zips = json.load(open(a.profile, encoding='utf-8')).get('plugin_zips') or {}
     except (OSError, ValueError) as e:
         print(f'FAIL plugin-versions: cannot read {a.profile}: {e}')
         sys.exit(1)
-    base = os.path.dirname(os.path.abspath(a.profile))
     rows, bad = [], 0
     for key, path in zips.items():
         if key.startswith('_') or not str(path).strip():
             continue
-        full = path if os.path.isabs(path) else os.path.join(base, path)
+        full = asset(str(path), a.profile)
         row = {'key': key, 'zip': full}
         if not os.path.isfile(full):
             row['problem'] = 'zip not found'

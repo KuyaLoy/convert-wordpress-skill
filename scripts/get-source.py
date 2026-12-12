@@ -36,6 +36,9 @@ import urllib.parse
 import urllib.request
 import zipfile
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 SKIP = {'node_modules', '.git', '.next', '.cache', '.turbo', '.vercel', '.parcel-cache', '.svelte-kit', '.nuxt'}
 SECRET = re.compile(
     r'(^|/)(\.env(\..*)?|env\.php|wp-config\.php|config\.php|secrets?\.\w+|credentials?[\w.-]*\.json|'

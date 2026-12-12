@@ -33,6 +33,9 @@ import tempfile
 import time
 import zipfile
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILTERS = os.path.join(HERE, 'duplicator-filters.py')
 HELPER = os.path.join(HERE, 'duplicator-template.php')

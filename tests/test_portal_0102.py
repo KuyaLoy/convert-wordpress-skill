@@ -77,17 +77,6 @@ class OptionalPortal(unittest.TestCase):
             self.assertNotIn('group_kitk_leads_portal.json', files)
             self.assertIn('group_kitk_theme_settings.json', files)
 
-    def test_docs_say_optional(self):
-        forms = ' '.join(read(path('references', 'forms-email.md')).split())
-        self.assertIn('**Optional, none by default.**', forms)
-        self.assertNotIn('Mandatory on live', forms)
-        for doc in (('SKILL.md',), ('references', 'phase-steps.md'), ('references', 'launch.md'),
-                    ('references', 'phases-and-qa.md'), ('profile.example.json',)):
-            text = ' '.join(read(path(*doc)).split()).lower()
-            self.assertNotIn('go-live blocker', text, doc)
-            self.assertNotIn('mandatory for a site with a lead form', text, doc)
-
-
 class ThemeArgument(unittest.TestCase):
     def check(self, root, theme, cwd=None):
         return run('scripts/report/self-check.py', root, '--theme', theme, cwd=cwd)

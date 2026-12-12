@@ -9,6 +9,10 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 # The footer badge kitwp_agency_badge() prints: a link with data-<prefix>-badge="agency" and an image inside.
 BADGE = re.compile(r'<a\b[^>]*\bdata-[a-z0-9]+-badge="agency"[^>]*>(.*?)</a>', re.I | re.S)

@@ -12,6 +12,9 @@ import os
 import sys
 from functools import partial
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 ROOT = os.path.abspath(sys.argv[1])
 PORT = int(sys.argv[2])
 NOT_FOUND = sys.argv[sys.argv.index('--not-found') + 1] if '--not-found' in sys.argv else '404.html'

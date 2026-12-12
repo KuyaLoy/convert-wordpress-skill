@@ -25,6 +25,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 ANSWERS = {
     401: 'the key is wrong, or the project is disabled in the portal admin (rotate the write key if it was lost)',
     403: 'the portal refused this origin (it only takes server-to-server calls)',

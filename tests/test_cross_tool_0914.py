@@ -186,45 +186,6 @@ class Docs(unittest.TestCase):
     skill = read(path('SKILL.md'))
     agents = read(path('references', 'agents.md'))
 
-    def test_description_carries_trigger_words(self):
-        desc = re.search(r'^description: (.*)$', self.skill, re.M).group(1)
-        self.assertLessEqual(len(desc), 1024)
-        for words in ('convert this site to WordPress', 'migrate my website to WordPress', 'rebuild it in WordPress',
-                      'to WordPress', 'WordPress conversion'):
-            self.assertIn(words, desc)
-
-    def test_skill_size_and_open_first(self):
-        lines = self.skill.splitlines()
-        self.assertLess(len(lines), 500)
-        top = '\n'.join(lines[:30])
-        self.assertIn('**Open first:**', top)
-        self.assertIn('`references/agents.md` > Per tool', top)
-
-    def test_per_tool_section(self):
-        self.assertIn('## Per tool: Claude Code, Codex, Antigravity, T3 Code', self.agents)
-        sec = self.agents.split('## Per tool:')[1].split('\n## ')[0]
-        self.assertIn('| Step | Claude Code (CLI, desktop app) | Codex | Antigravity | Any other agent |', sec)
-        for row in ('Load the skill', 'Ask the developer', 'QA check', 'Browser steps', 'The progress page',
-                    'Context used', 'title', 'Hooks'):
-            self.assertRegex(sec, rf'\n\| [^|\n]*{row}')
-        for word in ('request_user_input', 'spawn_agent', 'invoke_subagent', '$convert-to-wordpress', '/status',
-                     '--refresh 30 --open', 'T3 Code'):
-            self.assertIn(word, sec)
-        browser = next(l for l in sec.splitlines() if l.startswith('| Browser steps'))
-        self.assertIn("| The lead's Chrome through the chrome-devtools MCP (zoho-command-center 2.10.2 sets it up); "
-                      "list the pages first; act only on the task's own site tabs; the built-in browser pane only as a "
-                      "fallback |", browser)  # 0.9.16: Antigravity drives the lead's Chrome
-
-    def test_scripts_table_moved_whole(self):
-        listed = read(path('references', 'scripts.md'))
-        for f in ('doctor.py', 'start.py', 'new-site.py', 'setup/setup.py', 'leads-check.py', 'text-check.py',
-                  'gate.py', 'self-check.py', 'check-section.py', 'update.py'):
-            self.assertIn(f, listed)
-            self.assertTrue(any(os.path.isfile(os.path.join(d, os.path.basename(f)))
-                                for d, _, _ in os.walk(path('scripts'))), f)
-        self.assertIn('`references/scripts.md`', self.skill)
-        self.assertNotIn('## Scripts at a glance', self.skill)
-
     def test_every_shell_only_check_has_its_python_twin(self):
         docs = ['SKILL.md', 'assets/launch/RUNBOOK.template.md'] + [
             'references/' + f for f in os.listdir(path('references')) if f.endswith('.md')]

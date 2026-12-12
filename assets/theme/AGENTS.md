@@ -113,6 +113,6 @@ done, not the eye.
    php -l, PHPCS, duplicates; one line back). Design checks (`design-check.mjs --states --motion`) at the end of a page.
 4. `npm run lint` (ESLint and Prettier) passes. What you wrote uses tokens, never one-off values
    (the self-check in the skill's references/build.md > Code quality: every hit fixed or given a reason); only used kit files and helpers;
-   a section past about 15 fields or 250 lines is split; JS in a file, enqueued; comments say why, no ticket IDs.
+   a section past about 15 fields or 300 lines is split; JS in a file, enqueued; comments say why, no ticket IDs.
 5. Update BUILD-MAP.md, handoff.md and ai-handoff-summary.md.
 6. Never type passwords, licence keys or API keys. Ask before installing any plugin.

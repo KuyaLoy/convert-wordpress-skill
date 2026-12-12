@@ -54,7 +54,7 @@ section. Paths are relative to the skill folder.
   and gate.py read them); the private progress page (the same page and progress.json keys as figma-to-wordpress): `python3
   _plan/tools/build-map/render.py BUILD-MAP.md _plan/progress.html`; in Claude the live page
   (`_plan/progress-live.html`, published once with the database) gets rows at every step start and stop, elsewhere
-  the static page, opened locally with `--refresh 30 --open` (references/phases-and-qa.md > The progress page).
+  the static page, opened locally with `--refresh 30 --open` (references/progress-page.md).
 - **P0-04 Decisions and the Plan OK** (defaults in brackets; the developer may just say OK): local folder, URL and
   database; starter theme (_tw for a Tailwind source or a site clearly easier in Tailwind, else Barebones with
   CSS-variable tokens; the choice and one reason); spam protection (CF7 reCAPTCHA v3 plus the static honeypot, badge
@@ -197,7 +197,7 @@ re-check each fixed item, a read-only review of the changed files and their call
 its fixes, a pass 3 only for client-facing errors (pass 1 is the full run; then the lead decides the
 rest). A new full run only when a
 change touched most of the theme. Clones of a proven template: every route's markup and content, the forms, pixel at
-390, 768 and 1440 (references/phases-and-qa.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit
+390, 768 and 1440 (references/qa-run.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit
 files and helpers out of the theme, the one-off value search at 0), `RUNBOOK.md` and `htaccess-live.txt` in
 `_setup/launch/` completed, a short editing guide. Then the stop report asking for the **Go-live** (the go/no-go
 list is in the runbook).

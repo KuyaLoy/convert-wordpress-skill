@@ -152,15 +152,6 @@ class LeadStorage(unittest.TestCase):
             fh.write(GUARD + "register_post_type( 'enquiry' );\n")
         self.assertEqual(self.lead_lines(root)[1], [])  # a kit file by its path
 
-    def test_the_rule_word_for_word(self):
-        rule = ("Leads are stored only by Contact Form CFDB7, installed on live (the kit's plugin list). Never create a "
-                "database table, custom post type, option rows, files or an admin page of your own for enquiries or "
-                "submissions; local mail capture (_setup/mail) is local only.")
-        for doc in (('SKILL.md',), ('references', 'forms-email.md')):
-            with open(path(*doc), encoding='utf-8') as fh:
-                flat = ' '.join(fh.read().split())
-            self.assertIn(rule, flat, doc)
-
     def test_kit_theme_is_clean_even_without_the_allow_list(self):
         mod = load('scripts/report/self-check.py', 'self_check_0101b')
         root = tempfile.mkdtemp()

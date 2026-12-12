@@ -22,6 +22,10 @@ Collections (the same names as figma-to-wordpress's live page and the tracker pa
 import hashlib
 import json
 import os
+import sys
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 BATCH = 50  # the most writes one ArtifactData batch takes
 

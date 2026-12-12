@@ -18,6 +18,9 @@ import urllib.error
 import urllib.request
 from html.parser import HTMLParser
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 ICON_RELS = ('icon', 'shortcut icon', 'apple-touch-icon', 'mask-icon')
 META_NAMES = ('description', 'robots', 'theme-color', 'viewport')
 

@@ -35,12 +35,14 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
 
 | Read | When |
 |---|---|
-| `references/phases-and-qa.md` | At the start of every phase: the phases, QA that logs, the fix loop, the checklist, context; > The progress page before the first render |
+| `references/phases-and-qa.md` | At the start of every phase (the core: phase rules, the plan, gates, stops, context) |
+| `references/qa-run.md` | At a QA run: the fix loop, the checklist, scope, three widths, the reader's brief |
+| `references/progress-page.md` | Before the first render of the progress page |
 | `references/wordpress-essentials.md` | The WordPress rules in one page (plugins, setup, theme, fields, forms, SEO, security, speed, launch) |
 | `references/setup.md` | Intake, the database, WordPress in one go, the starter theme, the plugins |
 | `references/source-types.md` | Studying the source, the golden master for each stack, Tailwind, languages |
 | `references/build.md` | P1 and P2: CSS, head, ACF, media, templates, the seeder, parity checks |
-| `references/forms-email.md` | P3: Contact Form 7, the email, spam protection, the chat |
+| `references/forms-email.md` | P3: Contact Form 7, the email, spam protection, the chat (`leads-portal.md` only if the settings name one) |
 | `references/seo-security.md` | P4, and the security basics from P1 |
 | `references/launch.md` | Go-live with Duplicator, other hosts, changes after launch |
 | `references/qa-report.md` | Live QA, test leads, the report, the task comment |
@@ -79,7 +81,7 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
 10. **Read only:** the source folder and the golden master. Build or `npm install` only in a copy.
 11. **Code:** every global prefixed (`<prefix>_`); PHP 8.1 to 8.4; escape at output, sanitise input, nonces and
     capability checks. After every PHP save: `php -l`, PHPCS and the duplicate function check. What the build writes
-    itself uses tokens, never one-off values; only what the site uses ships; a section past about 15 fields or 250
+    itself uses tokens, never one-off values; only what the site uses ships; a section past about 15 fields or 300
     lines is split; JS is enqueued, never inline; comments say why, never a task or ticket ID. Every phase gate:
     PHPCS with the kit's escaping helpers registered (no blanket ignores), `npm run lint` (ESLint and Prettier)
     and the read-only code review (`references/build.md` > Code quality).
@@ -114,7 +116,7 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
 ## The phases
 
 One agent builds the whole site. No role-play team in the chat: the old roles are the QA checklist
-(`references/phases-and-qa.md`).
+(`references/qa-run.md`).
 
 | Phase | What | Ends with |
 |---|---|---|
@@ -128,10 +130,10 @@ One agent builds the whole site. No role-play team in the chat: the old roles ar
 
 **QA per phase** = the self-check first (`self-check.py`: the build fixes what it finds before QA starts) + gate.py
 + the parity, SEO and design checks + one fresh read-only check against the QA checklist (a subagent, or a new chat
-in tools without subagents; a faster model where the tool lets you pick). Findings go in BUILD-MAP.md "QA findings"
+in tools without subagents; a cheaper model allowed, never in an L task). Findings go in BUILD-MAP.md "QA findings"
 (`open` > `fixed` after a re-check, or `decided`).
 **All rules at the plan:** P0 decides the forms and where leads go, placeholders, the live plugin checklist and the
-leads portal (only when the profile names one); a skill update during a task applies at the next site or phase boundary, never inside a QA run.
+leads portal (only when the profile names one); a running task keeps its rules when the skill updates (phases-and-qa.md > All rules at the plan).
 
 ```
 python3 _plan/tools/build-map/gate.py BUILD-MAP.md           # 0 may close, 1 open items listed, 2 a rule broken
@@ -145,8 +147,7 @@ the chat. After `--close`: update both handoff files. The progress page: update 
 and push at every unit end (a page built, a QA run collected, a fix batch, a site done) and every stop; before a long
 step (a QA run, a full pixel run) write Now and push first. In Claude the page is live (the artifact database:
 the open page updates itself); elsewhere the static page is a
-local file the developer keeps open: `render.py ... --refresh 30 --open` (references/phases-and-qa.md > The progress
-page). Resume short: checkpoint at a page, site or phase end with the exact next step; a resume re-checks only what
+local file the developer keeps open: `render.py ... --refresh 30 --open` (references/progress-page.md). Resume short: checkpoint at a page, site or phase end with the exact next step; a resume re-checks only what
 can have changed. **Running, not stopped:** a turn that ends while its own work keeps running (a background command,
 a subagent, a check) starts its last message, its recap and the progress page's Now line with `RUNNING, not stopped:
 <what>, started HH:MM; I continue by myself when it finishes.` (clock time); a real stop never says
@@ -164,7 +165,7 @@ Open `references/phase-steps.md` > Start: intake. Existing: the summary, gate.py
 
 At each phase start: `references/phase-steps.md` > the phase's heading. A phase closes only through gate.py
 with QA's findings logged (rule 6); each item is `Pass|Fail | item | evidence` (pasted output, rule 16);
-none is Fail. QA: fixed scope, three widths (phases-and-qa.md > QA scope, Responsive QA).
+none is Fail. QA: fixed scope, three widths (qa-run.md > QA scope, Responsive QA).
 
 - **P0 Plan (no code):** `PLAN.md`, `CONTENT-MODEL.md`, `OLD-SITE-URLS.md`; every page and section on the board
   (gate.py); all rules at the plan (above) and the recommended additions line (PLAN.md); **Plan OK** (`ok <date>`).

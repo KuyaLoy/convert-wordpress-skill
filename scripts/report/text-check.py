@@ -17,10 +17,13 @@ import os
 import re
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 SKIP_DIRS = {'node_modules', 'vendor', 'tests', 'dist', 'build', '.next'}
 JARGON = re.compile(r'\bACF\b|\bSCF\b|\bCF7\b|contact form 7|\bDNS\b|cache|plugin|\bPHP\b|database|repeater|'
                     r'field group|_setup|_plan|\.html|password:', re.I)
-ONEOFF = [  # (label, extensions, pattern, drop lines containing) as in references/build.md > Self-check
+ONEOFF = [  # (label, extensions, pattern, drop lines containing) as in references/build.md > Code quality (the one-off search)
     ('one-off value', ('.php', '.js', '.jsx', '.tsx'), re.compile(r'[a-z]-\[(#|[0-9])'), None),
     ('raw hex', ('.css', '.scss'), re.compile(r'#[0-9a-fA-F]{3,8}\b'), 'tokens'),
     ('node ID or ticket tag', ('.php', '.js', '.jsx', '.tsx'), re.compile(r'[0-9]+:[0-9]+|\b[A-Z][A-Z0-9]+-T[0-9]+\b'), None),

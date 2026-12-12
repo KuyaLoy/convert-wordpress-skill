@@ -21,6 +21,9 @@ import sys
 import urllib.error
 import urllib.request
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 VOLATILE = [
     r'(name="_wpnonce"|name="_wpcf7[a-z_]*"|name="_wp_http_referer")\s+value="[^"]*"',

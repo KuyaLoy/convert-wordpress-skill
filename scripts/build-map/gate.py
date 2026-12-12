@@ -13,14 +13,18 @@ Rules (references/phases-and-qa.md):
       P0 Plan: the developer's "Plan OK" gate (ok <date>);
       P1 to P4: the phase's QA run recorded ("<date>: <n> found"), no open blocker;
       P2 Pages: also every section row checked or fixed;
-      P5 Fix and QA loop: no finding open (each fixed and checked again, or decided), the last full QA run
-         "0 found", every section checked or fixed,
+      P5 Fix and QA loop: no finding open (each fixed and checked again, or decided), every section checked or
+         fixed, the LAST entry in its QA run cell either "<date>: 0 found" (the full run or a re-check) or
+         "accepted by the lead <date>: <IDs>" (the lead's word on what was left, each of those findings decided),
          and the developer's "Go-live" gate (ok <date>);
   - the agent writes "ok <date>" in a Developer gates cell only after the developer said it in the chat.
 """
 import datetime
 import re
 import sys
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 if len(sys.argv) < 2:
     print(__doc__)
@@ -178,6 +182,17 @@ if broken:
         print('  - ' + b)
     sys.exit(2)
 
+
+def last_qa_entry(cell):
+    """The QA run cell's last entry: ('found', n) for "<date>: [re-check ]<n> found", ('accepted', [IDs]) for
+    "accepted by the lead <date>: <IDs>", or None. Only the last one counts: an older "0 found" never closes P5."""
+    last = None
+    entry = r'accepted by the lead\b[^:|]*\d[^:|]*:((?:[\s,]*(?:and\s+)?F-\d+\b)*)|(?<!\d)(\d+) found'
+    for m in re.finditer(entry, cell, re.I):
+        last = ('found', int(m.group(2))) if m.group(2) else ('accepted', re.findall(r'\bF-\d+\b', m.group(1)))
+    return last
+
+
 open_f = [f for f in findings if f['status'] == 'open']
 blockers = [f for f in open_f if f['sev'] == 'blocker']
 if current is None:
@@ -203,9 +218,22 @@ if num == 2 or num == 5:
 if num == 5:
     for f in open_f:
         open_items.append(f"finding {f['id']} is open: {f['text'][:70]}")
-    if not re.search(r'(^|\D)0 found', qa):
+    last = last_qa_entry(qa)
+    if last is None or (last[0] == 'found' and last[1] != 0):
         open_items.append('the last QA run (the full run, then each re-check) must find 0: record it as '
-                          '"<date>: 0 found"')
+                          '"<date>: 0 found", or the lead\'s word on what is left as '
+                          '"accepted by the lead <date>: <IDs>" (each of them decided)'
+                          + (f' (the last entry says {last[1]} found)' if last else ''))
+    elif last[0] == 'accepted':
+        by_id = {f['id']: f for f in findings}
+        if not last[1]:
+            open_items.append('"accepted by the lead <date>: <IDs>" names no finding ID (F-001, ...)')
+        for fid in last[1]:
+            if fid not in by_id:
+                open_items.append(f'accepted by the lead: no finding {fid} on the board')
+            elif by_id[fid]['status'] != 'decided':
+                open_items.append(f"accepted by the lead: finding {fid} is {by_id[fid]['status']}, not decided "
+                                  '(the lead\'s word is its reason)')
     if not gate_ok('go-live'):
         open_items.append('the developer\'s "Go-live" (write "ok <date>" only when they say it in the chat)')
 

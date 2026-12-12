@@ -39,6 +39,12 @@ import urllib.parse
 import urllib.request
 import zipfile
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ (a project: _plan/tools/)
+from kitprofile import asset, find  # noqa: E402  the one profile resolver
+
 ap = argparse.ArgumentParser()
 ap.add_argument('site')
 ap.add_argument('--url', required=True)
@@ -91,6 +97,7 @@ if not LOCAL_HOST.match(host):
     stop(f'{host or a.url} is not a local address (localhost, 127.0.0.1, *.test, *.localhost, *.local)')
 
 profile = {}
+a.profile = find(a.profile) if a.profile else a.profile
 if a.profile:
     try:
         profile = json.load(open(a.profile, encoding='utf-8'))
@@ -106,9 +113,7 @@ password = os.environ.get('KITWP_ADMIN_PASSWORD') or admin.get('password') or ''
 def profile_zip(name):
     """plugin_zips.<name> as a full path ('' when not set); a relative path is next to the profile."""
     z = str((profile.get('plugin_zips') or {}).get(name) or '').strip()
-    if z and not os.path.isabs(z) and a.profile:
-        z = os.path.join(os.path.dirname(os.path.abspath(a.profile)), z)
-    return z
+    return asset(z, a.profile) if z and a.profile else z
 
 
 acf_zip = profile_zip('acf_pro')

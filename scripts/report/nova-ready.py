@@ -30,6 +30,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ (a project: _plan/tools/)
+from kitprofile import find  # noqa: E402  the one profile resolver
+
 RECOVERY_IN_TEXT = re.compile(r'wp-content/[\w./-]*recover[\w-]*\.php')
 UA = 'nova-ready-check'
 TIMEOUT = 15
@@ -168,7 +174,7 @@ def main(argv):
     base = args[0].rstrip('/')
     if '://' not in base:
         base = 'https://' + base
-    lead, recovery = read_profile(opt['--profile']) if opt.get('--profile') else ('the lead', None)
+    lead, recovery = read_profile(find(opt['--profile'])) if opt.get('--profile') else ('the lead', None)
     recovery = (opt.get('--recovery-path') or recovery or '').strip('/') or None
     out, ok, notes = [], [], []
     try:

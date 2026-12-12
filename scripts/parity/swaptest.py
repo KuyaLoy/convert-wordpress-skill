@@ -35,6 +35,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 ap = argparse.ArgumentParser()
 ap.add_argument('--ref', required=True)
 ap.add_argument('--map', required=True)
