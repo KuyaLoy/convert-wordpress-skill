@@ -6,7 +6,7 @@ needs (the phases, the gates, the stop report, context) is in `references/phases
 
 ## Contents
 
-- Before each QA run: one full PHPCS run
+- Before each QA run: one full PHPCS and lint run
 - The fix loop: one full run, then re-check what changed
 - Clones of a proven template
 - The QA checklist
@@ -14,19 +14,20 @@ needs (the phases, the gates, the stop report, context) is in `references/phases
 - Responsive QA: three widths
 - The read-only QA check
 
-## Before each QA run: one full PHPCS run
+## Before each QA run: one full PHPCS and lint run
 
 `check-section.py` lints only the theme's PHP files changed since the last commit (plus new ones). Before each QA
 run, after the self-check (`phases-and-qa.md` > The self-check before every QA run), run PHPCS once on the whole
-theme, docblocks included, in the theme folder:
+theme, docblocks included, and the lint (ESLint and Prettier), in the theme folder:
 
 ```
 vendor/bin/phpcs -q --report=summary
 vendor/bin/phpcs -q --report=summary --standard=WordPress-Docs --extensions=php --ignore=*/vendor/*,*/node_modules/*,*/tests/* .
+npm run lint
 ```
 
-Both 0 errors, or each hit fixed first (it is the build's own work, not a QA finding). One line with the two
-summary lines: `Pass|Fail | full PHPCS + docblocks | <output>` in the task's `checks.md` (a Command Center task
+All 0 errors, or each hit fixed first (it is the build's own work, not a QA finding). One line with the
+summary lines: `Pass|Fail | full PHPCS + docblocks + lint | <output>` in the task's `checks.md` (a Command Center task
 folder), else with the phase's `Pass|Fail` lines. `check-section.py --full` lints every file when you need it.
 
 ## The fix loop: one full run, then re-check what changed
