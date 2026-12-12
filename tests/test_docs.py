@@ -41,6 +41,32 @@ PROJECT_FILES = {'PLAN.md': 'assets/plan/PLAN.template.md', 'BUILD-MAP.md': 'ass
                  'handoff.md': 'assets/handoff/handoff.template.md'}
 # Scripts other skills or the project own (named on purpose, not shipped here).
 NOT_OURS = {'board.py', 'checks.py', 'doc_check.py', 'hard_rules.py', 'content.mjs'}
+# A pointer into another skill ("zoho-command-center's `references/context-watch.md` > ...") is that skill's to keep.
+OTHER_SKILLS = ('zoho-command-center', 'figma-to-wordpress', 'landing-page')
+# Blocks every build skill carries word for word (the release's shared texts): the owner file here, the text.
+SHARED = {
+    'references/qa-run.md': (
+        'Scope of findings: report only what breaks a check, the plan, the source or a hard rule. Task-file wording, '
+        'code comments, style and Info-level items go in one Notes line, not as findings. Pass 2 and later re-check '
+        'only the fixed items plus `scripts/checks.py` (zoho-command-center) where the task has a task folder; a '
+        'one-off script that already ran gets no QA pass.'),
+    'references/phases-and-qa.md': (
+        'Rule lists at plan time: when the task has a rule list (banned words, compliance phrases, PII patterns), the '
+        'plan writes the full list into checks.md as one grep check over the whole scope, run after each section. The '
+        'attribution and PII cleaner comes from the landing-page starter (its attribution code and lead-test cases), '
+        'never rewritten per project.'),
+}
+# The 0.19.0 headings of phases-and-qa.md (other files point at them): each stays, as itself or as a "Moved to" line.
+OLD_HEADINGS = ['The phases', 'All rules at the plan', 'QA after each phase: it only logs',
+                'The self-check before every QA run', 'The fix loop: one full run, then re-check what changed',
+                'Clones of a proven template', 'The QA checklist', 'QA scope: fixed before pass 1',
+                'Responsive QA: three widths', 'The read-only QA check', 'The progress page',
+                "The developer's two gates", 'The stop report: never stop silently', 'Context and new chats',
+                'Talking to the developer and to stakeholders']
+# Values the shared process rules replaced (zoho-command-center owns them): none may come back in the docs.
+OLD_VALUES = [r'\b50 ?%', r'\b75 ?%', r'(?i)open a new (tab|chat)', r'(?i)\bsonnet\b', r'(?i)faster model',
+              r'(?i)applies at the next', r'(?i)never posts? (in|to) zoho', r'\b250 lines',
+              r'(?i)checkpoint or new chat']
 POINTER = re.compile(r'`?((?:[\w.-]+/)*[\w.-]+\.md)`?\s*>\s*([A-Z0-9"][^\n`|]*)')
 DATED = re.compile(r'learned \d|\b\d{1,2} (Nov|Dec) 2026|2026-1\d-\d\d(?!T)', re.I)  # an ISO time is sample data
 
@@ -114,7 +140,7 @@ def pointers():
         lines = read(d).splitlines() + ['']
         for n, line in enumerate(lines[:-1], 1):
             for m in POINTER.finditer(line + ' ' + lines[n].strip().lstrip('#').strip()):
-                if m.start() >= len(line):
+                if m.start() >= len(line) or any(s in line[max(0, m.start() - 40):m.start()] for s in OTHER_SKILLS):
                     continue
                 first = re.split(r'[);]', m.group(2))[0]
                 parts = [p.strip() for p in first.split(', ')]
@@ -164,9 +190,35 @@ class Pointers(unittest.TestCase):
                     missing.append(f'{d}: {m.group(1)}')
         self.assertEqual(missing, [])
 
+    def test_old_headings_stay_or_point(self):
+        text = read('references/phases-and-qa.md')
+        heads = re.findall(r'(?m)^## (.+)$', text)
+        for h in OLD_HEADINGS:
+            self.assertIn(h, heads)
+        for m in re.finditer(r'(?m)^## (.+)\n\nMoved to `([\w.-]+)` > (.+)\.$', text):
+            self.assertEqual(m.group(1), m.group(3))
+            self.assertIn(m.group(1).lower(), labels('references/' + m.group(2)))
+
     def test_resolver_catches_a_broken_pointer(self):
         self.assertTrue(resolves('The fix loop', labels('references/phases-and-qa.md')))
         self.assertFalse(resolves('No such heading', labels('references/phases-and-qa.md')))
+
+
+class SharedBlocks(unittest.TestCase):
+    def test_carried_whole(self):
+        for owner, block in SHARED.items():
+            self.assertIn(flat(block), flat(read(owner)), owner)
+            head = block.split(':')[0] + ':'
+            for d in docs():
+                if head in read(d):
+                    self.assertIn(flat(block), flat(read(d)), f'{d}: a partial copy of "{head}"; copy it whole')
+
+    def test_old_values_gone(self):
+        hits = []
+        for d in docs():
+            for n, line in enumerate(read(d).splitlines(), 1):
+                hits += [f'{d}:{n}: {line.strip()}' for v in OLD_VALUES if re.search(v, line)]
+        self.assertEqual(hits, [])
 
 
 class HardRules(unittest.TestCase):
