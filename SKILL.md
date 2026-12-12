@@ -95,7 +95,7 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
     60% a heads-up line; 80% checkpoint at a safe point and give the continue line (phases-and-qa.md > Context
     and new chats). No meter (Antigravity, T3 Code): checkpoint at every page and phase end (agents.md > Per tool).
 15. **Never stop silently.** Every turn that ends without the work going on (a phase closed, a part done, a
-    checkpoint or new chat, a pause, a block, waiting for a go or a manual step) ends with a short stop report, never
+    checkpoint, a pause, a block, waiting for a go or a manual step) ends with a short stop report, never
     a bare status: what was done, the state, every decision taken on your own (with the default chosen), and last
     `Next: <step> — waiting on <who>`. To the developer, recommended step first ("Proceed: <step>"); Lean Command
     Center: also its board.md row and notes.md, no parent message; Classic or a parent session: also upward
