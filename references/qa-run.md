@@ -120,16 +120,19 @@ launch: only what it changed and what that shares.
 
 ## Responsive QA: three widths
 
-Three widths, no other breakpoint sweep: **1440** (desktop), **768** (tablet), **390** (phone). Per page in the QA
-scope and per width, in this order:
+Three widths, no other breakpoint sweep: **1440** (desktop), **768** (tablet), **390** (phone), for the pages in the QA
+scope, in this order:
 
-1. **One DOM script run**, output to `_plan/logs/responsive-<page>@<width>.txt`: no horizontal scroll, nothing cut
-   off or past the edge, text at least about 14 px on the phone, tap targets about 44 px, images not stretched (the
-   script below, in Playwright's `page.evaluate` or the browser tool's JavaScript); the menu opens and closes
-   (`design-check.mjs --states`, the open menu click); no console errors. Each line is a candidate: the screenshot
+1. **One responsive run per site** (every page in the scope, all widths, one call):
+   `node _plan/tools/report/responsive.mjs --base <local url> --route / --route /about/ --out _plan/logs`
+   (`--widths 390,768,1440` is the default; `--section <slug>` keeps one section). Rows: horizontal overflow (the
+   selectors past the edge), clipped text, text over an image under 4.5:1, tap targets under 24x24 px; one line per
+   FAIL, the JSON in `_plan/logs/responsive.json`; exit 0 none, 1 rows, 2 could not run (run its FIX line). The
+   menu opens and closes (`design-check.mjs --states`); no console errors. Each row is a candidate: the screenshot
    confirms it.
 2. **One screenshot per page per width**, scaled down (about half size), read once for "does it look right":
-   layout, spacing, order, anything overlapping. Never a screenshot per section or per breakpoint.
+   layout, spacing, order, anything overlapping, text too small on the phone, stretched images. Never a
+   screenshot per section or per breakpoint.
 3. **Re-check passes** look again only at the pages that changed (`changed-routes.py diff`).
 
 **QA sized to the task**. The build's full run (P5) stays the one full sweep at 1440, 768 and 390. A change after launch
@@ -143,26 +146,8 @@ after, no image opened unless a row fails). **No pixel-perfect pass by default:*
 (`breakpoints.mjs`: every CSS breakpoint and 1 px past it, `breakpointsFromCss` in parity.config.json) and reading
 diff images run only when the brief or the developer says pixel-perfect.
 
-```js
-(() => {
-  const W = document.documentElement.clientWidth, phone = W < 768, out = [];
-  const tag = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList[0] ? '.' + e.classList[0] : '');
-  if (document.documentElement.scrollWidth > W) out.push(`h-scroll: page ${document.documentElement.scrollWidth} px`);
-  for (const e of document.body.querySelectorAll('*')) {
-    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    if (!r.width || !r.height || s.visibility === 'hidden' || r.left >= W) continue;
-    if (r.right > W + 1) out.push(`past the edge: ${tag(e)}`);
-    if (/hidden|clip/.test(s.overflow) && e.scrollWidth > e.clientWidth + 1 && e.innerText.trim()) out.push(`cut off: ${tag(e)}`);
-    const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (phone && text && parseFloat(s.fontSize) < 14) out.push(`text ${s.fontSize}: ${tag(e)}`);
-    if (phone && e.matches('a, button, input, select, textarea, [role="button"]') && !e.closest('p')
-      && (r.width < 44 || r.height < 44)) out.push(`tap ${Math.round(r.width)}x${Math.round(r.height)}: ${tag(e)}`);
-    if (e.tagName === 'IMG' && e.naturalWidth && s.objectFit === 'fill'
-      && Math.abs(r.width / r.height - e.naturalWidth / e.naturalHeight) > 0.03) out.push(`stretched: ${tag(e)}`);
-  }
-  return [...new Set(out)].slice(0, 40).join('\n') || 'OK responsive: 0 found';
-})();
-```
+**The DOM snippet (0.19.0)** is now `responsive.mjs` (figma-to-wordpress owns it; this kit carries the same file).
+Without Node, the browser tool's JavaScript can still read the same rows from the page by hand.
 
 ## The read-only QA check
 

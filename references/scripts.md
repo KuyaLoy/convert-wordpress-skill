@@ -19,6 +19,7 @@ shell: PowerShell, cmd, Git Bash, a Mac or Linux terminal. Use the `python3` com
 | `scripts/launch/lead-source-plugin.py` | Form attribution (the lead email's intent line and two sections, the CFDB7 columns) as a must-use plugin for a WordPress site the kit did not build |
 | `scripts/report/branding_check.py` | Shared by self-check.py and live-qa.py: the footer's agency badge and the branded CF7 email and auto-reply (not run on its own) |
 | `scripts/report/form-layout.mjs` | A lead form against the form layout standard at 1280 and 390 wide: labels above, fields per row, full-width message, 16px inputs, focus and error states |
+| `scripts/report/responsive.mjs` | QA's responsive rows in one call per site: overflow, clipped text, contrast over images, tap targets (`qa-run.md` > Responsive QA) |
 | `scripts/launch/plugin-versions.py` | Go/no-go: each plugin zip in the profile's folder with its version and file date |
 | `scripts/report/plugin-check.py` | The plugins per environment (local, staging, live) against the kit's list; `--done`: Duplicator gone after live QA |
 | `scripts/acf/build_field_groups.py`, `sync.php` | ACF JSON, stable keys (`--check`); database sync |
