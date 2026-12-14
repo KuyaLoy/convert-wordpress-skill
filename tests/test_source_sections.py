@@ -9,7 +9,7 @@ from helpers import run
 HOME = '''<!doctype html><html><head><title>Home</title></head><body>
 <header class="site-header"><nav>menu</nav></header>
 <main id="main"><section id="hero" class="hero dark"><h1>Plumbing done right</h1><p>Text<br>more</p></section>
-<section class="services"><h2>Our <em>services</em></h2><ul><li>One<li>Two</ul></section>
+<section class="services"><h2><a href="/s/">Our</a> <em>services</em> list</h2><ul><li>One<li>Two</ul></section>
 <script>var x = 1;</script>
 <div class="cta-band"><p>No heading here</p><img src="a.png"></div>
 <section><h2>Reviews</h2></section></main>
@@ -38,7 +38,7 @@ class Sections(unittest.TestCase):
         self.assertEqual(r.returncode, 0, out + r.stderr)
         home = out.index('/ (index.html): 4 sections')
         self.assertLess(home, out.index('  1. section#hero.hero "Plumbing done right"'))
-        self.assertIn('  2. section.services "Our services"', out)
+        self.assertIn('  2. section.services "Our services list"', out)  # QA pass 1: words in document order
         self.assertIn('  3. div.cta-band', out)
         self.assertIn('  4. section "Reviews"', out)
         self.assertLess(out.index('section.services'), out.index('div.cta-band'))

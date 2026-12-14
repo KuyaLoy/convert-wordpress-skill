@@ -61,16 +61,17 @@ NOT_SECTION = {'script', 'style', 'template', 'noscript', 'link', 'meta'}
 
 
 class Tree(HTMLParser):
-    """A light element tree: {tag, attrs, kids, text}; an end tag closes up to its open match (unclosed li, p)."""
+    """A light element tree: {tag, attrs, kids, text, seq (text and kids in document order)}; an end tag closes up to its open match (unclosed li, p)."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.root = {'tag': '#root', 'attrs': {}, 'kids': [], 'text': []}
+        self.root = {'tag': '#root', 'attrs': {}, 'kids': [], 'text': [], 'seq': []}
         self.stack = [self.root]
 
     def handle_starttag(self, tag, attrs):
-        node = {'tag': tag, 'attrs': {k: v or '' for k, v in attrs}, 'kids': [], 'text': []}
+        node = {'tag': tag, 'attrs': {k: v or '' for k, v in attrs}, 'kids': [], 'text': [], 'seq': []}
         self.stack[-1]['kids'].append(node)
+        self.stack[-1]['seq'].append(node)
         if tag not in VOID:
             self.stack.append(node)
 
@@ -82,6 +83,7 @@ class Tree(HTMLParser):
 
     def handle_data(self, data):
         self.stack[-1]['text'].append(data)
+        self.stack[-1]['seq'].append(data)
 
 
 def find(node, tags):
@@ -97,7 +99,8 @@ def find(node, tags):
 def text_of(node):
     if node['tag'] in NOT_SECTION:
         return ''
-    return ' '.join(' '.join(node['text']).split() + [text_of(k) for k in node['kids'] if text_of(k)]).strip()
+    parts = (part if isinstance(part, str) else text_of(part) for part in node['seq'])
+    return ' '.join(' '.join(parts).split())
 
 
 def page_sections(html_text):

@@ -265,6 +265,10 @@ def main(argv=None):
             time.sleep(4)
         before = set(os.listdir(mail_dir)) if os.path.isdir(mail_dir) else set()
         action = urllib.parse.urljoin(a.url, form['action'] or a.url)
+        target = urllib.parse.urlsplit(action).hostname or ''
+        if not is_local(target):
+            print(f'forms-check: Form {n} posts to {target or action}, not a local site: no test lead sent.')
+            return 2
         req = urllib.request.Request(action.split('#')[0], data=urllib.parse.urlencode(data).encode(), method='POST',
                                      headers={'User-Agent': UA, 'Referer': page_url,
                                               'Content-Type': 'application/x-www-form-urlencoded'})

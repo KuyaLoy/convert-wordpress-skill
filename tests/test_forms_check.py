@@ -54,7 +54,8 @@ class Site(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = urllib.parse.urlsplit(self.path).path
-        self.send(200, FORM if p == '/contact/' else '<html><body>Thanks</body></html>')
+        page = FORM if self.server.mode != 'offsite' else FORM.replace('action="/contact/', 'action="https://www.example.com/contact/')
+        self.send(200, page if p == '/contact/' else '<html><body>Thanks</body></html>')
 
     def do_POST(self):
         n = int(self.headers.get('Content-Length', 0))
@@ -92,11 +93,11 @@ def serve(mode):
 class FormsCheck(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.good, cls.bad = serve('good'), serve('bad')
+        cls.good, cls.bad, cls.offsite = serve('good'), serve('bad'), serve('offsite')
 
     @classmethod
     def tearDownClass(cls):
-        for s in (cls.good, cls.bad):
+        for s in (cls.good, cls.bad, cls.offsite):
             s.shutdown()
             s.server_close()
 
@@ -135,6 +136,12 @@ class FormsCheck(unittest.TestCase):
         r = run(TOOL, 'https://www.example.com/contact/', timeout=60)
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn('local sites only', r.stdout)
+
+    def test_form_posting_to_another_host_refused(self):  # QA pass 1: the post target is checked, not only the page
+        r = self.check(self.offsite)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn('posts to www.example.com, not a local site: no test lead sent', r.stdout)
+        self.assertEqual(self.offsite.posted, [])
 
     def test_no_mail_folder_is_a_fail_with_the_fix(self):
         url = f'http://127.0.0.1:{self.good.server_port}/contact/'
