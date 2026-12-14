@@ -163,6 +163,7 @@ class FieldGroup(unittest.TestCase):
             src = fh.read().replace('{{THEME}}', 'shop')
         with open(tool, 'w', encoding='utf-8') as fh:
             fh.write(src)
+        shutil.copy(path('scripts', 'acf', 'dev_words.py'), os.path.dirname(tool))  # new-site.py copies the folder
         r = subprocess.run([sys.executable, tool], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         with open(os.path.join(root, 'wp-content', 'themes', 'shop', 'acf-json', 'group_kitk_theme_settings.json'),

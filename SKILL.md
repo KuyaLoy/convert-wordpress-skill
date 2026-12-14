@@ -1,6 +1,6 @@
 ---
 name: convert-to-wordpress
-description: Converts any existing website (plain HTML, Next.js, React, Astro, Vue and other stacks) into a 1:1 WordPress site with the same design, URLs, SEO and tracking, every page editable in ACF PRO and every form in Contact Form 7. Phase by phase (plan, setup in one go, pages section by section, forms and email, SEO/security/speed), QA after each phase, one fix loop until QA finds 0 (1 to 3 passes), then go-live, live QA and the report. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion".
+description: Converts any existing website (plain HTML, Next.js, React, Astro, Vue and other stacks) into a 1:1 WordPress site with the same design, URLs, SEO and tracking, every page editable in ACF PRO and every form in Contact Form 7. Phase by phase with QA after each, one fix loop until QA finds 0, then go-live, live QA and the report. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion". Not for: a Figma design (figma-to-wordpress) or a single landing page (landing-page).
 license: GPL-2.0-or-later
 ---
 
@@ -30,8 +30,8 @@ Paths are relative to this file's folder:
 | `assets/` | Templates: theme code, seed examples, plan documents, the board, handoff, launch, report |
 | `profile.local.json` | The developer's defaults, in `~/.config/convert-to-wordpress/` (outside the skill); from `profile.example.json` |
 
-No `scripts/` folder next to this file (a copy saved inside a chat app)? The kit is a clone of
-https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where theirs is (none yet: ask, then clone it).
+No `scripts/` folder next to this file (a copy saved in a chat app)? The kit is a clone of
+https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where theirs is (none: clone it).
 
 | Read | When |
 |---|---|
@@ -59,7 +59,8 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
    CSS; fields replace content, never structure, classes or order. The diffs decide, not the eye.
 2. **Static first, then dynamic.** Every section is copied as static HTML and diffed to zero before it gets fields.
 3. **The task decides.** The task tracker's requests are the scope; where they differ from this skill's defaults,
-   the task wins. Campaign and landing page URLs never change.
+   the task wins. Connected work we can do ourselves is done inside it (qa-run.md > QA scope). Campaign and landing
+   page URLs never change.
 4. **Two gates, then straight through.** The developer's **Plan OK** covers every download and install the plan
    lists (WordPress, the theme, ACF PRO from their zip, Contact Form 7, Yoast SEO), so setup runs in one go. Ask
    first only for what the plan did not list, a delete outside a fresh install, and every live step (one at a time);
@@ -67,9 +68,8 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
 5. **Never type a password, licence key or API key**, with one exception: the developer's default local admin
    password, which `install-wp.py` reads from `profile.local.json` (`local_admin`) for a local site only and never
    prints. Live admins get their own strong password, typed by the developer; reports say `[PASTE PASSWORD HERE]`.
-   ACF PRO's key: the developer puts it once in `profile.local.json` (`acf_pro_license`), and make-wp-config.py
-   writes it into each local wp-config (never printed), or pastes it into wp-config (`ACF_PRO_LICENSE`). Not on live
-   unless the developer chooses.
+   ACF PRO's key: once in `profile.local.json` (`acf_pro_license`); make-wp-config.py writes it into each local
+   wp-config (never printed), or the developer pastes it (`ACF_PRO_LICENSE`). Not on live unless they choose.
 6. **One phase at a time; QA only logs.** After each phase QA writes its findings in one list on the board; nothing
    is fixed before the fix loop except a blocker (the site breaks, or the next phase cannot start). `gate.py`
    opens the next phase.
@@ -91,8 +91,8 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
     (`references/glossary.md`), exact clicks, the `Next:` line (rule 15) in plain words at the end; `developer` =
     short (asked at intake).
 14. **Spend less:** read the summary, not whole files; never read node_modules, minified, vendor or lock files;
-    scripts copy markup and print summaries; screenshots: cropped failures, QA's one per page and width. Context:
-    60% a heads-up line; 80% checkpoint at a safe point and give the continue line (phases-and-qa.md > Context
+    scripts copy markup and print summaries; screenshots: cropped failures, QA's one per page and width. Context
+    (read inside long steps too): 60% a heads-up line; 80% checkpoint at a safe point and give the continue line (phases-and-qa.md > Context
     and new chats). No meter (Antigravity, T3 Code): checkpoint at every page and phase end (agents.md > Per tool).
 15. **Never stop silently.** Every turn that ends without the work going on (a phase closed, a part done, a
     checkpoint, a pause, a block, waiting for a go or a manual step) ends with a short stop report, never
@@ -142,16 +142,15 @@ python3 _plan/tools/build-map/render.py BUILD-MAP.md _plan/progress.html   # pro
 python3 _plan/tools/report/self-check.py <wp_root> --url <local url> --profile ~/.config/convert-to-wordpress/profile.local.json  # before QA
 ```
 
-Write `ok <date>` in "Developer gates" only after the developer says it in the chat. After `--close`: update both handoff files. The progress page: update the board's "## Now" lines, render
+Write `ok <date>` in "Developer gates" only after the developer says it in the chat; after `--close`, rule 8. The progress page: update the board's "## Now" lines, render
 and push at every unit end (a page built, a QA run collected, a fix batch, a site done) and every stop; before a long
 step (a QA run, a full pixel run) write Now and push first. In Claude the page is live (the artifact database:
-it updates itself); elsewhere a local file the developer keeps open: `render.py ... --refresh 30 --open` (references/progress-page.md). Resume short: checkpoint at a page, site or phase end with the exact next step; a resume re-checks only what
-can have changed. **Running, not stopped:** a turn that ends while its own work keeps running (a background command,
+it updates itself); elsewhere a local file the developer keeps open: `render.py ... --refresh 30 --open` (references/progress-page.md). Resume short: phases-and-qa.md > Context and new
+chats. **Running, not stopped:** a turn that ends while its own work keeps running (a background command,
 a subagent, a check) starts its last message, its recap and the progress page's Now line with `RUNNING, not stopped:
 <what>, started HH:MM; I continue by myself when it finishes.` (clock time); a real stop never says
 RUNNING, it says what it waits on. **The title too** (Claude desktop app: `set_session_title` with "self";
-Antigravity: its conversation title; other tools skip it): the chat keeps its state at the front of its own title,
-one call when the state changes, the rest unchanged: `▶ RUNNING | <title>` while it or its own background work runs,
+Antigravity: its conversation title; other tools skip it): its state leads its own title, one call per change: `▶ RUNNING | <title>` while it or its own background work runs,
 `⏸ WAITING on <who> | <title>`, `✋ BLOCKED | <title>`, `✓ DONE | <title>` (also in review); never for anything else.
 
 ## Start: intake
@@ -173,8 +172,8 @@ none is Fail. QA: fixed scope, three widths (qa-run.md > QA scope, Responsive QA
 - **P2 Pages:** every section static, diff 0 before its fields, then `check-section.py` OK and the row `built`;
   states, motion, long content within their marks (design-check.mjs); thank-you 200 noindex, 404 page 404
   (curl -I); every placeholder on the board (text-check.py placeholders).
-- **P3 Forms and email:** every form, JavaScript off, gets 303 to `/thank-you/` (curl); branded HTML email,
-  auto-reply, honeypot, reCAPTCHA v3, the intent line and lead sections (`_setup/mail/`); a kit-default form
+- **P3 Forms and email:** every form, JavaScript off, gets 303 to `/thank-you/`; branded HTML email,
+  auto-reply, the intent line and lead sections (forms-check.py; by hand: curl, `_setup/mail/`); honeypot, reCAPTCHA v3; a kit-default form
   passes form-layout.mjs; a portal only if the profile names one (Theme Settings group), never local/staging.
 - **P4 SEO, security, speed:** head tags and JSON-LD equal to the source (seodiff.py 0); `/thank-you/` noindex, old
   URLs 301, private files 403, REST users hidden (curl -I); one H1, heading order, aria-labels, alt
@@ -185,7 +184,8 @@ none is Fail. QA: fixed scope, three widths (qa-run.md > QA scope, Responsive QA
 - **P6 Launch:** each manual step one at a time (the developer's "done"); the package (package.py output);
   `installer.php` 404 (curl -I); production, debug off (wp-config); the live plugin checklist (RUNBOOK,
   plugin-check.py --env live); a failed check rolled back.
-- **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop; three
+- **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop (speed.py, else
+  pagespeed.web.dev); three
   test leads (the developer's confirmation); `report.html` (`text-check.py fill` OK); the PDF, client pack, task
   comment, stakeholder message.
 

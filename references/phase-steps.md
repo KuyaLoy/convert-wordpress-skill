@@ -51,7 +51,8 @@ section. Paths are relative to the skill folder.
   - `OLD-SITE-URLS.md`: every old URL, KEEP or a 301 target (the old sitemap, REST counts, the designer's map,
     archive and theme-part URLs, campaign URLs).
 - **P0-03 Board and handoff:** every page and its sections in BUILD-MAP.md "Pages" (keep its headings: render.py
-  and gate.py read them); the private progress page (the same page and progress.json keys as figma-to-wordpress): `python3
+  and gate.py read them; `python3 _plan/tools/analyze-source.py <golden master folder> --sections` lists each
+  page's sections in order); the private progress page (the same page and progress.json keys as figma-to-wordpress): `python3
   _plan/tools/build-map/render.py BUILD-MAP.md _plan/progress.html`; in Claude the live page
   (`_plan/progress-live.html`, published once with the database) gets rows at every step start and stop, elsewhere
   the static page, opened locally with `--refresh 30 --open` (references/progress-page.md).
@@ -68,7 +69,8 @@ section. Paths are relative to the skill folder.
   from what the task already knows, never a review of the five areas ("nothing to add" is a valid line). Form attribution is built in by default; the rest are
   recommendations: the developer decides, approved ones go into the plan, the others into the report. Anything else
   that changes the work (a risk, a blocker, a better way) is said in one line as soon as it is known, never first
-  at done.
+  at done. Connected work seen at the plan goes under PLAN.md's own "Connected work" heading, so the go covers it
+  (`references/qa-run.md` > QA scope).
 
 ## P1 Setup (in one go, after the Plan OK)
 

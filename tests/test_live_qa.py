@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import threading
+import time
 import unittest
 import urllib.parse
 
@@ -43,9 +44,25 @@ class Site(http.server.BaseHTTPRequestHandler):
             if p == '/contact/':  # a CF7 form; the clean site loads reCAPTCHA, the leaky one has no keys
                 local += '<form class="wpcf7-form init"></form>' + (
                     '' if leaky else '<script src="https://www.google.com/recaptcha/api.js?render=abc&ver=3.0"></script>')
-            self.send(200, f'<!doctype html><html><head><meta name="description" content="{PAGES[p]} page">'
-                           f'<meta name="robots" content="{robots}"><link rel="canonical" href="{base}{p}">'
+                # 0.21.0: the attribution scripts on a form page (the leaky site has none).
+                local += '' if leaky else ('<script id="acme-attribution-js-before">window.acmeAttributionConfig={};'
+                                           '</script><script src="/wp-content/themes/acme/assets/attribution.js?ver=1">'
+                                           '</script><script src="/wp-content/themes/acme/assets/attribution-lead.js'
+                                           '?ver=1"></script>')
+            # 0.21.0: assets and og:image (the leaky site: a missing image, no og:image).
+            assets = ('<link rel="stylesheet" href="/style.css?ver=1"><script src="/app.js" defer></script>'
+                      + ('' if leaky else f'<meta property="og:image" content="{base}/og.jpg">'))
+            local += '<img src="/missing.png" alt="">' if leaky else ''
+            self.send(200, f'<!doctype html><html><head><title>{PAGES[p]}</title>'
+                           f'<meta name="description" content="{PAGES[p]} page">'
+                           f'<meta name="robots" content="{robots}"><link rel="canonical" href="{base}{p}">{assets}'
                            f'</head><body><h1>{PAGES[p]}</h1>{local}</body></html>')
+        elif p in ('/badge.svg', '/style.css', '/app.js', '/og.jpg'):
+            self.send(200, 'x', {'/badge.svg': 'image/svg+xml', '/style.css': 'text/css', '/app.js': 'text/javascript',
+                                 '/og.jpg': 'image/jpeg'}[p])
+        elif p.startswith('/slow/'):
+            time.sleep(0.5)
+            self.send(200, 'slow')
         elif p == '/old-page/':
             self.send(301, headers={'Location': base + '/about/' + ('?' + q if q else '')})
         elif p == '/old-drops-query/':
@@ -69,8 +86,23 @@ class Site(http.server.BaseHTTPRequestHandler):
             self.send(404, '<html><head><meta name="robots" content="noindex"></head><body>Not found</body></html>')
 
 
-def serve(leaky):
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Site)
+class Source(Site):
+    """The source site for --source: the same head tags (server.leaky: the about page's title differs)."""
+
+    def do_GET(self):
+        p = urllib.parse.urlsplit(self.path).path
+        if p not in PAGES:
+            self.send(404, 'Not found')
+            return
+        title = 'About us' if p == '/about/' and self.server.leaky else PAGES[p]
+        robots = 'noindex' if p == '/thank-you/' else 'index, follow'
+        self.send(200, f'<html><head><title>{title}</title><meta name="description" content="{PAGES[p]} page">'
+                       f'<meta name="robots" content="{robots}"><link rel="canonical" href="https://old.example{p}">'
+                       f'</head><body><h1>{PAGES[p]}</h1></body></html>')
+
+
+def serve(leaky, handler=Site):
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     server.leaky = leaky
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
@@ -80,6 +112,7 @@ class LiveQa(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.clean, cls.leaky = serve(False), serve(True)
+        cls.source, cls.source_off = serve(False, Source), serve(True, Source)
         cls.tmp = tempfile.mkdtemp(prefix='liveqa-')
         cls.redirects = os.path.join(cls.tmp, 'redirects.json')
         with open(cls.redirects, 'w', encoding='utf-8') as fh:
@@ -87,7 +120,7 @@ class LiveQa(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        for s in (cls.clean, cls.leaky):
+        for s in (cls.clean, cls.leaky, cls.source, cls.source_off):
             s.shutdown()
             s.server_close()
 
@@ -110,6 +143,11 @@ class LiveQa(unittest.TestCase):
         self.assertIn('SKIP Host rules', out)
         self.assertIn('PASS Agency badge: 3 pages checked, each has the agency badge, linked', out)
         self.assertIn('PASS Branded emails: 2 emails and auto-replies use the branded HTML template', out)
+        # 0.21.0 rows
+        self.assertIn('PASS Assets: 3 files (images, CSS, JS) on 3 pages, each answers 200', out)
+        self.assertIn('SKIP Mixed content: the site is not https', out)
+        self.assertIn('PASS Social image: 2 pages checked, each has an og:image that loads', out)
+        self.assertIn('NOTE Form attribution: no Contact Form 7 form on the checked pages', out)
         self.assertTrue(out.rstrip().splitlines()[-2].startswith('RESULT: ALL PASS'), out)
         with open(out_json, encoding='utf-8') as fh:
             data = json.load(fh)
@@ -148,6 +186,41 @@ class LiveQa(unittest.TestCase):
         self.assertIn('FAIL reCAPTCHA: /contact/ loads reCAPTCHA: staging gets no keys', out)
         r, out = self.qa(self.clean, '--routes', '/', '--skip', 'seo')
         self.assertIn('NOTE reCAPTCHA: no Contact Form 7 form', out)
+
+    def test_new_rows_0210(self):
+        src = f'http://127.0.0.1:{self.source.server_port}'
+        r, out = self.qa(self.clean, '--routes', '/,/contact/', '--source', src, '--skip', 'about')
+        self.assertIn('Unknown --skip name: about', out)
+        r, out = self.qa(self.clean, '--routes', '/,/contact/', '--source', src, '--skip', 'branding,private')
+        self.assertIn('PASS Form attribution: 1 form pages checked, each loads the attribution scripts', out)
+        self.assertIn('PASS SEO vs source: 4 pages checked, title, description, canonical and robots as the source',
+                      out)
+        off = f'http://127.0.0.1:{self.source_off.server_port}'
+        r, out = self.qa(self.clean, '--routes', '/about/', '--source', off, '--skip', 'branding,private')
+        self.assertIn('FAIL SEO vs source: /about/ title "About" (the source: "About us")', out)
+        r, out = self.qa(self.leaky, '--routes', '/,/contact/', '--skip', 'branding,private,local,seo,pages', '-v')
+        self.assertEqual(r.returncode, 1, out)
+        self.assertIn('FAIL Assets: /missing.png answers 404 (on /)', out)
+        self.assertIn('FAIL Social image: / has no og:image', out)
+        self.assertIn('FAIL Form attribution: /contact/ has a form but not the attribution scripts', out)
+
+    def test_mixed_content(self):
+        m = load(TOOL)
+        page = ('<img src="http://cdn.example/a.png" srcset="https://x/1.png 1x, http://x/2.png 2x">'
+                '<a href="http://example.org/">a link is fine</a><link rel="stylesheet" href="http://x/s.css">'
+                '<script src="//x/ok.js"></script><iframe src="http://maps.example/"></iframe>')
+        self.assertEqual(m.mixed_content(page), ['http://cdn.example/a.png', 'http://x/2.png', 'http://x/s.css',
+                                                 'http://maps.example/'])
+
+    def test_requests_run_in_parallel(self):
+        m = load(TOOL)
+        base = f'http://127.0.0.1:{self.clean.server_port}/slow/'
+        c = m.Client(0, 5, workers=4)
+        start = time.time()
+        got = c.get_many([base + str(i) for i in range(8)])
+        took = time.time() - start
+        self.assertEqual([r.status for r in got.values()], [200] * 8)
+        self.assertLess(took, 2.5, f'8 slow pages took {took:.1f} s: not parallel')
 
     def test_helpers(self):
         m = load(TOOL)

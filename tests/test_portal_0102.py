@@ -1,6 +1,7 @@
 """0.10.2: the leads portal is optional (none by default), and self-check.py --theme takes a name or a relative path."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -41,6 +42,7 @@ def build(portal):
         text = text.replace('{{LEADS_PORTAL}}', portal)
     tool = os.path.join(root, '_plan', 'tools', 'acf', 'build_field_groups.py')
     write(tool, text)
+    shutil.copy(path('scripts', 'acf', 'dev_words.py'), os.path.dirname(tool))  # new-site.py copies the folder
     os.makedirs(os.path.join(root, 'wp-content', 'themes', 'shop'))
     r = subprocess.run([sys.executable, tool], capture_output=True, text=True)
     return r, sorted(os.listdir(os.path.join(root, 'wp-content', 'themes', 'shop', 'acf-json')))

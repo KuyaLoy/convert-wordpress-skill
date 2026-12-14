@@ -34,6 +34,9 @@ import time
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dev_words  # noqa: E402  the developer-word list self-check.py reads too
+
 KEY = 'kitk'                     # ACF key prefix (new-site.py fills it)
 THEME = '{{THEME}}'              # theme folder name
 LEADS_PORTAL = '{{LEADS_PORTAL}}' == 'yes'  # new-site.py: yes only when the profile names a leads portal
@@ -348,10 +351,8 @@ groups[f'group_{KEY}_menu_item'] = field_group(f'group_{KEY}_menu_item', 'Menu i
 # ---------------------------------------------------------------- checks and write
 # Fields that only arrange the screen need no instructions; every other field tells the editor what it is for.
 LAYOUT_ONLY = ('tab', 'message', 'accordion')
-# Words a client does not know (a real build's QA found them in the field instructions). Say what the editor sees
-# instead: "the last part of the page address (team for /team/)", not "slug".
-DEV_WORDS = ('slug', 'slugs', 'token', 'tokens', 'key', 'keys', 'array', 'arrays', 'repeater', 'repeaters',
-             'post type', 'post types', 'taxonomy', 'taxonomies', 'hook', 'hooks', 'constant', 'constants')
+# Words a client does not know: one list with self-check.py, in dev_words.py next to this file.
+DEV_WORDS = dev_words.DEV_WORDS
 # Real values an editor types that look like code names (an icon name, for example): allowed in instructions.
 PLAIN_OK = {'verified_user'}
 # A {placeholder} is fine once the instruction says what to do with it or what it becomes.

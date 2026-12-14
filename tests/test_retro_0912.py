@@ -121,6 +121,7 @@ class FieldGroups(unittest.TestCase):
         tool = os.path.join(cls.root, '_plan', 'tools', 'acf', 'build_field_groups.py')
         write(tool, read(path('scripts', 'acf', 'build_field_groups.py')).replace('{{THEME}}', 'shop')
               .replace('{{LEADS_PORTAL}}', 'yes'))  # a profile with a portal (0.10.2: optional)
+        shutil.copy(path('scripts', 'acf', 'dev_words.py'), os.path.dirname(tool))  # new-site.py copies the folder
         os.makedirs(os.path.join(cls.root, 'wp-content', 'themes', 'shop'))
         cls.out = subprocess.run([sys.executable, tool], capture_output=True, text=True)
         cls.json = os.path.join(cls.root, 'wp-content', 'themes', 'shop', 'acf-json')

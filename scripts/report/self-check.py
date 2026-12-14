@@ -57,10 +57,11 @@ from kitprofile import find  # noqa: E402  the one profile resolver
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import branding_check  # noqa: E402 (the shared branding checks, next to this script)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'acf'))
+import dev_words  # noqa: E402 (the developer-word list, next to build_field_groups.py)
 
 LAYOUT = {'tab', 'message', 'accordion', 'group', 'repeater', 'flexible_content', 'clone'}
-DEV_WORDS = re.compile(r'\b(slug|token|array|repeater|post type|taxonomy|hook|constant|meta key|field key|'
-                       r'developer key|php|json)\b', re.I)
+DEV_WORDS = dev_words.DEV_WORDS_RE  # one list with build_field_groups.py (scripts/acf/dev_words.py)
 PLAIN_TOKEN = re.compile(r'\b(write|type|shows?|replaced|becomes)\b|\}\s*(=|is\b|means\b)', re.I)
 # A field read cast to array: an empty repeater is false and (array) false is [false]. get_option() takes a default
 # and a cast wrapped in array_filter() drops the false, so neither is flagged.

@@ -31,11 +31,23 @@ ends with ALL PASS or N FAIL.
    "<the task's note>" when the client asked to hide it); with --wp "wp @live" every Contact Form 7 form's email and
    auto-reply is the branded HTML template (logo and badge mail-tags). Without --wp that part is a FAIL (a note
    with --hidden).
+12. Assets: every image, stylesheet and script of the site's own host on the checked pages answers 200 (redirects
+   followed; at most --max-assets files, 300 by default). Files on other hosts are counted, not fetched.
+13. Mixed content: on an https site, no image, stylesheet, script, frame or media file loads over http://.
+14. Social image: every indexable page has an og:image, a full URL that answers 200 with an image.
+15. Form attribution: every page with a Contact Form 7 form loads the attribution scripts (attribution.js and
+   attribution-lead.js with their settings), so each lead carries where it came from. No form: a note.
+16. SEO vs source: with --source <the old site or the golden master's URL>, each page's title, meta description,
+   canonical path and robots (index, follow) equal the same path on the source (a canonical or description the
+   source lacks is not a FAIL; the thank-you page's robots are checked by 6). A path the source lacks: a note.
+Pages, assets, social images, the source and the private files are fetched in parallel (--workers, default 4;
+--delay spaces the request starts).
 Host rules and the certificate are skipped for an IP address or localhost, or with --skip hosts,tls.
 Exit 0 when all pass, 1 on any FAIL, 2 on a usage error, 3 when the host's bot filter blocked the run (then use
 live-qa-console.js in a real browser). Standard library only.
 """
 import argparse
+import concurrent.futures
 import glob
 import html
 import ipaddress
@@ -47,6 +59,7 @@ import socket
 import ssl
 import string
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -70,9 +83,18 @@ PRIVATE = ['/_plan/', '/_setup/', '/tasks/', '/.claude/', '/.git/', '/.git/HEAD'
 LOCAL_RE = re.compile(r'(?:https?:)?\\?/\\?/(?:[a-z0-9-]+\.)*(?:[a-z0-9-]+\.test|localhost)(?![a-z0-9.-])', re.I)
 ATTR_RE = re.compile(r'([\w:-]+)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)')
 GROUPS = ('pages', 'missing', 'seo', 'content', 'local', 'redirects', 'hosts', 'private', 'tls', 'webp', 'recaptcha',
-          'branding')
+          'branding', 'assets', 'mixed', 'social', 'attribution', 'source')
 RECAPTCHA_RE = re.compile(r'(?:google\.com|recaptcha\.net)/recaptcha/(?:api|enterprise)\.js', re.I)
 CF7_RE = re.compile(r'class=["\'][^"\']*\bwpcf7(?:-form)?\b', re.I)
+# The kit's attribution scripts on a form page (the prefix is the site's own: <prefix>AttributionConfig).
+ATTR_SCRIPTS = (re.compile(r'<script\b[^>]*\bsrc=["\'][^"\']*/attribution\.js[?"\']', re.I),
+                re.compile(r'<script\b[^>]*\bsrc=["\'][^"\']*/attribution-lead\.js[?"\']', re.I),
+                re.compile(r'\b\w*AttributionConfig\s*=', re.I))
+ATTR_FIELD = re.compile(r'<input\b[^>]*\bname=["\']attribution["\']', re.I)
+# Resource attributes that load a file (a plain <a href> is a link, not a load).
+RESOURCE_TAGS = {'img': ('src', 'srcset'), 'source': ('src', 'srcset'), 'script': ('src',), 'iframe': ('src',),
+                 'video': ('src', 'poster'), 'audio': ('src',), 'embed': ('src',), 'object': ('data',)}
+LINK_LOADS = {'stylesheet', 'icon', 'preload', 'modulepreload', 'apple-touch-icon', 'shortcut'}
 CERT_DAYS = 14
 MAX_FAIL_LINES = 20
 
@@ -97,16 +119,31 @@ class Resp:
 
 
 class Client:
-    """GET only, with a pause between requests and a browser User-Agent."""
+    """GET only, with a pause between requests and a browser User-Agent. With more than one worker, get_many()
+    runs requests in parallel and the delay spaces their starts; with one, it waits after each answer as before."""
 
-    def __init__(self, delay, timeout):
-        self.delay, self.timeout, self.last = delay, timeout, 0.0
+    def __init__(self, delay, timeout, workers=1):
+        self.delay, self.timeout, self.last, self.workers = delay, timeout, 0.0, max(1, workers)
+        self.lock = threading.Lock()
         self.openers = {True: urllib.request.build_opener(), False: urllib.request.build_opener(NoRedirect)}
 
     def pause(self):
-        wait = self.last + self.delay - time.time()
-        if wait > 0:
-            time.sleep(wait)
+        with self.lock:
+            wait = self.last + self.delay - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            self.last = time.time()
+
+    def done(self):
+        if self.workers == 1:
+            with self.lock:
+                self.last = time.time()
+
+    def get_many(self, urls, **kw):
+        """{url: Resp} for each distinct URL, in the order given."""
+        urls = list(dict.fromkeys(urls))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=self.workers) as pool:
+            return dict(zip(urls, pool.map(lambda u: self.get(u, **kw), urls)))
 
     def get(self, url, follow=False, accept=ACCEPT_HTML, tries=3):
         """A dropped connection is retried after a pause (hosts reset some requests in a long run). A certificate
@@ -131,9 +168,9 @@ class Client:
                         return Resp(0, url, error=str(reason))
                     time.sleep(2 * (attempt + 1))
                 finally:
-                    self.last = time.time()
+                    self.done()
         finally:
-            self.last = time.time()
+            self.done()
 
 
 class Report:
@@ -186,6 +223,47 @@ def canonical(head):
         if 'canonical' in link.get('rel', '').lower().split():
             return link.get('href', '')
     return ''
+
+
+def resource_urls(text):
+    """Every file the page loads: (tag, URL) for images (srcset too), scripts, frames, media and <link> loads."""
+    out = []
+    for tag, attrs in RESOURCE_TAGS.items():
+        for t in tags(text, tag):
+            for attr in attrs:
+                v = t.get(attr, '').strip()
+                if not v:
+                    continue
+                if attr == 'srcset':
+                    out += [(tag, c.strip().split()[0]) for c in v.split(',') if c.strip()]
+                else:
+                    out.append((tag, v))
+    for link in tags(text, 'link'):
+        if set(link.get('rel', '').lower().split()) & LINK_LOADS and link.get('href', '').strip():
+            out.append(('link', link['href'].strip()))
+    return [(t, html.unescape(u)) for t, u in out if not u.startswith(('data:', 'blob:', 'about:', '#', '{'))]
+
+
+def mixed_content(text):
+    """The http:// files a page loads (mixed content on an https site), in page order."""
+    order = []
+    for _, u in resource_urls(text):
+        if u.lower().startswith('http://') and u not in order:
+            order.append(u)
+    pos = {u: text.find(u) for u in order}
+    return sorted(order, key=lambda u: pos[u])
+
+
+def head_tags(text):
+    """(title, description, canonical, robots words) of a page."""
+    head = text.partition('</head>')[0]
+    m = re.search(r'<title\b[^>]*>(.*?)</title>', head, re.I | re.S)
+    title = ' '.join(html.unescape(m.group(1)).split()) if m else ''
+    desc = next((' '.join(x.get('content', '').split()) for x in tags(head, 'meta')
+                 if x.get('name', '').lower() == 'description'), '')
+    words = ' '.join(x.get('content', '').lower() for x in tags(head, 'meta') if x.get('name', '').lower() == 'robots')
+    robots = ('noindex' if 'noindex' in words else 'index') + (', nofollow' if 'nofollow' in words else ', follow')
+    return title, desc, canonical(head), robots
 
 
 def covers(name, patterns):
@@ -314,12 +392,135 @@ def parse(argv):
     p.add_argument('--image', default='', help='an image URL or path for the WebP check')
     p.add_argument('--wp', default='', help='WP-CLI for the live site, for example "wp @live": the CF7 email check')
     p.add_argument('--badge-hide-note', default='', help="the task's note when the client asked to hide the badge")
+    p.add_argument('--source', default='', help='the source site (old site or golden master URL): SEO tags vs source')
+    p.add_argument('--max-assets', type=int, default=300, help='most own files to fetch for the assets check')
+    p.add_argument('--workers', type=int, default=4, help='requests in parallel (default 4; 1 = one at a time)')
     p.add_argument('--skip', default='', help='checks to leave out, comma list: ' + ','.join(GROUPS))
     p.add_argument('--delay', type=float, default=0.5, help='seconds between requests (default 0.5)')
     p.add_argument('--timeout', type=float, default=30, help='seconds to wait for each answer (default 30)')
     p.add_argument('--json', default='', help='write every result to this JSON file')
     p.add_argument('-v', '--verbose', action='store_true', help='print every check, not only failures')
     return p.parse_args(argv)
+
+
+def new_rows(a, c, rep, origin, ok_pages, got, thank, skip):
+    """12 to 16: assets, mixed content, social image, form attribution, SEO vs source."""
+    host = urllib.parse.urlsplit(origin).netloc.lower()
+
+    # 12. Assets: the site's own images, stylesheets and scripts answer 200.
+    if 'assets' not in skip:
+        own, where, other = [], {}, set()
+        for p in ok_pages:
+            for tag, u in resource_urls(got[p].text):
+                if tag not in ('img', 'source', 'script', 'link'):
+                    continue
+                full = urllib.parse.urljoin(origin + p, u).split('#')[0]
+                if urllib.parse.urlsplit(full).netloc.lower() != host:
+                    other.add(full)
+                elif full not in where:
+                    where[full] = p
+                    own.append(full)
+        if len(own) > a.max_assets:
+            rep.note('Assets', f'{len(own)} own files, the first {a.max_assets} checked (--max-assets)')
+            own = own[:a.max_assets]
+        answers = c.get_many(own, follow=True, accept='*/*')
+        items = []
+        for u in own:
+            r = answers[u]
+            ok = r.status == 200
+            items.append((ok, f'{short(origin, u)} ' + ('answers 200' if ok else
+                          (f'does not answer ({r.error})' if r.status == 0 else f'answers {r.status}'))
+                          + f' (on {where[u]})'))
+        if items:
+            rep.group('Assets', items, f'{len(own)} files (images, CSS, JS) on {len(ok_pages)} pages, each answers 200')
+        if other:
+            rep.note('Assets', f'{len(other)} files on other hosts not fetched')
+
+    # 13. Mixed content: an https page loads nothing over http.
+    if 'mixed' not in skip:
+        if not origin.startswith('https://'):
+            rep.skip('Mixed content', 'the site is not https')
+        else:
+            items = []
+            for p in ok_pages:
+                bad = mixed_content(got[p].text)
+                items.append((not bad, f'{p} loads {len(bad)} files over http://, for example {bad[0]}' if bad
+                              else f'{p} loads nothing over http://'))
+            rep.group('Mixed content', items, f'{len(ok_pages)} pages checked, nothing loads over http://')
+
+    # 14. Social image: og:image on every indexable page, a full URL that loads as an image.
+    if 'social' not in skip:
+        pages = [p for p in ok_pages if not a.hidden and not (thank and same_path(p, thank))]
+        found = {}
+        for p in pages:
+            head = got[p].text.partition('</head>')[0]
+            found[p] = next((m.get('content', '').strip() for m in tags(head, 'meta')
+                             if m.get('property', '').lower() == 'og:image' and m.get('content', '').strip()), '')
+        answers = c.get_many([u for u in found.values() if re.match(r'https?://', u)], follow=True, accept='image/*')
+        items = []
+        for p in pages:
+            u = found[p]
+            if not u:
+                items.append((False, f'{p} has no og:image'))
+            elif not re.match(r'https?://', u):
+                items.append((False, f'{p} og:image {u} is not a full URL'))
+            else:
+                r = answers[u]
+                ctype = r.headers.get('content-type', '').split(';')[0].strip().lower()
+                ok = r.status == 200 and ctype.startswith('image/')
+                items.append((ok, f'{p} og:image ' + ('loads' if ok else
+                              f'{short(origin, u)} answers {r.status} {ctype or "(no type)"}, expected an image')))
+        if pages:
+            rep.group('Social image', items, f'{len(pages)} pages checked, each has an og:image that loads')
+
+    # 15. Form attribution on every form page.
+    if 'attribution' not in skip:
+        form_pages = [p for p in ok_pages if CF7_RE.search(got[p].text)]
+        items = []
+        for p in form_pages:
+            text = got[p].text
+            ok = all(rx.search(text) for rx in ATTR_SCRIPTS) or bool(ATTR_FIELD.search(text))
+            items.append((ok, f'{p} ' + ('loads the attribution scripts' if ok else
+                          'has a form but not the attribution scripts (attribution.js, attribution-lead.js and its '
+                          'settings): includes/forms-attribution.php')))
+        if form_pages:
+            rep.group('Form attribution', items, f'{len(form_pages)} form pages checked, each loads the attribution '
+                                                 'scripts')
+        else:
+            rep.note('Form attribution', 'no Contact Form 7 form on the checked pages: add the contact page to --routes')
+
+    # 16. SEO tags against the source.
+    if a.source and 'source' not in skip:
+        src = a.source.rstrip('/')
+        if not re.match(r'https?://', src):
+            src = 'https://' + src
+        answers = c.get_many([src + p for p in ok_pages])
+        items, missing = [], []
+        for p in ok_pages:
+            r = answers[src + p]
+            if r.status != 200:
+                missing.append(f'{p} ({r.status})')
+                continue
+            lt, ld, lc, lr = head_tags(got[p].text)
+            st, sd, sc, sr = head_tags(r.text)
+            probs = []
+            if lt != st:
+                probs.append(f'title "{lt}" (the source: "{st}")')
+            if sd and ld != sd:
+                probs.append(f'description "{ld[:80]}" (the source: "{sd[:80]}")')
+            if sc:
+                lp = urllib.parse.urlsplit(urllib.parse.urljoin(origin + p, lc)).path if lc else '(none)'
+                sp = urllib.parse.urlsplit(urllib.parse.urljoin(src + p, sc)).path
+                if lp.rstrip('/') != sp.rstrip('/'):
+                    probs.append(f'canonical path {lp} (the source: {sp})')
+            if lr != sr and not (thank and same_path(p, thank)) and not a.hidden:
+                probs.append(f'robots {lr} (the source: {sr})')
+            items.append((not probs, f'{p} ' + ('; '.join(probs) if probs else 'as the source')))
+        if missing:
+            rep.note('SEO vs source', f'{len(missing)} pages not on the source: ' + ', '.join(missing[:5]))
+        if items:
+            rep.group('SEO vs source', items, f'{len(items)} pages checked, title, description, canonical and robots '
+                                              'as the source')
 
 
 def main(argv=None):
@@ -343,7 +544,7 @@ def main(argv=None):
     if unknown:
         print('Unknown --skip name: ' + ', '.join(sorted(unknown)) + '. Use: ' + ', '.join(GROUPS))
         return 2
-    c, rep = Client(a.delay, a.timeout), Report(a.verbose)
+    c, rep = Client(a.delay, a.timeout, a.workers), Report(a.verbose)
     mode = 'hidden, expects noindex' if a.hidden else 'live, expects index'
     print(f'live-qa: {origin} (canonical host {netloc}, {mode})')
 
@@ -409,9 +610,10 @@ def main(argv=None):
 
     # 1. Pages answer 200, with no redirect.
     got = {'/': home}
+    fetched = c.get_many([origin + p for p in pages if p not in got])
     for p in pages:
         if p not in got:
-            got[p] = c.get(origin + p)
+            got[p] = fetched[origin + p]
     items = []
     for p in pages:
         r = got[p]
@@ -592,8 +794,10 @@ def main(argv=None):
     if 'private' not in skip:
         items = []
         extra = [as_path(origin, x) for x in read_list(a.leftovers)]
-        for p in PRIVATE + [x for x in extra if x not in PRIVATE]:
-            r = c.get(origin + p)
+        private = PRIVATE + [x for x in extra if x not in PRIVATE]
+        answers = c.get_many([origin + p for p in private])
+        for p in private:
+            r = answers[origin + p]
             if r.status in (401, 403, 404, 410):
                 items.append((True, f'{p} answers {r.status}'))
             elif r.status == 200 and p.endswith('.php') and not r.body.strip():
@@ -632,6 +836,8 @@ def main(argv=None):
         ok = r.status == 200 and ctype == 'image/webp'
         rep.group('WebP', [(ok, f'{short(origin, url)} sends image/webp to a browser that accepts it' if ok else
                             f'{short(origin, url)} answers {r.status} {ctype or "(no type)"}, expected image/webp')])
+
+    new_rows(a, c, rep, origin, ok_pages, got, thank, skip)
 
     fails = [x for x in rep.checks if not x['ok']]
     if rep.hidden_fails:

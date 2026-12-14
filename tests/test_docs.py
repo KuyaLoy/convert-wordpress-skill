@@ -269,6 +269,63 @@ class WindowsStdout(unittest.TestCase):
         self.assertIn('blocker F-001 (Home → Hero ✓ 東京)', out)
 
 
+# Release 7's shared rules (zoho-command-center owns them; copied with the prefix swap only).
+CONNECTED = (
+    'Connected work: work connected to the task that we can do ourselves (no client, SEO team or CXM needed) is done '
+    'inside the task, even when it is not badly needed (fewer edit rounds). Seen at the plan: list it under its own '
+    'plan heading "Connected work", so the go covers it. Seen after the go, small and reversible: do it, log it in '
+    'notes.md and in the report under "Connected fixes". Big, live-risky or needing a new decision: RE-PLAN first. '
+    'Not connected: "Findings (not touched)", as before. Needs the client, SEO team or CXM: the comment or reply '
+    'draft. A hacked site or malware: unchanged.')
+READERS = ('QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item '
+           'from a reader\'s "Findings (not touched)" into its fix pass when it is small and reversible; the next pass '
+           're-checks it like any fix.')
+CONTEXT_WATCH = ('Read the context % also after each helper or subagent returns and about every 10 tool calls inside '
+                 'one long step, not only between plan steps; at 80% stop at the next safe point, even mid-step '
+                 '(helpers first reach a safe point).')
+TAP = ('a tap target under 24x24 px is a hard fail (WCAG 2.2 AA, what responsive.mjs/check.mjs test); under 44 px is '
+       'a look note only, never a fail.')
+
+
+class SharedRules0210(unittest.TestCase):
+    """Where cwp says only the task: the connected-work rule; when it reads the context: inside long steps too; tap
+    targets one rule; the description says what the skill is not for; the new scripts are named where the hand
+    steps were."""
+
+    def test_connected_work(self):
+        self.assertIn(flat(CONNECTED), flat(read('references/qa-run.md')))
+        self.assertIn(flat(READERS), flat(read('references/qa-run.md')))
+        self.assertIn('## Connected work', read('assets/plan/PLAN.template.md'))
+        self.assertIn('Connected work', read('assets/build-map/BUILD-MAP.template.md'))
+        self.assertIn('Connected work', read('SKILL.md'))
+        # The reader's brief keeps its scope lock.
+        self.assertIn('QA scope (check only this; nothing outside it', read('references/qa-run.md'))
+
+    def test_context_watch_inside_long_steps(self):
+        self.assertIn(flat(CONTEXT_WATCH), flat(read('references/phases-and-qa.md')))
+        for f in ('SKILL.md', 'references/agents.md'):
+            self.assertIn('inside long steps', flat(read(f)), f)
+
+    def test_tap_targets_one_rule(self):
+        self.assertIn(flat(TAP), flat(read('references/qa-run.md')))
+        for d in docs():
+            for n, line in enumerate(read(d).splitlines(), 1):
+                self.assertNotRegex(line, r'(?i)tap targets? under 44 ?px (fail|is a fail)', f'{d}:{n}')
+
+    def test_description_says_not_for(self):
+        desc = re.search(r'^description: (.*)$', read('SKILL.md'), re.M).group(1)
+        self.assertIn('Not for:', desc)
+
+    def test_new_scripts_named(self):
+        self.assertIn('forms-check.py', read('SKILL.md'))
+        self.assertIn('speed.py', read('SKILL.md'))
+        self.assertIn('forms-check.py', read('references/qa-run.md'))
+        self.assertIn('speed.py', read('references/qa-report.md'))
+        self.assertIn('analyze-source.py', read('references/phase-steps.md').split('P0-03')[1].split('P0-04')[0])
+        for f in ('forms-check.py', 'speed.py'):
+            self.assertIn(f, read('references/scripts.md'))
+
+
 class Config(unittest.TestCase):
     def test_width_defaults(self):
         cfg = json.loads(read('scripts/parity/parity.config.json'))

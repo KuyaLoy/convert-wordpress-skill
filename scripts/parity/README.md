@@ -32,6 +32,9 @@ npm run full        # each phase's QA run and P5: all routes, the same three wid
 node parity.mjs --routes=/,/about/ --widths=390,1440
 ```
 
+`parity.mjs`, `region-check.mjs` and `design-check.mjs` find Playwright through `pw.mjs` (this folder's install,
+NODE_PATH, then `npm root -g`); not found, or no pngjs/pixelmatch: exit 2 with a FIX line.
+
 Screenshots are kept only for failing rows (`--keep=all` keeps every one). The reference build kept them all: 1.7 GB.
 
 ## One section, and the design checks

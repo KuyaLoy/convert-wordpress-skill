@@ -18,12 +18,24 @@
  * motion off, reveal forced on, clock frozen, lazy images made eager, the viewport grown to full height and every
  * image loaded and decoded before the shot (Chrome re-picks srcset on resize).
  */
-import { chromium } from 'playwright';
-import { PNG } from 'pngjs';
-import pixelmatch from 'pixelmatch';
+import { chromium as loadChromium } from './pw.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { breakpointWidths } from './breakpoints.mjs';
+
+// Playwright as design-check.mjs finds it (pw.mjs: the project, NODE_PATH, npm root -g; else the FIX line, exit 2).
+const chromium = await loadChromium();
+const { PNG, pixelmatch } = await diffLibs();
+
+async function diffLibs() {
+  try {
+    return { PNG: (await import('pngjs')).PNG, pixelmatch: (await import('pixelmatch')).default };
+  } catch {
+    console.error('ERROR: pngjs or pixelmatch not found next to this script.');
+    console.error('FIX: npm install (in the theme\'s tests/parity)');
+    process.exit(2);
+  }
+}
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const flag = (k) => process.argv.includes(`--${k}`);

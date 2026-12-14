@@ -1,17 +1,16 @@
 # Phases, QA and the fix loop
 
-Read at the start of every phase (the core). At a QA run:
-`references/qa-run.md`. Before the first render of the progress page: `references/progress-page.md`. The project's rules: `_plan/PLAN.md`; the status: `BUILD-MAP.md`,
+Read at the start of every phase (the core). The project's rules: `_plan/PLAN.md`; the status: `BUILD-MAP.md`,
 checked by `_plan/tools/build-map/gate.py`.
 
 ## Contents
 
-The headings below; QA run parts: `qa-run.md`; progress page: `progress-page.md`.
+The headings below; at a QA run: `qa-run.md`; before the first render of the progress page: `progress-page.md`.
 
 ## The phases
 
-The phase table is in SKILL.md > The phases. One agent builds the whole site, phase by phase; the old roles (owner,
-lead, UI, UX, security, tester, QA) are the items of the QA checklist (`qa-run.md`). P5 ends with QA "0 found" (or
+The phase table is in SKILL.md > The phases. One agent builds the whole site, phase by phase; the old roles are
+the QA checklist's items (`qa-run.md`). P5 ends with QA "0 found" (or
 the lead's word on the last list: `accepted by the lead <date>: <IDs>`) and the developer's **Go-live**.
 
 Rules, enforced by gate.py (exit 0 the phase may close, 1 open items listed, 2 the board breaks a rule):
@@ -45,7 +44,7 @@ in one line, severity (`blocker`, `major` or `minor`), `open`. Record the run in
 
 **Nothing is fixed before P5**, except a **blocker**: the site breaks (a fatal, a white page, wp-admin unusable),
 or the next phase cannot start. A blocker is fixed at once, checked again at once, then marked `fixed`.
-Everything else waits, so the build keeps moving and every fix is made once, with the whole picture.
+Everything else waits: each fix made once, with the whole picture.
 
 ## The self-check before every QA run
 
@@ -119,12 +118,14 @@ after pass 1" lines go under Decisions, one line each, for the lead to confirm o
 
 ## Context and new chats
 
-**Resume short.** Checkpoint at a page, site or phase end, never inside a section or a QA run. The checkpoint
+**Resume short.** Checkpoint at a page, site or phase end when possible. The checkpoint
 (handoff.md's Next action, or the task's checkpoint.md) names the exact next step: the command, the file, the route.
 A resume re-checks only what can have changed: the site answers, the database, gate.py, the files touched since
 (`git status --porcelain`); no re-reading the whole plan, no QA re-run.
 
-Check the chat's context use at each step (in Claude Code: the usage tool, or `/context`).
+Check the context at each step (Claude Code: the usage tool or `/context`). Read the context % also
+after each helper or subagent returns and about every 10 tool calls inside one long step, not only between plan
+steps; at 80% stop at the next safe point, even mid-step (helpers first reach a safe point).
 
 - Under 60%: keep working. Never checkpoint earlier "to have room for the next step".
 - 60%: one heads-up line to the developer, then keep working: "Context <n>%: I stop and save at 80%."
@@ -139,7 +140,7 @@ Check the chat's context use at each step (in Claude Code: the usage tool, or `/
   Never work on past 85%.
 - Fast growth (10% or more in one turn, for example with subagents): from 70%, stop at the next safe point.
 - No meter (Antigravity, T3 Code): checkpoint at every page and phase end (`references/agents.md` > Per tool).
-- Scripts print a summary only; the detail stays in the file they name. Read it only for a failure.
+- Scripts print a summary; read the file they name only for a failure (SKILL.md rule 18).
 
 ## Talking to the developer and to stakeholders
 

@@ -17,11 +17,18 @@ Then the golden-master method for that stack (see references/source-types.md).
 Options: --json <file> (everything found), --site-draft <file> (a first site.json: starter, GTM, html attributes,
 fonts; never overwrites), --env <doctor.json> (the draft also gets wp_root, local_host, site_dir, wordpress and serve
 from doctor.py's suggestion).
+
+    python3 analyze-source.py <folder of rendered HTML> --sections
+
+The section list only (P0-03, the board's Pages): every .html file under the folder (the golden master, a static
+export or a capture), each page's sections in order: the children of <main> (through a single wrapper), else of
+<body>; each as tag#id.class and its first heading. Scripts, styles and templates are left out.
 """
 import json
 import os
 import re
 import sys
+from html.parser import HTMLParser
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -49,11 +56,101 @@ def rel(root, p):
     return os.path.relpath(p, root).replace('\\', '/')
 
 
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+NOT_SECTION = {'script', 'style', 'template', 'noscript', 'link', 'meta'}
+
+
+class Tree(HTMLParser):
+    """A light element tree: {tag, attrs, kids, text}; an end tag closes up to its open match (unclosed li, p)."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = {'tag': '#root', 'attrs': {}, 'kids': [], 'text': []}
+        self.stack = [self.root]
+
+    def handle_starttag(self, tag, attrs):
+        node = {'tag': tag, 'attrs': {k: v or '' for k, v in attrs}, 'kids': [], 'text': []}
+        self.stack[-1]['kids'].append(node)
+        if tag not in VOID:
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i]['tag'] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        self.stack[-1]['text'].append(data)
+
+
+def find(node, tags):
+    for k in node['kids']:
+        if k['tag'] in tags:
+            return k
+        hit = find(k, tags)
+        if hit:
+            return hit
+    return None
+
+
+def text_of(node):
+    if node['tag'] in NOT_SECTION:
+        return ''
+    return ' '.join(' '.join(node['text']).split() + [text_of(k) for k in node['kids'] if text_of(k)]).strip()
+
+
+def page_sections(html_text):
+    """(sections, where): the element children of <main> (a lone wrapper is stepped through), else of <body>."""
+    t = Tree()
+    t.feed(html_text)
+    box = find(t.root, {'main'})
+    where = ''
+    if box is None:
+        box, where = find(t.root, {'body'}) or t.root, 'no <main>: the body'
+    kids = [k for k in box['kids'] if k['tag'] not in NOT_SECTION]
+    while len(kids) == 1 and kids[0]['tag'] == 'div' and len([k for k in kids[0]['kids'] if k['tag'] not in NOT_SECTION]) > 1:
+        kids = [k for k in kids[0]['kids'] if k['tag'] not in NOT_SECTION]
+    out = []
+    for k in kids:
+        name = k['tag'] + ('#' + k['attrs']['id'] if k['attrs'].get('id') else '')
+        cls = k['attrs'].get('class', '').split()
+        name += '.' + cls[0] if cls else ''
+        head = find(k, {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'})
+        words = re.sub(r'\s+([,.!?:;])', r'\1', text_of(head)) if head else ''
+        out.append(name + (f' "{words[:60]}"' if words else ''))
+    return out, where
+
+
+def route_of(relpath):
+    """index.html -> /, about/index.html -> /about/, plain.html -> /plain/."""
+    p = relpath[:-5]
+    if p == 'index':
+        return '/'
+    if p.endswith('/index'):
+        p = p[:-6]
+    return '/' + p + '/'
+
+
+def list_sections(root):
+    files = sorted((rel(root, p) for p in walk(root) if p.lower().endswith('.html')),
+                   key=lambda x: (x.count('/'), x != 'index.html', x))
+    print(f'Sections per page, in order ({len(files)} pages in {root}):')
+    for f in files:
+        secs, where = page_sections(read(os.path.join(root, f)))
+        print(f'{route_of(f)} ({f}): {len(secs)} sections' + (f' ({where})' if where else ''))
+        for i, s in enumerate(secs, 1):
+            print(f'  {i}. {s}')
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(2)
     root = os.path.abspath(sys.argv[1])
+    if '--sections' in sys.argv:
+        list_sections(root)
+        return
     r = {'root': root, 'stack': 'unknown', 'evidence': [], 'notes': []}
 
     # Package files (the app may sit in a subfolder, as website/site/).

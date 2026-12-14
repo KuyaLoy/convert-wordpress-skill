@@ -143,7 +143,8 @@ a minified bundle tens of thousands. So:
   install --no-audit --no-fund --loglevel=error`; `-q` or `--quiet` where a tool has it.
 - Screenshots only for a failure, cropped to the region, and QA's one scaled-down shot per page and width
   (`references/qa-run.md` > Responsive QA). Batch shell commands.
-- Context: at 60% one heads-up line; at 80% stop at the next safe point, checkpoint (board, both handoff files),
+- Context: read it at each step and inside long steps (after each helper or subagent returns, about every 10 tool
+  calls); at 60% one heads-up line; at 80% stop at the next safe point, even mid-step, checkpoint (board, both handoff files),
   send the stop report and give the continue line (`references/phases-and-qa.md` > Context and new chats). Where to
   see it per tool, and what to do without a meter: > Per tool.
 - Model choice where the agent offers it: the strongest model for P0 analysis, CSS and layout failures the

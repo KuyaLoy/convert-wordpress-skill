@@ -97,7 +97,7 @@ Every QA run checks the items that apply to what the phase built (P5: all of the
 | Code | `php -l`, PHPCS clean (escaping helpers registered, no blanket ignores; the full run and docblocks above), the duplicate function check, every output escaped, globals prefixed, no notices in debug.log, no console errors | `check-section.py`, the theme's composer scripts; debug.log |
 | Code quality | Tokens, not one-off values (the search finds 0 in what the build wrote); only used kit files and helpers ship; sections under about 15 fields and 300 lines (self-check.py `size`); one job per file, JS enqueued; no task or ticket IDs in comments; `npm run lint` passes | `references/build.md` > Code quality; the read-only check reads the changed files |
 | Data | Seeder second run says "same" everywhere | Tools > Seeder |
-| Forms (P3 on) | Every form posts with JavaScript off, 303 to /thank-you/, branded HTML email and auto-reply, honeypot and reCAPTCHA; a leads portal only if the settings name one (`references/leads-portal.md`); form attribution: a post with `?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST` shows the intent line, Source "Paid Search (Google Ads)" and what the visitor did in the email and the eleven columns and the new ones in CFDB7, a plain one "Direct"; a kit-default form passes form-layout.mjs | Local mail in `_setup/mail/` |
+| Forms (P3 on) | Every form posts with JavaScript off, 303 to /thank-you/, branded HTML email and auto-reply, honeypot and reCAPTCHA; a leads portal only if the settings name one (`references/leads-portal.md`); form attribution: a post with `?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST` shows the intent line, Source "Paid Search (Google Ads)" and what the visitor did in the email and the eleven columns and the new ones in CFDB7, a plain one "Direct"; a kit-default form passes form-layout.mjs | `forms-check.py <form page> --mail-dir _setup/mail` (the 303 without JavaScript, the branded email and auto-reply, the attribution lines, one run per form page); by hand if it cannot run: curl with JavaScript off and the local mail in `_setup/mail/` |
 | SEO (P4 on) | Titles, descriptions, canonicals, robots, theme-color, viewport, icons, og and twitter tags and every JSON-LD value equal to the source, with the same HTTP status; /thank-you/ noindex; old URLs 301 | `tests/parity/seodiff.py <source> <local url>`, `curl -I` (`curl.exe -I` in Windows PowerShell) |
 | Security (P4 on) | No secrets in files, private files 403, REST users hidden, file editing off, nonces and capability checks | `live-qa.py --hidden` style checks locally, a code read |
 | Speed (P4 on) | LCP preload and fetchpriority, sized srcset, nothing lazy above the fold, reserved media space, deferred JS; local Lighthouse not below the source | `references/seo-security.md` > Performance |
@@ -110,13 +110,22 @@ template, a shared include or stylesheet). A full build's scope is the build's p
 launch: only what it changed and what that shares.
 
 - Every QA pass, re-check and read-only reader checks only that list.
-- Anything found outside it goes under "Findings (not touched)" in the stop report and the report: never into a fix
-  pass, never into an option that grows the task.
+- Anything found outside it and not connected to the task goes under "Findings (not touched)" in the stop report
+  and the report: never into a fix pass, never into an option that grows the task.
 - "Findings (not touched)" holds only what was seen while doing the task, never searched for. The read-only reader
   reports nothing outside its locked scope except at most 3 one-line items it happened to see; they go there (or
-  on its "Seen after pass 1" list), never into a fix pass.
+  on its "Seen after pass 1" list).
+- Connected work: work connected to the task that we can do ourselves (no client, SEO team or CXM needed) is done
+  inside the task, even when it is not badly needed (fewer edit rounds). Seen at the plan: list it under its own
+  plan heading "Connected work", so the go covers it. Seen after the go, small and reversible: do it, log it in
+  notes.md and in the report under "Connected fixes". Big, live-risky or needing a new decision: RE-PLAN first.
+  Not connected: "Findings (not touched)", as before. Needs the client, SEO team or CXM: the comment or reply
+  draft. A hacked site or malware: unchanged.
+- QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item from a
+  reader's "Findings (not touched)" into its fix pass when it is small and reversible; the next pass re-checks it
+  like any fix.
 - No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
-- A fix pass never adds pages to the scope. The fix loop still runs until a re-check finds 0, inside the scope: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (> The fix loop).
+- A fix pass never adds pages to the scope (a connected item above is logged as a connected fix). The fix loop still runs until a re-check finds 0, inside the scope: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (> The fix loop).
 
 ## Responsive QA: three widths
 
@@ -129,7 +138,8 @@ scope, in this order:
    selectors past the edge), clipped text, text over an image under 4.5:1, tap targets under 24x24 px; one line per
    FAIL, the JSON in `_plan/logs/responsive.json`; exit 0 none, 1 rows, 2 could not run (run its FIX line). The
    menu opens and closes (`design-check.mjs --states`); no console errors. Each row is a candidate: the screenshot
-   confirms it.
+   confirms it. Tap targets, one rule: a tap target under 24x24 px is a hard fail (WCAG 2.2 AA, what
+   responsive.mjs/check.mjs test); under 44 px is a look note only, never a fail.
 2. **One screenshot per page per width**, scaled down (about half size), read once for "does it look right":
    layout, spacing, order, anything overlapping, text too small on the phone, stretched images. Never a
    screenshot per section or per breakpoint.

@@ -5,6 +5,50 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-14
+
+Connected work inside the task, the context watch inside long steps, and scripts for checks that were done by hand
+(review findings 20 and 21, the cwp parts, plus release 6 leftovers). No file renamed, no command or option
+removed.
+
+- **Connected work (item 26):** the shared rule in `references/qa-run.md` > QA scope: work connected to the task
+  that we can do ourselves is done inside it; seen at the plan it goes under PLAN.md's new "Connected work" heading
+  (`assets/plan/PLAN.template.md`), so the go covers it; after the go, small and reversible: done and logged under
+  "Connected fixes"; big or live-risky: re-plan first; not connected: "Findings (not touched)" as before. QA readers
+  keep their scope lock; the task tab may take a small, reversible connected item from a reader's list into its fix
+  pass. Pointers in SKILL.md rule 3, `phase-steps.md` > P0, the board's QA scope line.
+- **Context watch inside long steps (item 25):** read the context % also after each helper or subagent returns and
+  about every 10 tool calls inside one long step; at 80% stop at the next safe point, even mid-step
+  (`phases-and-qa.md` > Context and new chats, SKILL.md rule 14, `agents.md`). `phases-and-qa.md` stays under its
+  9,000-byte cap (8,996).
+- **forms-check.py (new, `scripts/report/`):** P3 in one run on the local site: each CF7 form posted without
+  JavaScript (303 to /thank-you/, campaign tags and gclid on the Referer), then the new files in `_setup/mail/`:
+  the lead email and auto-reply branded (logo and badge, no mail-tag left), the intent line, Source "Paid Search
+  (Google Ads)", "What they did", "Sent from". Refuses a host that is not local (it posts a test lead). The hand
+  steps stay as the fallback (SKILL.md P3, `qa-run.md` > The QA checklist).
+- **speed.py (new, `scripts/report/`):** PageSpeed Insights through its API: score, LCP, CLS, INP per URL and
+  strategy; an own key in `PSI_API_KEY`, never printed; exit 2 with the browser check line (pagespeed.web.dev) when
+  the API fails (SKILL.md P6, `qa-report.md` > Speed).
+- **analyze-source.py --sections:** each page's sections in order from the rendered HTML (the children of
+  `<main>`, else of `<body>`), for the board's Pages at P0-03 (`phase-steps.md`).
+- **live-qa.py, five new rows (same output format):** assets (own images, CSS, JS answer 200), mixed content on
+  https, og:image present and loading, form pages load the attribution scripts, `--source <url>`: title,
+  description, canonical path and robots as the source. Pages, assets, social images, the source and the private
+  files are fetched in parallel (`--workers`, default 4; `--delay` spaces the starts).
+- **One developer-word list (F21):** `scripts/acf/dev_words.py`, read by build_field_groups.py and self-check.py
+  (self-check now also flags plurals and "key"; build_field_groups.py also "php" and "json").
+- **Skill description:** a short "Not for:" (a Figma design, a single landing page); the
+  description's phase detail moved out (it is in the body).
+- **Playwright (release 6 leftover):** `parity.mjs` and `region-check.mjs` load Playwright through `pw.mjs` like
+  design-check.mjs (the project, NODE_PATH, `npm root -g`); not found, or no pngjs/pixelmatch: exit 2 with a FIX
+  line instead of a stack trace.
+- **Tap targets, one rule:** under 24x24 px a hard fail (WCAG 2.2 AA); under 44 px a look note only, never a fail
+  (`qa-run.md` > Responsive QA).
+- **Tests:** `test_forms_check.py`, `test_speed.py`, `test_source_sections.py`, `test_dev_words.py`; new rows in
+  `test_live_qa.py` (assets, mixed content, og:image, form attribution, SEO vs source, parallel requests),
+  `test_playwright_loader.py` (parity.mjs and region-check.mjs exit 2, no direct Playwright import) and
+  `test_docs.py` (the shared rules carried whole, the new scripts named).
+
 ## [0.20.0] - 2026-12-12
 
 The weekly release from the skills review (findings 1 to 15, the cwp parts): smaller per-phase reads, scripts that

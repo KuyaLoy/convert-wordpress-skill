@@ -12,6 +12,15 @@ standard). Approved lines go into section 3; the rest go into the report.
 
 - (what we recommend, its size S, M or L, and the developer's decision; or "Nothing to add")
 
+## Connected work
+
+Work connected to the task that we can do ourselves (no client, SEO team or CXM needed), seen at the plan: listed
+here so the go covers it, and done inside the task. Seen after the go: small and reversible, done and logged under
+"Connected fixes" (notes.md and the report); big, live-risky or a new decision: re-plan first
+(`<kit>/references/qa-run.md` > QA scope).
+
+- (the item, why it is connected, its size S, M or L; or "None")
+
 ## 1. Goal
 
 Replace the static site with a WordPress site that **looks and behaves exactly the same on every screen size**,
@@ -66,8 +75,8 @@ brief rules, accessibility promises; each open item with how the build handles i
   at 1440, 768 and 390 at each phase's QA (the breakpoint sweep only when the brief says pixel-perfect); `design-check.mjs` for states (hover, focus,
   the clicks listed below), motion and long content, numbers first, images only for failures.
 - **Design skill:** none (1:1 guard: the design is the spec).
-- **QA scope:** the build's pages (the whole task), plus the shared parts they touch; anything else found goes
-  under "Findings (not touched)".
+- **QA scope:** the build's pages (the whole task), plus the shared parts they touch; connected work: > Connected
+  work above; anything else found goes under "Findings (not touched)".
 - **States to check** (design-check.config.json "states"): (open menu, tabs, sliders, accordions, pop-up: the
   trigger, the region it changes, the widths)
 - **Code quality:** tokens (`@theme` or CSS variables), never one-off values, in what the build writes; only used

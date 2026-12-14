@@ -8,11 +8,22 @@
 // chat buttons) land on different parts of a region. Pass "" to hide nothing (a section inside main).
 // Numbers first: one line per failing region (size, pixel share, text); images only for failures, in
 // report/region/. Line 1: OK|FAIL region-check: n of m pass. Exit 1 when any region differs.
-import { chromium } from 'playwright';
-import { PNG } from 'pngjs';
-import pixelmatch from 'pixelmatch';
+// Exit 2 when it cannot run: Playwright not found (pw.mjs, as design-check.mjs: the FIX line), or no pngjs/pixelmatch.
+import { chromium as loadChromium } from './pw.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+const chromium = await loadChromium();
+const { PNG, pixelmatch } = await diffLibs();
+
+async function diffLibs() {
+  try {
+    return { PNG: (await import('pngjs')).PNG, pixelmatch: (await import('pixelmatch')).default };
+  } catch {
+    console.error('ERROR: pngjs or pixelmatch not found next to this script.');
+    console.error('FIX: npm install (in the theme\'s tests/parity)');
+    process.exit(2);
+  }
+}
 const [ref, wp, route = '/', sels = 'header,footer', ws = '390,1440', hide = 'main'] = process.argv.slice(2);
 const OUT = path.resolve('report', 'region');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });

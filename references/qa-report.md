@@ -74,8 +74,11 @@ Settings and a template page open without errors; Contact Form 7 lists the forms
 
 ## Speed
 
-PageSpeed Insights (pagespeed.web.dev), mobile and desktop, on the live site (and on staging before launch when
-there is a public one): Home, one template page and Contact. Local Lighthouse (command in the tools README) is only
+PageSpeed Insights, mobile and desktop, on the live site (and on staging before launch when there is a public
+one): Home, one template page and Contact, in one call: `python3 _plan/tools/report/speed.py https://<domain>/
+https://<domain>/<template page>/ https://<domain>/contact/` (the API: score, LCP, CLS, INP per URL and strategy;
+an own key in `PSI_API_KEY`, never printed). Exit 2 (the API failed, often the shared quota): the browser check,
+pagespeed.web.dev, mobile and desktop for each URL. Local Lighthouse (command in the tools README) is only
 a regression guard during the build and when the PageSpeed key runs out. Report the numbers as they are, with one
 plain sentence on what limits them (usually third-party scripts and icon fonts).
 
