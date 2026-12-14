@@ -255,6 +255,12 @@ def main(argv=None):
     mail_dir = find_mail_dir(a.mail_dir)
     opener = urllib.request.build_opener(NoRedirect)
     want = a.thank_you if a.thank_you.startswith('/') else '/' + a.thank_you
+    for n, form in forms:  # every post target is checked before any test lead goes out
+        target = urllib.parse.urljoin(a.url, form['action'] or a.url)
+        if not is_local(urllib.parse.urlsplit(target).hostname or ''):
+            host = urllib.parse.urlsplit(target).hostname or target
+            print(f'forms-check: Form {n} posts to {host}, not a local site: no test lead sent.')
+            return 2
     for n, form in forms:
         tag = f'form {n}'
         name = tag + (f' ({form["label"]})' if form['label'] else '')
@@ -265,10 +271,6 @@ def main(argv=None):
             time.sleep(4)
         before = set(os.listdir(mail_dir)) if os.path.isdir(mail_dir) else set()
         action = urllib.parse.urljoin(a.url, form['action'] or a.url)
-        target = urllib.parse.urlsplit(action).hostname or ''
-        if not is_local(target):
-            print(f'forms-check: Form {n} posts to {target or action}, not a local site: no test lead sent.')
-            return 2
         req = urllib.request.Request(action.split('#')[0], data=urllib.parse.urlencode(data).encode(), method='POST',
                                      headers={'User-Agent': UA, 'Referer': page_url,
                                               'Content-Type': 'application/x-www-form-urlencoded'})
