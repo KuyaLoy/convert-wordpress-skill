@@ -117,7 +117,8 @@ in that tab on that draft (zoho-command-center; no standing OK skips the draft);
   login address is in the private client pack only, never in the comment: `references/launch.md` > Go-live
   finish); the images on `_setup/seed/sharpness.md`, asking for higher-resolution files; where enquiry emails go ("let me know if this should change"); who does future edits; the PDF attached.
 - **Stakeholder message** (the profile's role and channel, for example a chat message to the account manager):
-  five to eight lines, the same facts, the login with the password placeholder, the same PDF.
+  five to eight lines, the same facts, the login (username and the password placeholder; the address only in the
+  private client pack), the same PDF.
 - SEO tasks (Search Console, new copy) belong to whoever owns SEO: leave them out unless the developer asks.
 
 ## The client pack
