@@ -68,7 +68,8 @@ many reusable sections): _tw** (generated with the slug and prefix). **A normal 
 Tailwind: Barebones with CSS-variable tokens.** The plan names the choice and one reason. `new-site.py` prepares it and copies the kit in (head, clean-up, ACF, media, forms, seeder,
 schema, client admin). Every global prefixed; PHP 8.1 to 8.4; escape at output; after every PHP save `php -l`,
 PHPCS and the duplicate function check. Tokens, not one-off values; ship only what is used; `npm run lint` and
-the read-only code review at every phase gate (`references/build.md` > Code quality). Details:
+the read-only code review at every phase gate on the full path; on the fast path, once, by the P5 reader
+(`references/build.md` > Code quality). Details:
 `references/setup.md` > The starter theme, `references/build.md`.
 
 ## Fields: ACF PRO

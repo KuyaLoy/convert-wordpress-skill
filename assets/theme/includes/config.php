@@ -17,7 +17,7 @@ const KITWP_AREA_SERVED = '{{AREA_SERVED}}';
 /** Country calling code for the JSON-LD phone ("44": 020 7946 0000 becomes +442079460000); empty when the number is already international. */
 const KITWP_COUNTRY_CODE = '{{COUNTRY_CODE}}';
 
-/** priceRange in the JSON-LD; empty leaves it out. */
+/** The priceRange in the JSON-LD; empty leaves it out. */
 const KITWP_PRICE_RANGE = '{{PRICE_RANGE}}';
 
 /** Brand colour: the theme-color meta and the link colour in the lead email. */
@@ -52,7 +52,7 @@ const KITWP_SITE_BADGE_HEIGHT = 40;
 /**
  * The agency badge is in every site's footer and both emails. Theme Settings > Branding "Hide agency badge" works
  * only when the build recorded that the client asked for it (site.json "agency_badge_hide": the task's note, for
- * example "client asked, task ABC-12"); empty: the toggle does nothing. self-check.py and live-qa.py read it too.
+ * example "client asked by email"); empty: the toggle does nothing. self-check.py and live-qa.py read it too.
  */
 const KITWP_BADGE_HIDE_NOTE = '{{BADGE_HIDE_NOTE}}';
 
@@ -108,14 +108,20 @@ const KITWP_FORM_CLASS = '{{FORM_CLASS}}';
 const KITWP_CHAT_SELECTOR = '{{CHAT_SELECTOR}}';
 
 /**
- * reCAPTCHA mode. false: CF7's own script loads Google's on every page and the theme asks for a token on submit
+ * The kit's quote pop-up (site.json "quote": true): the "kitwp_quote_form" action prints the Quote Form with the
+ * Theme Settings service list (forms.php kitwp_popup_form()). False (the default): the action prints nothing.
+ */
+const KITWP_QUOTE_POPUP = 'true' === '{{QUOTE_POPUP}}';
+
+/**
+ * The reCAPTCHA mode. false: CF7's own script loads Google's on every page and the theme asks for a token on submit
  * (proven on a live site). true: Google's script loads on the first form or chat touch, with a 10 s
  * fallback (faster on phones; tested locally only, so retest every form on live before relying on it).
  */
 const KITWP_RECAPTCHA_LAZY = false;
 
 /**
- * reCAPTCHA on: keep a lead posted without JavaScript (no token) when its signed time stamp shows the form was open
+ * With reCAPTCHA on: keep a lead posted without JavaScript (no token) when its signed time stamp shows the form was open
  * 3 seconds or more. Off by default because a bot that loads the form and waits passes it (the honeypot is then the
  * only check); off, such a post stays spam and the visitor sees the failure note with the phone number.
  */
@@ -184,7 +190,7 @@ const KITWP_PRELOAD_FONTS = [];
 const KITWP_PRELOAD_ASSETS = [ 'assets/brand/logo.svg' ];
 
 /**
- * robots.txt once the site is public: the static site's file, with {site} for the home URL. The Sitemap line
+ * The robots.txt once the site is public: the static site's file, with {site} for the home URL. The Sitemap line
  * points to Yoast's index.
  */
 const KITWP_ROBOTS_TXT = "User-Agent: *\nAllow: /\nDisallow: /thank-you/\n\nHost: {site}\nSitemap: {site}/sitemap_index.xml\n";

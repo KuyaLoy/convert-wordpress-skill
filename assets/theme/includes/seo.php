@@ -37,7 +37,7 @@ function kitwp_seo_robots( $robots ) {
 add_filter( 'wpseo_robots_array', 'kitwp_seo_robots' );
 
 /**
- * robots.txt as the static site (KITWP_ROBOTS_TXT), pointing to Yoast's sitemap. While "Discourage search
+ * The robots.txt as the static site (KITWP_ROBOTS_TXT), pointing to Yoast's sitemap. While "Discourage search
  * engines" is on (local, staging), WordPress's own blocking file is kept.
  *
  * @param string $output    robots.txt so far.

@@ -5,6 +5,61 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-19
+
+Two paths by size (fast for small sites, full as before), the lean rules every build skill shares, tighter QA
+scripts and a cleaner starter kit. No file renamed, no command or option removed.
+
+- **The fast path (new):** `start.py` sets site.json `"path"` (`fast` or `full`) and `"path_counts"`, with one
+  `- path:` line saying why. Fast = 15 templates or hand-built pages or fewer (a dynamic route, or 5 or more pages
+  in one folder, is one template plus data), no shop, no member login, one language; the developer's
+  `--path fast|full` wins and is kept. New `scripts/report/qa-fast.py` runs the kit's own checks in one call (code,
+  seeder, parity, page-states, placeholders, forms, seo, private-files, self-check), one `PASS|FAIL` line each
+  (`--only`, `--list`, `--dry-run`); `gate.py --fast [checks.md]` closes P1 to P4 on those lines with no phase
+  reader, and P5 also needs every check PASS. site.json `"qa_fast_skip"` (a build with no source site) lists the
+  checks it cannot run, each with its reason: they print `SKIP` and gate.py takes that line only for them. New
+  `scripts/parity/masks.mjs`: site.json `"parity_masks"` hides selectors and paints rectangles per route in
+  `parity.mjs`. Docs: SKILL.md > Size: fast or full; `references/phase-steps.md` > The two paths (up to 4 builders,
+  one owner per file, one reader at the end, one fix pass, the staging package and quick QA; the Go-live stays its
+  own gate).
+- **QA script gaps:** `seodiff.py` compares every head meta tag (name, property, http-equiv, charset), a missing tag
+  reads `"<missing>"`, an empty one on WordPress is a finding. `self-check.py` adds `img-dims` (an `<img>` without
+  width and height) and `comment-id` (a ticket, task, phase or step label in a code comment). `forms-check.py` finds
+  forms by CF7's `_wpcf7` field or the site's `form_class` too (the kit's own forms were missed), and each
+  no-JavaScript post carries the Referer a real browser would send (redirects followed, Referrer-Policy applied),
+  with a NOTE when the ad tags are lost.
+- **Starter kit clean-up:** the Quote Form (seed example, pop-up, lead-form part, Theme Settings tab) only with the
+  new site.json `"quote": true`; the chat's seed example only with `"chat"`. Tools > Seeder > Run all skips a step
+  while its seed file is still the kit's example (`_setup/seed/examples.json`); the step's own button still runs it.
+  Local mail is file only by default (`_setup/mail/`, nothing sent; `kitwp_mail_to_file` false lets it go to the
+  admin). Email images never WebP (falls back to the original PNG or JPG) and the email logo is width-bound.
+  WordPress-Docs PHPCS clean, ESLint browser globals for the kit's JS on _tw, Duplicator and package.py leave out
+  `board.md`.
+- **Docs, the lean rules:** the shared lean rules block at the top of SKILL.md (QA scope = the task's change,
+  checks while building, a fresh reader only for risk, ask once at the start, context in tokens, never end a turn on
+  your own shell job). Rule 6 is path-aware; handoff files at milestones and the session end (rule 8); context: a
+  heads-up at 150k, checkpoint past 200k at the next safe point, no subagent past 250k (rule 14,
+  phases-and-qa.md, agents.md). One reader pass: one fix pass, each fix proven by its check line, a second reader
+  only for a blocker or major (no pass 3, no "Seen after pass 1" list). Unrelated minor findings are not reported
+  (no "Findings (not touched)" list). The shared QA texts (scope of findings, connected work, the readers' scope
+  lock, the context watch) word for word in qa-run.md and phases-and-qa.md. Intake asks once where the build ends
+  (staging archive or live), the staging host, access and the design reference (setup.md). New gotchas: WP-CLI
+  with `< /dev/null`, background shell jobs, Referrer-Policy and redirects, email images, Run all and examples,
+  _tw's ESLint globals, `img-dims`, `comment-id`, seodiff's extra Yoast tags. SKILL.md stays about its size
+  (15,646 bytes): what each phase must prove moved to `references/phase-steps.md`. New
+  `tests/test_release_0240.py`.
+- **Fast path fixes:**
+  - `qa-fast.py` forms finds form pages as `forms-check.py` does (CF7's `_wpcf7` field or site.json `form_class`),
+    so the kit's own bare forms are posted, never passed unseen.
+  - `qa-fast.py` finds WP-CLI on the PATH (`wp.bat` on Windows and Laragon) and hands that one to `self-check.py`.
+  - `forms-check.py` sends no test lead when the local page redirects to a host that is not local (exit 2).
+  - `gate.py --fast` reads `_plan/checks.md` by default (private), not a `checks.md` in the web root.
+  - `gate.py --fast` lets P3 and P4 steps be IN PROGRESS or DONE while P2 is open; the phases still close in order.
+  - `start.py` counts an unprefixed default language beside `/fr/...` as a second language (full path).
+  - `new-site.py` records the starter's PHP files (`_setup/starter-files.json`); the qa-fast WordPress-Docs run
+    leaves them out while unchanged.
+  - `phase-steps.md`: `checks.py run ... --timeout 1800` for qa-fast, and a single check re-run under its own name.
+
 ## [0.23.1] - 2026-12-18
 
 The mega menu's options page is its own top-level wp-admin menu (review item 48). No file renamed, no command or

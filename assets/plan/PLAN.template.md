@@ -68,6 +68,7 @@ brief rules, accessibility promises; each open item with how the build handles i
 | Comments | Off (the must-use comments-off file; site.json "comments": false), unless the brief's blog needs them |
 | SEO | Yoast seeded; titles, descriptions, canonicals, robots and headings as static; JSON-LD from the static |
 | Other plugins | Only what the task needs, after the developer says yes; Converter for Media and CFDB7 on live at launch |
+| Path | fast or full (start.py's `- path:` line: templates and hand-built pages, shop, member login, languages); the developer may say "full path" |
 
 - **1:1:** each partial starts as the section's rendered HTML; the static CSS byte for byte (or the same Tailwind
   version and tokens); nothing else styles the page; the head, images (widths, sizes, srcset) and behaviour (state
@@ -77,7 +78,7 @@ brief rules, accessibility promises; each open item with how the build handles i
   the clicks listed below), motion and long content, numbers first, images only for failures.
 - **Design skill:** none (1:1 guard: the design is the spec).
 - **QA scope:** the build's pages (the whole task), plus the shared parts they touch; connected work: > Connected
-  work above; anything else found goes under "Findings (not touched)".
+  work above; anything else found is not reported (a serious or major one: one line to the lead).
 - **States to check** (design-check.config.json "states"): (open menu, tabs, sliders, accordions, pop-up: the
   trigger, the region it changes, the widths)
 - **Code quality:** tokens (`@theme` or CSS variables), never one-off values, in what the build writes; only used
@@ -103,10 +104,11 @@ brief rules, accessibility promises; each open item with how the build handles i
 | P2 Pages | Every page on the board, section by section |
 | P3 Forms and email | Every form in CF7, branded lead email and auto-reply, /thank-you/, spam protection |
 | P4 SEO, security, speed | SEO plugin seeded, JSON-LD, old URLs, headings and ARIA, hardening, Core Web Vitals |
-| P5 Fix and QA loop | Every finding fixed; full QA (design checks included) until it finds 0; runbook, editing guide; the Go-live |
+| P5 Fix and QA loop | Full QA (fast path: full qa-fast, then one reader); one fix pass, each fix re-checked by its script; runbook, editing guide; the Go-live |
 | P6 Launch and live QA | Live (Converter for Media and Contact Form CFDB7 added there), live QA, report, client pack |
 
-QA after each phase only logs findings in BUILD-MAP.md; only a blocker is fixed before P5.
+QA after each phase only logs findings in BUILD-MAP.md (fast path: the phase's qa-fast lines close it,
+`gate.py --fast`); only a blocker is fixed before P5.
 
 **Every section, every time:** static (copy, diff 0) > model (fields in the builder) > sync > dynamic (escaped) >
 seed > `check-section.py <route> --section <selector>` (one line; OK before moving on) > the board row `built`.
@@ -116,8 +118,8 @@ seed > `check-section.py <route> --section <selector>` (one line; OK before movi
 - A phase is done when gate.py says it may close (every step DONE, its QA run recorded, no open blocker; P0: the
   Plan OK; P5: QA "0 found", no finding open, the Go-live). The build is done when the site is live, live QA passes,
   and the report and client pack are handed over.
-- Start: read ai-handoff-summary.md, run gate.py. During: one section at a time; context checked at each step (60% a
-  heads-up line; 80% checkpoint at a safe point and continue in the same chat, never a new one). Stop: both handoff files (and the progress
+- Start: read ai-handoff-summary.md, run gate.py. During: one section at a time; context checked at each step (150k a
+  heads-up line; past 200k checkpoint at a safe point and continue in the same chat, never a new one). Stop: both handoff files (and the progress
   page after a phase closes), then the stop report upward with the `Next: <step> — waiting on <who>` line.
 
 ## 6. Research sources (with the date checked)

@@ -1,7 +1,7 @@
 # Handoff: {{SITE_NAME}} WordPress build
 
 The full record. AI: read `ai-handoff-summary.md` first and open this file only for the section you need.
-Update both files after any significant change and before ending a session.
+Update both files at milestones (Plan OK, a phase closed, go-live, done, blocked) and before ending a session.
 Last updated: **{{DATE}}**, P0 Plan.
 
 ---

@@ -1,7 +1,7 @@
 <?php
 /**
- * Lead forms on a local copy (WP_ENVIRONMENT_TYPE "local"): every email goes to the site admin and to a file in
- * _setup/mail/, never to the real recipients.
+ * Lead forms on a local copy (WP_ENVIRONMENT_TYPE "local"): every email is kept as a file in _setup/mail/ and sent
+ * to nobody (the "kitwp_mail_to_file" filter can let it go to the site admin), never to the real recipients.
  *
  * @package kitwp
  */
@@ -9,10 +9,10 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Local only (WP_ENVIRONMENT_TYPE "local"): every email goes to the site admin email only, never to the client or
- * the Bcc list, so a local mail catcher shows it (Laragon's Mail Catcher, Mailpit in Local or DDEV) and nothing
- * reaches the real recipients even if a mail sender is ever set up. The real To and Bcc are kept in an
- * X-Kitwp-Original-To header, and a copy with the real headers is saved to _setup/mail/ as an .html file.
+ * Local only (WP_ENVIRONMENT_TYPE "local"): every email is addressed to the site admin email only, never to the
+ * client or the Bcc list, so nothing reaches the real recipients even when sending is switched on
+ * (kitwp_local_mail_to_file()). The real To and Bcc are kept in an X-Kitwp-Original-To header, and a copy with the
+ * real headers is saved to _setup/mail/ as an .html file.
  *
  * @param array<string, mixed> $atts wp_mail() arguments.
  * @return array<string, mixed>
@@ -72,9 +72,11 @@ function kitwp_local_mailer_ready() {
 }
 
 /**
- * Local only: when PHP cannot send mail on this machine, wp_mail() stops after the copy in _setup/mail/ and reports
- * success, so forms answer as they will on live (success message, thank-you redirect) instead of a send error. The
- * kitwp_mail_to_file filter forces it either way (true: file only; false: always try to send).
+ * Local only: wp_mail() stops after the copy in _setup/mail/ and reports success, so forms answer as they will on
+ * live (success message, thank-you redirect) and nothing leaves the machine, even when PHP's sendmail is set up to
+ * relay through a real mailbox (a sendmail.ini pointing at Gmail sent local test leads for real). To watch the mail
+ * in a local catcher instead: add_filter( 'kitwp_mail_to_file', '__return_false' ) in a local mu-plugin; it is then
+ * sent to the site admin only, and only when PHP has a mail program (kitwp_local_mailer_ready()).
  *
  * @param null|bool            $result Short-circuit value from an earlier filter.
  * @param array<string, mixed> $atts   wp_mail() arguments.
@@ -84,6 +86,6 @@ function kitwp_local_mail_to_file( $result, $atts ) {
 	if ( null !== $result || 'local' !== wp_get_environment_type() ) {
 		return $result;
 	}
-	return apply_filters( 'kitwp_mail_to_file', ! kitwp_local_mailer_ready(), $atts ) ? true : null;
+	return apply_filters( 'kitwp_mail_to_file', true, $atts ) || ! kitwp_local_mailer_ready() ? true : null;
 }
 add_filter( 'pre_wp_mail', 'kitwp_local_mail_to_file', 10, 2 );

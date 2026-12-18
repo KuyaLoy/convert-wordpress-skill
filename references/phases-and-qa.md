@@ -9,13 +9,13 @@ The headings below; at a QA run: `qa-run.md`; before the first render of the pro
 
 ## The phases
 
-The phase table is in SKILL.md > The phases. One agent builds the whole site, phase by phase; the old roles are
-the QA checklist's items (`qa-run.md`). P5 ends with QA "0 found" (or
-the lead's word on the last list: `accepted by the lead <date>: <IDs>`) and the developer's **Go-live**.
+The phase table is in SKILL.md > The phases; the fast or full path in `phase-steps.md` > The two paths. One agent
+leads the whole site, phase by phase; the old roles are the QA checklist's items (`qa-run.md`). P5 ends with QA
+"0 found" (or the lead's word on the last list: `accepted by the lead <date>: <IDs>`) and the developer's **Go-live**.
 
 Rules, enforced by gate.py (exit 0 the phase may close, 1 open items listed, 2 the board breaks a rule):
 
-- One phase at a time. The first phase that is not DONE is the current one; no step of a later phase starts.
+- One phase at a time: the first one not DONE is current; no later step starts (fast: P3, P4 run beside P2).
 - "In one go" means the steps inside a phase run without asking at each one (the plan OK covers them). It never
   skips a phase or a QA run.
 - `gate.py BUILD-MAP.md --close` is the only way to open the next phase. Run gate.py at the start of every session.
@@ -38,9 +38,10 @@ next task, or from a boundary the lead names (a site or phase end, never inside 
 
 ## QA after each phase: it only logs
 
-At the end of P1 to P4, run the phase's QA (`qa-run.md`) and write every finding as one row in BUILD-MAP.md
-"QA findings": ID (F-001, F-002... running on), phase, where (`Page / Section` as in Pages, or a file), the finding
-in one line, severity (`blocker`, `major` or `minor`), `open`. Record the run in the Phases table's QA run cell:
+Fast path: P1 to P4 close on the phase's qa-fast lines (`gate.py --fast`), no reader; findings come from the one
+reader at P5. Full path: at the end of P1 to P4, run the phase's QA (`qa-run.md`) and write every finding as one
+row in BUILD-MAP.md "QA findings": ID (F-001, F-002... running on), phase, where (`Page / Section` as in Pages,
+or a file), the finding in one line, severity (`blocker`, `major` or `minor`), `open`. Record the run in the Phases table's QA run cell:
 `<date>: <n> found`. Then mark the sections the run covered and found clean `checked`, and close the phase.
 
 **Nothing is fixed before P5**, except a **blocker**: the site breaks (a fatal, a white page, wp-admin unusable),
@@ -50,7 +51,7 @@ Everything else waits: each fix made once, with the whole picture.
 ## The self-check before every QA run
 
 `python3 _plan/tools/report/self-check.py <wp_root> --url <local url> --profile ~/.config/convert-to-wordpress/profile.local.json` before every
-QA run (phase QA, the P5 full run, each re-check). It finds the classes a build can catch itself (the list is in
+QA run (phase QA, the P5 full run, each re-check; the fast path runs it inside qa-fast). It finds the classes a build can catch itself (the list is in
 the script's own header; `references/scripts.md`). Fix what it finds first (it is the build's own work, not a QA
 finding), then the full PHPCS and lint run (`qa-run.md` > Before each QA run), then QA. It never replaces QA.
 
@@ -114,8 +115,8 @@ Where it goes:
   well as in your own chat.
 - No Command Center and no parent: to the developer, with the recommended step first ("Proceed: <step>").
 
-A subagent ends its reply with the same `Next:` line. After a QA pass, the reader's "Decisions for the lead" and "Seen
-after pass 1" lines go under Decisions, one line each, for the lead to confirm or overrule.
+A subagent ends its reply with the same `Next:` line. After a QA pass, the reader's "Decisions for the lead" lines
+go under Decisions, one line each, for the lead to confirm or overrule.
 
 ## Context and new chats
 
@@ -124,22 +125,21 @@ action, or the task's checkpoint.md) names the exact next step: the command, fil
 A resume re-checks only what can have changed: the site answers, the database, gate.py, the files touched since
 (`git status --porcelain`); no re-reading the whole plan, no QA re-run.
 
-Check the context at each step (Claude Code: the usage tool or `/context`). Read the context % also
-after each helper or subagent returns and about every 10 tool calls inside one long step, not only between plan
-steps; at 80% stop at the next safe point, even mid-step (helpers first reach a safe point).
+Check the context at each step (Claude Code: the usage tool or `/context`); lean rule 8 sets the numbers, for any
+window size. Read the context also after each helper or subagent returns and about every 10 tool calls inside one
+long step, not only between plan steps; past 200k stop at the next safe point, even mid-step (helpers first reach a
+safe point).
 
-- Under 60%: keep working. Never checkpoint earlier "to have room for the next step".
-- 60%: one heads-up line to the developer, then keep working: "Context <n>%: I stop and save at 80%."
-- 80%: stop at the next safe point, a page, site or phase end when possible (a safe point: no half-done edit,
-  import, upload or deploy; files saved; the site working; no subagent still working). Checkpoint: update the board
-  and both handoff files (the summary's Next action, or the task's `checkpoint.md` and notes.md, is the exact next
-  step), send the stop report, then continue in the same tab, never a new tab or a chat under a chat:
+- 150k: one heads-up line to the developer, then keep working.
+- Past 200k: at the next safe point (a page, site or phase end when possible; no half-done edit, import, upload or
+  deploy; files saved; the site working; no subagent still working) checkpoint: the board and both handoff files
+  (the summary's Next action, or the task's `checkpoint.md` and notes.md, is the exact next step), the stop report,
+  then continue in the same tab, never a new tab or a chat under a chat:
   - Command Center project: zoho-command-center's `references/context-watch.md` > One task, one tab (clear, then
     `Continue task <ID>: read tasks/<ID>/checkpoint.md, then carry on.`).
-  - Otherwise: `⚠ Context 80%: checkpoint saved. Clear this chat (/clear), then paste: Continue the WordPress
+  - Otherwise: `⚠ Context 200k: checkpoint saved. Clear this chat (/clear), then paste: Continue the WordPress
     conversion: read ai-handoff-summary.md and run gate.py, then carry on.`
-  Never work on past 85%.
-- Fast growth (10% or more in one turn, for example with subagents): from 70%, stop at the next safe point.
+  No subagent works past 250k.
 - No meter (Antigravity, T3 Code): checkpoint at every page and phase end (`references/agents.md` > Per tool).
 - Scripts print a summary; read the file they name only for a failure (SKILL.md rule 18).
 

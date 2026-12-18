@@ -26,10 +26,13 @@ Website: https://kuyaloy.github.io/convert-wordpress-skill/
   JSON with stable keys, sync, seed, clean). Pixel, DOM, text and SEO diffs prove each page.
 - **Phase by phase, straight through:** plan (your OK), setup in one go (WordPress, the default local admin, ACF
   PRO, Contact Form 7, Yoast, the theme), pages section by section, forms and email, SEO, security and speed. QA
-  after each phase only logs findings; one fix loop at the end until QA finds 0: pass 1, a pass 2 only for its
-  fixes, a pass 3 only for client-facing errors (then you decide
-  what is left); then your go for live.
-- **QA that is not the author:** `gate.py`, the parity scripts and a fresh read-only subagent check every phase.
+  after each phase only logs findings; one fix pass at the end, each fix re-checked by its script, a second reader
+  only for a blocker or major (then you decide what is left); then your go for live.
+- **Two sizes:** a site of 15 templates or hand-built pages or fewer (no shop, no member login, one language) takes
+  the fast path: up to 4 builders in parallel, `qa-fast.py` and `gate.py --fast` close each phase, one fresh reader
+  at the end. Anything bigger, or when you say "full path", takes the full path.
+- **QA that is not the author:** `gate.py`, the parity scripts and a fresh read-only subagent (full path: every
+  phase; fast path: once, at the end).
 - **Goes live and proves it:** a Duplicator runbook (the free plugin is enough) with rollback, live QA (pages,
   tracking, redirects, private files, host rules), test leads, and a client-ready PDF report.
 - **Keeps a memory:** `handoff.md` and `ai-handoff-summary.md` in every project, so any agent or developer can carry

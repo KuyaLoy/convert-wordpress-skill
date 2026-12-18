@@ -14,7 +14,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Duplicate function check (php -l cannot catch it; a duplicate took the reference build down twice):
-// grep -h "^function" includes/*.php | sed 's/(.*//' | sort | uniq -d
+// grep -h "^function" includes/*.php | sed 's/(.*//' | sort | uniq -d   (it must print nothing).
 
 $kitwp_inc = get_template_directory() . '/includes/';
 

@@ -45,11 +45,13 @@ NOT_OURS = {'board.py', 'checks.py', 'doc_check.py', 'hard_rules.py', 'content.m
 OTHER_SKILLS = ('zoho-command-center', 'figma-to-wordpress', 'landing-page')
 # Blocks every build skill carries word for word (the release's shared texts): the owner file here, the text.
 SHARED = {
+    # 0.24.0: the shared SCOPE_LINE (landing-page 0.11.0, figma-to-wordpress 0.16.0 carry the same words).
     'references/qa-run.md': (
-        'Scope of findings: report only what breaks a check, the plan, the source or a hard rule. Task-file wording, '
-        'code comments, style and Info-level items go in one Notes line, not as findings. Pass 2 and later re-check '
-        'only the fixed items plus `scripts/checks.py` (zoho-command-center) where the task has a task folder; a '
-        'one-off script that already ran gets no QA pass.'),
+        'Scope of findings: the task\'s change only; report only what breaks a check, the plan, the source or a hard '
+        'rule. Unrelated minor findings are not reported; paperwork (task-file wording, code comments, style, '
+        'Info-level items) is never a finding. A pass 2 (a blocker or major only) re-checks only those items plus '
+        '`scripts/checks.py` (zoho-command-center) where the task has a task folder; a one-off script that already '
+        'ran gets no QA pass.'),
     'references/phases-and-qa.md': (
         'Rule lists at plan time: when the task has a rule list (banned words, compliance phrases, PII patterns), the '
         'plan writes the full list into checks.md as one grep check over the whole scope, run after each section. The '
@@ -66,7 +68,10 @@ OLD_HEADINGS = ['Contents', 'The phases', 'All rules at the plan', 'QA after eac
 # Values the shared process rules replaced (zoho-command-center owns them): none may come back in the docs.
 OLD_VALUES = [r'\b50 ?%', r'\b75 ?%', r'(?i)open a new (tab|chat)', r'(?i)\bsonnet\b', r'(?i)faster model',
               r'(?i)applies at the next', r'(?i)never posts? (in|to) zoho', r'\b250 lines',
-              r'(?i)checkpoint or new chat', r'(?i)for the developer; they post them']
+              r'(?i)checkpoint or new chat', r'(?i)for the developer; they post them',
+              # 0.24.0 (the lean rules): context in tokens, no list of unrelated findings, one reader pass.
+              r'\b(60|70|80|85) ?%', r'"Findings \(not touched\)"(?! list)', r'Seen after pass 1',
+              r'(?i)a pass 3 only', r'(?i)after (every|any) significant change']
 POINTER = re.compile(r'`?((?:[\w.-]+/)*[\w.-]+\.md)`?\s*>\s*([A-Z0-9"][^\n`|]*)')
 DATED = re.compile(r'learned \d|\b\d{1,2} (Nov|Dec) 2026|2026-1\d-\d\d(?!T)', re.I)  # an ISO time is sample data
 
@@ -275,14 +280,13 @@ CONNECTED = (
     'inside the task, even when it is not badly needed (fewer edit rounds). Seen at the plan: list it under its own '
     'plan heading "Connected work", so the go covers it. Seen after the go, small and reversible: do it, log it in '
     'notes.md and in the report under "Connected fixes". Big, live-risky or needing a new decision: RE-PLAN first. '
-    'Not connected: "Findings (not touched)", as before. Needs the client, SEO team or CXM: the comment or reply '
-    'draft. A hacked site or malware: unchanged.')
-READERS = ('QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item '
-           'from a reader\'s "Findings (not touched)" into its fix pass when it is small and reversible; the next pass '
-           're-checks it like any fix.')
-CONTEXT_WATCH = ('Read the context % also after each helper or subagent returns and about every 10 tool calls inside '
-                 'one long step, not only between plan steps; at 80% stop at the next safe point, even mid-step '
-                 '(helpers first reach a safe point).')
+    'Not connected: not reported (lean rule 1), unless serious or major (one line). Needs the client, SEO team or '
+    'CXM: the comment or reply draft. A hacked site or malware: unchanged.')  # 0.24.0: the shared CONNECTED end
+READERS = ('QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item a '
+           'reader named into its fix pass when it is small and reversible; its script re-checks it like any fix.')
+CONTEXT_WATCH = ('Read the context also after each helper or subagent returns and about every 10 tool calls inside '
+                 'one long step, not only between plan steps; past 200k stop at the next safe point, even mid-step '
+                 '(helpers first reach a safe point).')  # 0.24.0: the shared CONTEXT_LONG (was 80%)
 TAP = ('a tap target under 24x24 px is a hard fail (WCAG 2.2 AA, what responsive.mjs/check.mjs test); under 44 px is '
        'a look note only, never a fail.')
 

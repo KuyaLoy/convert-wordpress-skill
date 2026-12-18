@@ -4,6 +4,14 @@
     python3 gate.py BUILD-MAP.md           check the board (exit 0: the current phase may close, 1: not yet,
                                            2: the board breaks a rule and must be fixed first)
     python3 gate.py BUILD-MAP.md --close   close the current phase and open the next one (only when the check passes)
+    python3 gate.py BUILD-MAP.md --fast [checks.md] [--close]
+                                           the fast path (site.json "path": "fast"): P1 to P4 close on the qa-fast
+                                           lines in checks.md (default: _plan/checks.md next to BUILD-MAP.md, private)
+                                           instead of a phase reader: each check of the phase (qa-fast.py --list) has
+                                           a PASS line, the last line per check counts; P5 also needs every qa-fast
+                                           check PASS; a SKIP line counts only for a check in site.json qa_fast_skip;
+                                           P3 and P4 steps may be IN PROGRESS or DONE while P2 or P3 is open (the
+                                           forms and SEO builders work beside the pages); the phases close in order
 
 Rules (references/phases-and-qa.md):
   - one phase at a time: the first phase that is not DONE is the current one (IN PROGRESS or BLOCKED); every later
@@ -20,6 +28,9 @@ Rules (references/phases-and-qa.md):
   - the agent writes "ok <date>" in a Developer gates cell only after the developer said it in the chat.
 """
 import datetime
+import importlib.util
+import json
+import os
 import re
 import sys
 
@@ -31,6 +42,42 @@ if len(sys.argv) < 2:
     sys.exit(2)
 SRC = sys.argv[1]
 CLOSE = '--close' in sys.argv[2:]
+FAST = '--fast' in sys.argv[2:]
+_after = sys.argv[sys.argv.index('--fast') + 1:sys.argv.index('--fast') + 2] if FAST else []
+CHECKS_MD = _after[0] if _after and not _after[0].startswith('--') else os.path.join(
+    os.path.dirname(os.path.abspath(SRC)), '_plan', 'checks.md')  # _plan/ is private (htaccess, Duplicator, package)
+
+
+def fast_checks():
+    """({phase number: [check names]}, {check: reason} from site.json qa_fast_skip, its error or '') from qa-fast.py
+    (one list, next to this folder in the kit and in _plan/tools). site.json: SITE_JSON=..., else
+    _plan/site.json next to BUILD-MAP.md; none: no check may be skipped."""
+    qa = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'report', 'qa-fast.py')
+    spec = importlib.util.spec_from_file_location('qa_fast', qa)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    out = {}
+    for name, phase, _ in mod.CHECKS:
+        out.setdefault(int(phase[1:]), []).append(name)
+    site_json = os.environ.get('SITE_JSON') or os.path.join(os.path.dirname(os.path.abspath(SRC)), '_plan',
+                                                            'site.json')
+    try:
+        with open(site_json, encoding='utf-8') as fh:
+            site = json.load(fh)
+    except (OSError, ValueError):
+        site = {}
+    return (out,) + mod.skips(site if isinstance(site, dict) else {})
+
+
+def fast_results(path, names):
+    """{check: (PASS, FAIL or SKIP, summary)}: the last qa-fast line per check in checks.md."""
+    res = {}
+    with open(path, encoding='utf-8') as fh:
+        text = fh.read()
+    for m in re.finditer(r'(?m)^\s*(PASS|FAIL|SKIP) ([\w-]+): (.*)$', text):
+        if m.group(2) in names:
+            res[m.group(2)] = (m.group(1), m.group(3).strip())
+    return res
 try:
     md = open(SRC, encoding='utf-8').read()
 except OSError as e:
@@ -163,8 +210,9 @@ for p in phases:
     if current and p['num'] > current['num']:
         if p['status'] != 'TODO':
             broken.append(f"{p['code']} is {p['status']} while {current['code']} is not done: one phase at a time")
+        beside = FAST and current['num'] >= 2 and p['num'] in (3, 4)  # fast path: forms and SEO beside the pages
         for sid, step, st in p['steps']:
-            if st in ('IN PROGRESS', 'DONE'):
+            if st in ('IN PROGRESS', 'DONE') and not beside:
                 broken.append(f"{sid} ({p['code']}) is {st} while {current['code']} is open: no work ahead")
 if current and current['status'] not in ('IN PROGRESS', 'BLOCKED'):
     broken.append(f"{current['code']} is the current phase: set it IN PROGRESS")
@@ -193,6 +241,28 @@ def last_qa_entry(cell):
     return last
 
 
+def fast_open(num):
+    """What the fast path still needs to close phase num: its qa-fast checks (P5: all of them) PASS in checks.md."""
+    try:
+        by_phase, skip, skip_err = fast_checks()
+    except (OSError, AttributeError, ValueError, SyntaxError) as e:
+        return [f'the fast path needs qa-fast.py in the report tools next to build-map ({e})']
+    need = [n for p, names in sorted(by_phase.items()) if p == num or num == 5 for n in names]
+    if not os.path.exists(CHECKS_MD):
+        return [f'no checks.md at {CHECKS_MD}: run qa-fast.py --only {",".join(need)} through checks.py run']
+    res = fast_results(CHECKS_MD, set(need))
+    items = []
+    for n in need:
+        if n not in res:
+            items.append(f'qa-fast {n}: no line in checks.md (run qa-fast.py --only {n} through checks.py run)')
+        elif res[n][0] == 'FAIL':
+            items.append(f'qa-fast {n}: FAIL {res[n][1][:90]} (fix it, then run it again)')
+        elif res[n][0] == 'SKIP' and n not in skip:
+            items.append(f'qa-fast {n}: SKIP in checks.md but site.json qa_fast_skip does not list it'
+                         + (f' ({skip_err})' if skip_err else ' (run the check, or list it there with its reason)'))
+    return items
+
+
 open_f = [f for f in findings if f['status'] == 'open']
 blockers = [f for f in open_f if f['sev'] == 'blocker']
 if current is None:
@@ -207,8 +277,10 @@ for f in blockers:
 num, qa = current['num'], table[current['code']]['qa']
 if num == 0 and not gate_ok('plan ok'):
     open_items.append('the developer\'s "Plan OK" (write "ok <date>" only when they say it in the chat)')
-if 1 <= num <= 4 and not re.search(r'\d+ found', qa):
+if 1 <= num <= 4 and not FAST and not re.search(r'\d+ found', qa):
     open_items.append(f'the phase QA run: record it in the Phases table as "<date>: <n> found"')
+if FAST and 1 <= num <= 5:
+    open_items += fast_open(num)
 if num == 2 or num == 5:
     if not pages:
         open_items.append('no sections on the Pages table: list every page and its sections first')
@@ -237,7 +309,8 @@ if num == 5:
     if not gate_ok('go-live'):
         open_items.append('the developer\'s "Go-live" (write "ok <date>" only when they say it in the chat)')
 
-summary = f"findings {len(findings)} logged, {len(open_f)} open, {len(blockers)} blocker"
+summary = f"findings {len(findings)} logged, {len(open_f)} open, {len(blockers)} blocker" + (
+    '; fast path: qa-fast lines' if FAST and 1 <= num <= 5 else '')
 if open_items:
     print(f"WARN gate: {current['code']} {current['name']} cannot close yet ({len(open_items)} open; {summary}):")
     for o in open_items[:15]:

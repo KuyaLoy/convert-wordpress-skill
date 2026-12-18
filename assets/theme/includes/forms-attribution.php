@@ -3,7 +3,7 @@
  * Lead forms: where each lead came from and what the visitor did first (the company attribution standard,
  * references/forms-email.md), on every lead form by default, with no plugin.
  *
- * assets/attribution.js keeps the first touch, the latest touch and the journey in the browser (first party: nothing
+ * The browser script assets/attribution.js keeps the first touch, the latest touch and the journey in the browser (first party: nothing
  * is sent anywhere until the visitor sends a form); assets/attribution-lead.js posts them in one hidden field,
  * "attribution" (JSON). Here the server checks them once, as CF7 reads the post: an allow-list of names, cleaned,
  * capped, personal values taken out of addresses; posted on as plain fields with the standard's eleven names and

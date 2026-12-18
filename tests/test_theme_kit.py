@@ -341,7 +341,8 @@ $a = kitwp_email_logo_url();
 mkdir( get_theme_file_path( 'assets/email' ), 0777, true );
 touch( get_theme_file_path( 'assets/email/email-logo.png' ) );
 echo json_encode( [ $a, kitwp_email_logo_url() ] );'''
-        got = php([(MAIL, 'kitwp_email_logo_url')], body, stubs)
+        got = php([(MAIL, 'kitwp_email_logo_url'), (INC + 'media.php', 'kitwp_email_image_url'),
+                   (INC + 'media.php', 'kitwp_email_image_ok')], body, stubs)
         self.assertEqual(got, ['', 'https://example.test/theme/assets/email/email-logo.png'])
 
     def test_empty_image_becomes_its_alt_text(self):

@@ -5,7 +5,8 @@ without JavaScript posts it, then the emails it wrote to the local mail folder. 
     python3 forms-check.py http://example.test/contact/ [--mail-dir <wp_root>/_setup/mail] [--form 1]
         [--thank-you /thank-you/] [--set name=value ...] [--wait 15]
 
-It posts a test lead, so it runs only on a local address (localhost, 127.0.0.1, *.test, *.localhost, *.local), where
+It posts a test lead, so it runs only on a local address (localhost, 127.0.0.1, *.test, *.localhost, *.local; the
+page's address after redirects and every post target too), where
 the kit sends every email to the admin and saves a copy in _setup/mail/. On live: the three test leads by hand
 (references/qa-report.md). Per form, one line each, PASS or FAIL:
 1. Post without JavaScript: the form page is opened with ?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST
@@ -18,12 +19,22 @@ the kit sends every email to the admin and saves a copy in _setup/mail/. On live
    the gclid), Campaign "Test" and the landing page with its query, "What they did" with Sent from, no old "Lead
    Attribution" block.
 4. A second post from the page with no tags (a plain visit): it answers 303 and its lead email shows Source "Direct".
+Forms: a form with the wpcf7-form class or CF7's hidden _wpcf7 field, or with the site's own form class (site.json
+"form_class" in <wp_root>/_plan/, the theme's <PREFIX>_FORM_CLASS; <wp_root> is the mail folder's grandparent); one
+with the site's class and no _wpcf7 field is a FAIL (not Contact Form 7: it sends no lead).
+Without JavaScript the lead source comes from the Referer only, so each post carries the Referer a browser would
+send: the address after the page's redirects, cut as its Referrer-Policy (header or <meta name="referrer">) or a
+form's rel="noreferrer" says, and a form with an empty action posts to that address too. A NOTE says when the ad
+tags never reach the site that way (that lead says "Direct"). Not seen: a visit that lands with the tags on another
+page and then opens the form page; without JavaScript that lead says "Direct" by design.
 A honeypot catch also answers 303, so the emails are the proof the lead was sent. A form with the signed time
 stamp (reCAPTCHA keys and no-JavaScript leads on) is posted 4 seconds after the page was opened.
 Ends with RESULT: ALL PASS or N FAIL. Exit 0 all pass, 1 any FAIL, 2 a usage error or a host that is not local.
 """
 import argparse
+import glob
 import ipaddress
+import json
 import os
 import re
 import sys
@@ -43,6 +54,9 @@ TAGS = 'utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST'
 UA = 'Mozilla/5.0 (forms-check; no JavaScript)'
 SOURCE = 'Paid Search (Google Ads)'
 LOCAL_SUFFIX = ('.test', '.localhost', '.local')
+POLICIES = ('no-referrer', 'no-referrer-when-downgrade', 'origin', 'origin-when-cross-origin', 'same-origin',
+            'strict-origin', 'strict-origin-when-cross-origin', 'unsafe-url')
+DEFAULT_POLICY = 'strict-origin-when-cross-origin'
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -51,17 +65,24 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Forms(HTMLParser):
-    """Each CF7 form: its action, aria-label and fields [(kind, name, value, options, required, honeypot)]."""
+    """Each lead form: its action, aria-label, rel, the site class it matched, whether it is CF7 (the wpcf7-form class
+    or the _wpcf7 field) and fields [(kind, name, value, options, required, honeypot)]; the page's <meta> referrer."""
 
-    def __init__(self):
+    def __init__(self, classes=()):
         super().__init__(convert_charrefs=True)
         self.forms, self.cur, self.select, self.textarea, self.hidden_label = [], None, None, None, 0
+        self.classes, self.policy = [c.split() for c in classes if c.split()], ''
 
     def handle_starttag(self, tag, attrs):
         a = {k: v or '' for k, v in attrs}
-        if tag == 'form' and 'wpcf7-form' in a.get('class', '').split():
-            self.cur = {'action': a.get('action', ''), 'label': a.get('aria-label', ''), 'fields': []}
-            self.forms.append(self.cur)
+        if tag == 'meta' and a.get('name', '').lower() == 'referrer':
+            self.policy = a.get('content', '').strip().lower()
+        if tag == 'form':
+            self.end_form()
+            cls = a.get('class', '').split()
+            self.cur = {'action': a.get('action', ''), 'label': a.get('aria-label', ''), 'fields': [],
+                        'rel': a.get('rel', '').lower().split(), 'wpcf7': 'wpcf7-form' in cls,
+                        'site_class': next((' '.join(c) for c in self.classes if set(c) <= set(cls)), '')}
             return
         if self.cur is None:
             return
@@ -91,9 +112,21 @@ class Forms(HTMLParser):
         if self.select is not None and self.select['options'] and self.select['options'][-1] is None:
             self.select['options'][-1] = data.strip()
 
+    def end_form(self):
+        """Keep the open form when it is a lead form: CF7's (class or _wpcf7 field) or the site's class."""
+        f, self.cur = self.cur, None
+        if f is not None:
+            f['cf7'] = f['wpcf7'] or any(x['name'] == '_wpcf7' for x in f['fields'])
+            if f['cf7'] or f['site_class']:
+                self.forms.append(f)
+
+    def close(self):
+        super().close()
+        self.end_form()
+
     def handle_endtag(self, tag):
         if tag == 'form':
-            self.cur = None
+            self.end_form()
         elif tag == 'label' and self.hidden_label:
             self.hidden_label -= 1
         elif tag == 'select':
@@ -110,6 +143,56 @@ def is_local(host):
         return ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
+
+
+def site_form_classes(mail_dir):
+    """The site's own form classes: site.json "form_class" (<wp_root>/_plan/) and the theme's <PREFIX>_FORM_CLASS."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(mail_dir)))
+    out = []
+    try:
+        with open(os.path.join(root, '_plan', 'site.json'), encoding='utf-8') as fh:
+            out.append(str(json.load(fh).get('form_class') or ''))
+    except (OSError, ValueError, AttributeError):
+        pass
+    for cfg in glob.glob(os.path.join(root, 'wp-content', 'themes', '*', 'includes', 'config.php')) + \
+            glob.glob(os.path.join(root, 'wp-content', 'themes', '*', 'theme', 'includes', 'config.php')):
+        with open(cfg, encoding='utf-8', errors='replace') as fh:
+            out += re.findall(r"_FORM_CLASS\s*=\s*'([^'{]+)'", fh.read())
+    return sorted({c.strip() for c in out if c.strip()})
+
+
+def referrer_policy(header, meta):
+    """The page's policy: the <meta name="referrer"> wins over the header; the last known token of each counts."""
+    for value in (meta, header):
+        known = [t.strip() for t in (value or '').lower().split(',') if t.strip() in POLICIES]
+        if known:
+            return known[-1]
+    return DEFAULT_POLICY
+
+
+def browser_referer(page, target, policy):
+    """The Referer a browser sends when a form on page posts to target, under the policy ('' for none)."""
+    a, b = urllib.parse.urlsplit(page), urllib.parse.urlsplit(target)
+    full, origin = page.split('#')[0], f'{a.scheme}://{a.netloc}/'
+    same = (a.scheme, a.netloc) == (b.scheme, b.netloc)
+    down = a.scheme == 'https' and b.scheme == 'http'
+    return {'no-referrer': '', 'origin': origin, 'unsafe-url': full,
+            'strict-origin': '' if down else origin,
+            'same-origin': full if same else '',
+            'origin-when-cross-origin': full if same else origin,
+            'no-referrer-when-downgrade': '' if down else full,
+            }.get(policy, full if same else '' if down else origin)
+
+
+def tags_lost(page, referer, policy, form):
+    """Why the paid post's Referer has no ad tags ('' when it has them)."""
+    if 'gclid=TEST' in referer:
+        return ''
+    if 'gclid=TEST' not in page:
+        return f'the page redirected to {urllib.parse.urlsplit(page).path} without the ad tags'
+    if 'noreferrer' in form['rel']:
+        return 'no Referer: the form has rel="noreferrer"'
+    return f'the Referer is "{referer or "(none)"}" under Referrer-Policy "{policy}"'
 
 
 def test_value(f):
@@ -231,13 +314,21 @@ def main(argv=None):
     try:
         with urllib.request.urlopen(urllib.request.Request(page_url, headers={'User-Agent': UA}),
                                     timeout=a.timeout) as r:
-            page = r.read().decode('utf-8', 'replace')
+            page, opened, header = r.read().decode('utf-8', 'replace'), r.geturl(), r.headers.get('Referrer-Policy')
     except (urllib.error.URLError, OSError) as e:
         print(f'FAIL Form page: {a.url} does not answer ({getattr(e, "reason", e)})')
         print('\nRESULT: 1 FAIL')
         return 1
-    parser = Forms()
+    landed = urllib.parse.urlsplit(opened).hostname or ''
+    if not is_local(landed):  # a local copy whose home is still the live domain: no test lead goes there
+        print(f'forms-check: {a.url} redirected to {landed or opened}, not a local site: no test lead sent (check the '
+              'local siteurl and home).')
+        return 2
+    mail_dir = find_mail_dir(a.mail_dir)
+    parser = Forms(site_form_classes(mail_dir))
     parser.feed(page)
+    parser.close()
+    policy = referrer_policy(header, parser.policy)
     forms = list(enumerate(parser.forms, 1))
     if a.form:
         forms = [x for x in forms if x[0] == a.form]
@@ -247,33 +338,47 @@ def main(argv=None):
         results.append(ok)
         print(f'{"PASS" if ok else "FAIL"} {group}: {text}')
 
-    print(f'forms-check: {a.url} ({len(parser.forms)} Contact Form 7 forms on the page)')
+    print(f'forms-check: {a.url} ({sum(f["cf7"] for f in parser.forms)} Contact Form 7 forms on the page)')
+    print('NOTE Attribution without JavaScript: the lead source comes from the Referer only; each post carries the '
+          f'one a browser sends here (Referrer-Policy "{policy}", redirects followed). Not seen: a visit that lands '
+          'with ad tags on another page, then opens this one (without JavaScript that lead says "Direct").')
     if not forms:
         say(False, 'Form page', 'no Contact Form 7 form found' + (f' number {a.form}' if a.form else ''))
-    mail_dir = find_mail_dir(a.mail_dir)
     opener = urllib.request.build_opener(NoRedirect)
     want = a.thank_you if a.thank_you.startswith('/') else '/' + a.thank_you
-    for n, form in forms:  # every post target is checked before any test lead goes out
-        target = urllib.parse.urljoin(a.url, form['action'] or a.url)
-        if not is_local(urllib.parse.urlsplit(target).hostname or ''):
-            host = urllib.parse.urlsplit(target).hostname or target
-            print(f'forms-check: Form {n} posts to {host}, not a local site: no test lead sent.')
-            return 2
+    for n, form in [x for x in forms if x[1]['cf7']]:  # every post target is checked before any test lead goes out
+        for base in (opened, a.url):  # the paid post and the plain visit's post
+            target = urllib.parse.urljoin(base, form['action'])
+            if not is_local(urllib.parse.urlsplit(target).hostname or ''):
+                host = urllib.parse.urlsplit(target).hostname or target
+                print(f'forms-check: Form {n} posts to {host}, not a local site: no test lead sent.')
+                return 2
     for n, form in forms:
         tag = f'form {n}'
         name = tag + (f' ({form["label"]})' if form['label'] else '')
+        if not form['cf7']:
+            say(False, 'Form page', f'{tag} (class "{form["site_class"]}") has no _wpcf7 field: not a Contact Form 7 '
+                                    'form, so no lead reaches CF7 (no email, no CFDB7 row)')
+            continue
         data, notes = fill(form, chosen)
         for line in notes:
             print(f'NOTE Form {n}: {line}')
         if any(re.match(r'_wpcf7_\w*_ts$', k) for k, _ in data):
             time.sleep(4)
-        action = urllib.parse.urljoin(a.url, form['action'] or a.url)
+        paid = urllib.parse.urljoin(opened, form['action'])  # an empty action posts to the page's own address
+        plain = urllib.parse.urljoin(a.url, form['action'])
+        policy_n = 'no-referrer' if 'noreferrer' in form['rel'] else policy
+        referers = [browser_referer(opened, paid, policy_n), browser_referer(a.url, plain, policy_n)]
+        lost = tags_lost(opened, referers[0], policy_n, form)
+        if lost:
+            print(f'NOTE Form {n}: no ad tags reach the site without JavaScript ({lost}), so this lead says '
+                  '"Direct"')
         if not os.path.isdir(mail_dir):
             say(False, 'Branded email', f'no mail folder {mail_dir}: pass --mail-dir <wp_root>/_setup/mail (the site '
                                         'must be on WP_ENVIRONMENT_TYPE local)')
             continue
         # The paid post (the page opened with the Test ad tags), then a plain visit's post (no tags).
-        for visit, referer in (('', page_url), (' from a plain visit', a.url)):
+        for visit, action, referer in (('', paid, referers[0]), (' from a plain visit', plain, referers[1])):
             before = set(os.listdir(mail_dir))
             status, where, body = post(opener, action, data, referer, a.timeout)
             if status == 303 and where.rstrip('/') == want.rstrip('/'):

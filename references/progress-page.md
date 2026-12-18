@@ -18,8 +18,8 @@ Republish it (render, then publish to the same link) at every unit end: each pag
 fix batch, each site or clone done; and at every stop: a checkpoint, waiting on the developer, paused. Before a step
 that can run long (a QA run, a full pixel run), write the Now line first, render and republish, then start the step,
 so the page always says what the chat is doing. A phase that runs for hours (P5) is many units, not one: a page that
-still shows yesterday's open findings is wrong. While a background step runs past the end of a turn (a
-background command, a subagent, a check), the Now line reads `RUNNING, not stopped: <what>, started HH:MM; I
+still shows yesterday's open findings is wrong. While its own subagent works past the end of a turn (never a
+shell job: lean rule 9), the Now line reads `RUNNING, not stopped: <what>, started HH:MM; I
 continue by myself when it finishes.`, the same words as the first line of the last message and the recap; the next
 status replaces it. A real stop (waiting on the developer, blocked, a checkpoint, a usage pause) never says RUNNING.
 In the Claude desktop app the chat also keeps its state at the front of its own title (`set_session_title` with

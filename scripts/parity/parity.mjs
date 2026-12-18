@@ -9,6 +9,7 @@
  *   node parity.mjs --all                        also print the passing rows (default: failures and one summary)
  *
  * Settings in parity.config.json (hosts, widths, blocked requests, hidden and masked elements, reveal class, clock).
+ * Per-route masks from the project's site.json "parity_masks" (masks.mjs): selectors hidden, rectangles painted.
  * Env: WP=..., REF=... override the hosts; CHROME_PATH for a browser outside Playwright's cache.
  * Output: report/index.html (side by side + diff images), report/results.json and report/parity-log.txt (every
  * row). The console gets the failing rows (at most 20) and one summary line. Never deploy this folder.
@@ -21,7 +22,9 @@
 import { chromium as loadChromium } from './pw.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { breakpointWidths } from './breakpoints.mjs';
+import { loadMasks, routeMasks, paintRects } from './masks.mjs';
 
 // Playwright as design-check.mjs finds it (pw.mjs: the project, NODE_PATH, npm root -g; else the FIX line, exit 2).
 const chromium = await loadChromium();
@@ -68,16 +71,17 @@ async function pickRef() {
 }
 
 const BLOCK = new RegExp((CFG.block || []).join('|') || '^$');
-const STABLE_CSS = `
+const MASKS = loadMasks(path.dirname(fileURLToPath(import.meta.url)));
+const stableCss = (extra) => `
   *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}
   ${CFG.reveal ? `${CFG.reveal.selector}{opacity:1!important;transform:none!important}` : ''}
   ${(CFG.hide || []).length ? `${CFG.hide.join(',')}{display:none!important}` : ''}
-  ${(CFG.mask || []).length ? `${CFG.mask.join(',')}{visibility:hidden!important}` : ''}
+  ${[...(CFG.mask || []), ...extra].length ? `${[...(CFG.mask || []), ...extra].join(',')}{visibility:hidden!important}` : ''}
   html{scroll-behavior:auto!important}`;
 
-async function capture(page, url) {
+async function capture(page, url, masks) {
   const res = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
-  await page.addStyleTag({ content: STABLE_CSS });
+  await page.addStyleTag({ content: stableCss(masks.selectors) });
   await page.evaluate(async (reveal) => {
     if (reveal) document.querySelectorAll(reveal.selector).forEach((e) => e.classList.add(reveal.addClass));
     document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; });
@@ -136,11 +140,12 @@ function pad(png, w, h) {
   return out;
 }
 
-function compareImages(a, b) {
+function compareImages(a, b, rects) {
   const A = PNG.sync.read(a), B = PNG.sync.read(b);
   const w = Math.max(A.width, B.width), h = Math.max(A.height, B.height);
   const diff = new PNG({ width: w, height: h });
-  const n = pixelmatch(pad(A, w, h).data, pad(B, w, h).data, diff.data, w, h, { threshold: 0.1 });
+  const [pa, pb] = [paintRects(pad(A, w, h), rects), paintRects(pad(B, w, h), rects)];
+  const n = pixelmatch(pa.data, pb.data, diff.data, w, h, { threshold: 0.1 });
   return { pixels: n, share: n / (w * h), refHeight: A.height, wpHeight: B.height, png: PNG.sync.write(diff) };
 }
 
@@ -153,7 +158,8 @@ const diffList = (a, b) => {
 const REF = await pickRef();
 const WP = flag('self') ? REF : (process.env.WP || CFG.wp).replace(/\/$/, '');
 fs.mkdirSync(path.join(OUT, 'img'), { recursive: true });
-console.log(`REF ${REF}\nWP  ${WP}\n${routes.length} routes x ${widths.length} widths\n`);
+const masked = Object.keys(MASKS).length;
+console.log(`REF ${REF}\nWP  ${WP}\n${routes.length} routes x ${widths.length} widths` + (masked ? `, site.json parity_masks on ${masked} route keys` : '') + '\n');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const logLines = [];
 let shownFails = 0;
@@ -170,10 +176,11 @@ for (const route of routes) {
     const a = await make(), b = await make();
     const slug = (route.replace(/\//g, '_') || '_') + '-' + width;
     const row = { route, width, slug };
+    const masks = routeMasks(MASKS, route);
     try {
-      const [ref, wp] = [await capture(a.page, REF + route), await capture(b.page, WP + route)];
+      const [ref, wp] = [await capture(a.page, REF + route, masks), await capture(b.page, WP + route, masks)];
       row.status = { ref: ref.status, wp: wp.status };
-      const v = compareImages(ref.shot, wp.shot);
+      const v = compareImages(ref.shot, wp.shot, masks.rects);
       row.visual = { pixels: v.pixels, share: v.share, refHeight: v.refHeight, wpHeight: v.wpHeight };
       row.text = Object.keys(ref.text).filter((k) => ref.text[k] !== wp.text[k]);
       row.seo = {};

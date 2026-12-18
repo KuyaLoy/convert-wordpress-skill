@@ -5,8 +5,11 @@
 
 Routes default to routes.json next to this file. Line 1: OK or FAIL and how many routes are the same; then each
 differing route with the keys that differ (-v: every route); exit 1 when any route differs. Compared: the HTTP status (redirects are reported, never followed), title,
-description, robots, canonical, og:*, twitter:*, theme-color, viewport, the icon links (file name only), the order
-of those tags, and every JSON-LD block after json.loads (so escaping differences do not count, values do).
+every head meta tag by its name= (description, robots, author...), property= (og:*, article:*) or http-equiv
+(http-equiv:<name>) and the charset, canonical, the icon links (file name only), the order of the description,
+robots, theme-color, viewport, og:*, twitter:*, canonical and icon tags, and every JSON-LD block after json.loads
+(so escaping differences do not count, values do). A tag one side lacks reads "<missing>". A meta tag or canonical
+with empty content on WordPress is a finding even when the reference has it empty too: "<key> (empty)".
 Attributes are read with html.parser: quotes and apostrophes inside a value are safe. --map swaps the reference's
 own origin (its live domain in canonical, og:url and JSON-LD @id) for WordPress's address before comparing.
 parity.mjs still does the pixels and the visible text; this is the head, value by value.
@@ -22,7 +25,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 ICON_RELS = ('icon', 'shortcut icon', 'apple-touch-icon', 'mask-icon')
-META_NAMES = ('description', 'robots', 'theme-color', 'viewport')
+META_NAMES = ('description', 'robots', 'theme-color', 'viewport')  # with og:*, twitter:*: the tags in "order"
 
 
 class Page(HTMLParser):
@@ -31,11 +34,11 @@ class Page(HTMLParser):
         self.tags, self.order, self.ld = {}, [], []
         self.title, self._in_title, self._in_ld, self._buf, self._head_done = None, False, False, '', False
 
-    def _add(self, key, value):
+    def _add(self, key, value, ordered=True):
         if self._head_done:
             return
         self.tags.setdefault(key, []).append(value)
-        if not self.order or self.order[-1] != key:
+        if ordered and (not self.order or self.order[-1] != key):
             self.order.append(key)
 
     def handle_starttag(self, tag, attrs):
@@ -45,9 +48,11 @@ class Page(HTMLParser):
         elif tag == 'title' and not self._head_done and self.title is None:
             self._in_title, self.title = True, ''
         elif tag == 'meta':
-            key = (a.get('name') or a.get('property') or '').lower()
-            if key in META_NAMES or key.startswith(('og:', 'twitter:')):
-                self._add(key, a.get('content', ''))
+            key = meta_key(a)
+            if key == 'charset':
+                self._add(key, a['charset'].lower(), ordered=False)
+            elif key:
+                self._add(key, a.get('content', ''), key in META_NAMES or key.startswith(('og:', 'twitter:')))
         elif tag == 'link':
             rel = a.get('rel', '').lower()
             if rel == 'canonical':
@@ -74,6 +79,21 @@ class Page(HTMLParser):
             self.title += data
         elif self._in_ld:
             self._buf += data
+
+
+def meta_key(a):
+    """A meta tag's key: its name= or property= (lower case), http-equiv:<name>, charset; '' for any other."""
+    if a.get('name') or a.get('property'):
+        return (a.get('name') or a.get('property')).strip().lower()
+    if a.get('http-equiv'):
+        return 'http-equiv:' + a['http-equiv'].strip().lower()
+    return 'charset' if a.get('charset') else ''
+
+
+def empty_keys(tags):
+    """The meta tags and canonical WordPress prints with empty content (an empty og:image shares nothing)."""
+    return {k for k, v in tags.items() if k not in ('status', 'title', 'order', 'json-ld', 'location', 'charset')
+            and not k.startswith('link:') and isinstance(v, list) and any(not str(x).strip() for x in v)}
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -157,15 +177,17 @@ def main(argv):
             name = r.strip('/').replace('/', '_') or 'home'
             with open(os.path.join(dump, name + '.json'), 'w', encoding='utf-8', newline='\n') as fh:
                 json.dump({'reference': a, 'wordpress': w}, fh, indent=1, ensure_ascii=False)
-        keys = [k for k in sorted(set(a) | set(w)) if a.get(k) != w.get(k)]
+        empty = empty_keys(w)
+        keys = [k for k in sorted(set(a) | set(w)) if a.get(k) != w.get(k) or k in empty]
         fails += bool(keys)
         if keys or verbose:
-            lines.append(f'{r}: {"SAME" if not keys else "DIFF " + ", ".join(keys)} '
+            named = [k + ' (empty)' if k in empty else k for k in keys]
+            lines.append(f'{r}: {"SAME" if not keys else "DIFF " + ", ".join(named)} '
                          f'(status {a["status"]}/{w["status"]})')
         for k in keys:
             out = []
-            first_diffs(a.get(k), w.get(k), k, out)
-            lines.extend('   ' + line for line in out)
+            first_diffs(a.get(k, '<missing>'), w.get(k, '<missing>'), k, out)
+            lines.extend('   ' + line for line in out or [f'{k}: empty content on WordPress'])
     print(f'{"OK" if not fails else "FAIL"} seodiff: {len(routes) - fails} of {len(routes)} routes SAME')
     for line in lines if verbose else lines[:20]:
         print(line)

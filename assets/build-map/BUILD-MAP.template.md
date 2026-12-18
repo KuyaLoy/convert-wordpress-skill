@@ -151,8 +151,9 @@ checked again by a QA run) or `decided` (kept as it is on purpose, with the reas
 QA run that found it (`P2`; in P5 `P5 run 1`, `P5 run 2`): the progress page counts findings per run.
 
 QA scope: (fixed before the first QA pass: the pages, sections or files the task changed or named, plus the
-shared parts they touch; outside it: "Findings (not touched)", never a fix pass, except Connected work: small and
-reversible, the fix pass may take it and logs it as a connected fix (references/qa-run.md > QA scope))
+shared parts they touch; outside it: not reported (a serious or major one: one line to the lead), never a fix
+pass, except Connected work: small and reversible, the fix pass may take it and logs it as a connected fix
+(references/qa-run.md > QA scope))
 
 | ID | Phase | Where | Finding | Severity | Status |
 |---|---|---|---|---|---|

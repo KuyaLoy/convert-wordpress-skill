@@ -31,6 +31,10 @@ source, the task, the profile) and ask once, in one batch, the suggestion first.
    captured; only a site they own or may rebuild). Usually given with `/convert-to-wordpress <source>`.
 3. "Have you built websites before?" Sets `level` (`new` or `developer`) for every reply after this one.
 4. "Where will the site live, and what is its domain?" The host (cPanel or another), the live domain.
+5. "Where does this build end, and how do I get in?" Asked once, now, never mid-build (lean rule 5): the end target
+   (a staging archive for review, or live), the staging host and address when there is one, the access the end
+   target needs (cPanel, WP admin: the developer keeps the passwords and types them), and the design reference
+   (the source site or file every page is matched to, when it is not the source itself). Written into PLAN.md.
 
 Ask the developer-level questions too when they apply (in the same batch):
 
@@ -93,8 +97,12 @@ The fields:
 | `map_default` | What the map shows until the address is confirmed, usually the city as words (`Leeds, UK`); empty = `area_served` |
 | `brand_colour`, `og_locale`, `timezone` | As the static site and the business use them (any country and language) |
 | `html_attributes` | The static `<html>` lang and dir, exactly (`lang="en"`, `lang="ar" dir="rtl"`): analyze-source.py reports them |
-| `agency_badge_hide` | Empty (the default): the agency badge is in the footer and both emails. Only when the task says the client asked: that note (for example "client asked, task ABC-12"); the Theme Settings toggle then works |
+| `agency_badge_hide` | Empty (the default): the agency badge is in the footer and both emails. Only when the task says the client asked: that note (for example "client asked by email"); the Theme Settings toggle then works |
 | `form_class`, `chat_selector` | The static lead form's class (`kitwp-form` when the design has no form: the kit's default layout), and the chat widget's root selector if any |
+| `chat`, `quote` | `chat`: the site has a chat widget (its seed example, `chat-form.txt`, ships only then). `quote`: `true` only when the site uses the kit's Quote Form and pop-up; off (the default): no `quote-form.txt`, no `lead-form.php`, no Theme Settings "Quote form" tab, no pop-up hook |
+| `path`, `path_counts` | Written by start.py: `fast` or `full` and the counts behind it (`phase-steps.md` > The two paths); `set_by` `developer` when they chose (`start.py --path full`), kept on later runs |
+| `parity_masks` | Parts the pixel and text diffs must skip (a live feed, a third-party badge), per route or `"*"` for all: selectors are hidden on both sides, rectangles painted grey. Example: `{"*": ["footer .agency-badge"], "/about/": [".team img", {"x": 0, "y": 900, "width": 400, "height": 300}]}`. Empty (`{}`, the default): nothing masked; each mask is a decision on the board |
+| `qa_fast_skip` | Fast path, only for a build with no source site: the qa-fast checks that cannot run, each with its reason (`{"parity": "no source site: the design file is the 1:1 proof"}`); each prints `SKIP <check>: <reason>` and gate.py takes that line only for a listed check. Empty (`{}`, the default) for a conversion |
 | `phone_display`, `phone_tel`, `email`, `gtm` | Business details and the GTM container |
 | `font_links` | The static `<head>`'s font `<link>` tags, exactly |
 | `lead.to`, `lead.bcc`, `lead.from` | Lead email recipients and sender |

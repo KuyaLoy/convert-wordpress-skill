@@ -102,6 +102,9 @@ seeder refuses an email file that is not a full HTML document and reports a form
   "Email badge", else config.php `<PREFIX>_EMAIL_BADGE*` (the builder copies the PNG to `theme/assets/email/`).
   Use a **PNG at 2x** (email clients do not show SVG or WebP). A white badge sits on the brand-colour footer strip
   that both templates have.
+- **Email images are PNG, JPG or GIF, never WebP or SVG:** `kitwp_email_image_url()` (media.php) uses the
+  attachment's URL when it is one of those, else the original upload, else nothing (the alt text shows). The logo
+  is width-bound with `height:auto`, never a fixed height (a fixed one stretched a short logo).
 - The site's own footer always carries the same badge (SVG is fine on the web): build.md > Agency badge.
 - Check both emails on live: one test lead per form, then look at the client's copy (lead email) and the
   visitor's copy (auto-reply): same header, same footer, badge showing and linked.
@@ -349,11 +352,12 @@ submissions, contacts, messages or form entries): remove it, CFDB7 on live keeps
 
 ## Local mail capture
 
-While `WP_ENVIRONMENT_TYPE` is `local`, every email goes to the admin email only, the real recipients are kept in
-an `X-<Prefix>-Original-To` header, and a copy is saved in `_setup/mail/` (a local mail catcher shows it too). When
-PHP has no way to send mail here (XAMPP, MAMP, WampServer, serve-wp), the copy is the email: wp_mail() stops there
-and reports success, so forms answer as on live (filter `<prefix>_mail_to_file`). A live wp-config left on `local`
-sends every lead to the admin only: switch it at launch.
+While `WP_ENVIRONMENT_TYPE` is `local`, every email is kept as a file in `_setup/mail/` and nothing is sent, even
+with a working sendmail: wp_mail() stops there and reports success, so forms answer as on live and no test lead
+reaches a real inbox. To see the emails in a local mail catcher, a local mu-plugin adds
+`add_filter( '<prefix>_mail_to_file', '__return_false' )`: each email then goes to the site admin only (the real
+recipients kept in an `X-<Prefix>-Original-To` header), and only when PHP has a mailer. A live wp-config left on
+`local` sends no lead at all: switch it at launch.
 
 ## Proving delivery
 

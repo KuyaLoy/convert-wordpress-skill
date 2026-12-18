@@ -89,7 +89,7 @@ function kitwp_leads_tracking( $sub ) {
 		'fbc'        => $cookie( '_fbc' ),
 	];
 	if ( isset( $attribution['gclid'] ) ) {
-		$tracking['gclid'] = $attribution['gclid']; // the click the visit came with, kept by assets/attribution.js
+		$tracking['gclid'] = $attribution['gclid']; // The click the visit came with, kept by assets/attribution.js.
 	}
 	return $tracking + kitwp_attribution_record( $posted ) + $attribution;
 }
@@ -186,4 +186,4 @@ function kitwp_leads_send( $form ) {
 	}
 }
 add_action( 'wpcf7_mail_sent', 'kitwp_leads_send' );
-add_action( 'wpcf7_mail_failed', 'kitwp_leads_send' ); // the mail failed: the portal still gets the lead
+add_action( 'wpcf7_mail_failed', 'kitwp_leads_send' ); // The mail failed: the portal still gets the lead.

@@ -6,8 +6,9 @@
  * Seed files live in _setup/seed/ at the WordPress root (written by the exporters in _plan/tools/seed/, private and
  * never deployed): media.json, settings.json, template-pages.json, pages.json, menus.json, forms.json (+ the form and
  * email files it names), seo.json, og-images.json, redirects.json. Tools > Seeder runs them. Every step is
- * idempotent: run it twice, and the second run must report "same" (or "kept") everywhere. This file holds the
- * runner; each step has its own file: seed-media.php, seed-settings.php, seed-pages.php, seed-menus.php,
+ * idempotent: run it twice, and the second run must report "same" (or "kept") everywhere. "Run all" leaves out
+ * a step whose seed file is still the kit's example (examples.json); a step's own button runs it anyway. This file
+ * holds the runner; each step has its own file: seed-media.php, seed-settings.php, seed-pages.php, seed-menus.php,
  * seed-forms.php, seed-seo.php.
  *
  * @package kitwp
@@ -44,6 +45,81 @@ function kitwp_seed_json( $file ) {
 }
 
 /**
+ * The seed files each step reads. The forms step also reads the Form tab files forms.json names.
+ *
+ * @param string $step Step key.
+ * @return string[]
+ */
+function kitwp_seed_step_files( $step ) {
+	$files = [
+		'media'          => [ 'media.json' ],
+		'settings'       => [ 'settings.json' ],
+		'forms'          => [ 'forms.json' ],
+		'template_pages' => [ 'template-pages.json' ],
+		'flex_pages'     => [ 'pages.json' ],
+		'menus'          => [ 'menus.json' ],
+		'seo'            => [ 'seo.json', 'og-images.json' ],
+		'redirects'      => [ 'redirects.json' ],
+	];
+	$list  = $files[ $step ] ?? [];
+	if ( 'forms' === $step ) {
+		foreach ( kitwp_seed_json( 'forms.json' ) as $def ) {
+			if ( is_array( $def ) && ! empty( $def['form_file'] ) ) {
+				$list[] = sanitize_file_name( (string) $def['form_file'] );
+			}
+		}
+	}
+	return (array) apply_filters( 'kitwp_seed_step_files', array_values( array_unique( $list ) ), $step );
+}
+
+/**
+ * A step's seed files that are still the kit's example, byte for byte as new-site.py copied them (their hashes are
+ * in examples.json). The exporters and the developer replace them with the site's data; until then "Run all"
+ * leaves the step out, so the example pages, menus or SEO never land on a real site. A file not there is no example.
+ *
+ * @param string $step Step key.
+ * @return string[] File names.
+ */
+function kitwp_seed_example_files( $step ) {
+	$examples = (array) ( kitwp_seed_json( 'examples.json' )['files'] ?? [] );
+	$dir      = trailingslashit( kitwp_seed_dir() );
+	$left     = [];
+	foreach ( kitwp_seed_step_files( $step ) as $file ) {
+		if ( isset( $examples[ $file ] ) && is_readable( $dir . $file ) && hash_file( 'sha256', $dir . $file ) === $examples[ $file ] ) {
+			$left[] = $file;
+		}
+	}
+	return $left;
+}
+
+/**
+ * Which steps a button runs: one step on its own always runs (an example too, when asked for by name); "all" runs
+ * every step except those whose seed files are still the kit's example.
+ *
+ * @param string[] $steps Step keys, in order.
+ * @param string   $run   The button: a step key or "all".
+ * @return array{run: string[], skipped: array<string, string[]>}
+ */
+function kitwp_seed_run_plan( $steps, $run ) {
+	$plan = [
+		'run'     => [],
+		'skipped' => [],
+	];
+	foreach ( $steps as $step ) {
+		if ( 'all' !== $run && $step !== $run ) {
+			continue;
+		}
+		$examples = 'all' === $run ? kitwp_seed_example_files( $step ) : [];
+		if ( $examples ) {
+			$plan['skipped'][ $step ] = $examples;
+			continue;
+		}
+		$plan['run'][] = $step;
+	}
+	return $plan;
+}
+
+/**
  * Tools > Seeder.
  *
  * @return void
@@ -76,15 +152,18 @@ function kitwp_seed_page() {
 			'redirects'      => __( 'Old URL redirects, Redirection plugin (redirects.json)', 'kitwp' ),
 		]
 	);
-	$result = [];
+	$result  = [];
+	$skipped = [];
 	if ( ! function_exists( 'update_field' ) ) {
 		echo '<div class="notice notice-error"><p>' . esc_html__( 'ACF PRO or Secure Custom Fields is not active: the seeder needs one of them.', 'kitwp' ) . '</p></div>';
 		return;
 	}
 	if ( isset( $_POST['kitwp_seed'] ) && check_admin_referer( 'kitwp_seed' ) ) {
-		$run = sanitize_key( wp_unslash( $_POST['kitwp_seed'] ) );
-		foreach ( array_keys( $steps ) as $step ) {
-			if ( ( 'all' === $run || $step === $run ) && function_exists( 'kitwp_seed_' . $step ) ) {
+		$run     = sanitize_key( wp_unslash( $_POST['kitwp_seed'] ) );
+		$plan    = kitwp_seed_run_plan( array_keys( $steps ), $run );
+		$skipped = $plan['skipped'];
+		foreach ( $plan['run'] as $step ) {
+			if ( function_exists( 'kitwp_seed_' . $step ) ) {
 				$result[ $step ] = call_user_func( 'kitwp_seed_' . $step );
 			}
 		}
@@ -105,10 +184,15 @@ function kitwp_seed_page() {
 		}
 		echo '<div class="notice notice-success"><p><strong>' . esc_html( $steps[ $step ] ) . ':</strong> ' . esc_html( implode( ', ', $parts ) ) . '</p></div>';
 	}
+	foreach ( $skipped as $step => $files ) {
+		/* translators: 1: the seeder step, 2: its seed files. */
+		echo '<div class="notice notice-warning"><p>' . esc_html( sprintf( __( '%1$s: left out of Run all, %2$s is still the kit\'s example. Replace it with the site\'s data (or delete it), or run this step on its own to seed the example.', 'kitwp' ), $steps[ $step ], implode( ', ', $files ) ) ) . '</p></div>';
+	}
 	echo '<form method="post">';
 	wp_nonce_field( 'kitwp_seed' );
 	foreach ( $steps as $step => $label ) {
-		echo '<p><button class="button" name="kitwp_seed" value="' . esc_attr( $step ) . '">' . esc_html( $label ) . '</button></p>';
+		$example = kitwp_seed_example_files( $step ) ? ' ' . __( '(still the example: not in Run all)', 'kitwp' ) : '';
+		echo '<p><button class="button" name="kitwp_seed" value="' . esc_attr( $step ) . '">' . esc_html( $label . $example ) . '</button></p>';
 	}
 	echo '<p><button class="button button-primary" name="kitwp_seed" value="all">' . esc_html__( 'Run all', 'kitwp' ) . '</button></p></form></div>';
 }

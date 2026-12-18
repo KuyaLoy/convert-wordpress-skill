@@ -3,7 +3,7 @@
 source, and the study of that copy.
 
     python3 scripts/start.py <link | file.zip | folder> --root <wp_root> [--name "Site"] [--env doctor.json]
-                             [--into <web folder>] [--branch <name>] [--dry-run]
+                             [--into <web folder>] [--branch <name>] [--path fast|full] [--dry-run]
 
 It runs, in order, and stops at the first that fails (its exit code is passed on):
   1. new-site.py --start <wp_root> --name <Site>       two short handoff files (a closed chat loses nothing)
@@ -13,6 +13,10 @@ It runs, in order, and stops at the first that fails (its exit code is passed on
                               --site-draft <wp_root>/_plan/site.json
      its full output goes to <wp_root>/_plan/analyze.txt; doctor.json is copied to <wp_root>/_plan/doctor.json
      (setup.py reads it after the Plan OK).
+  4. The size switch: site.json "path" ("fast" or "full") and "path_counts". Templates and hand-built pages count,
+     not routes: a dynamic route, or 5 or more pages in one folder (locations, suburbs), is one template plus data.
+     fast = 15 or fewer, no shop, no member login, one language (qa-fast.py replaces the phase readers);
+     anything else full. --path fast|full is the developer's word and is kept on a later run.
 <web folder> defaults to the folder that holds <wp_root>. --env defaults to ./doctor.json when it exists.
 Then: finish _plan/site.json from the intake answers and run new-site.py <wp_root>/_plan/site.json --plan-only.
 Output: line 1 OK|FAIL start: ..., then one line per step. Exit 0 ok, 1 failed, 2 wrong usage, 4 the source is
@@ -37,6 +41,67 @@ def run(args):
     return r.returncode, (r.stdout or '') + (r.stderr or '')
 
 
+FAST_MAX = 15  # templates plus hand-built pages on the fast path
+GROUP_MIN = 5  # this many pages in one folder are one template plus data (locations, suburbs)
+SHOP = {'shop', 'cart', 'checkout', 'basket', 'store', 'product', 'products'}
+LOGIN = {'login', 'log-in', 'signin', 'sign-in', 'signup', 'sign-up', 'register', 'account', 'my-account',
+         'members', 'member', 'dashboard'}
+LANG = re.compile(r'^(?:en|fr|de|es|it|nl|pt|ja|zh|ko|ru|ar|pl|sv|da|no|nb|fi|tl|id|ms|vi|th|tr|he|el|cs|hu|ro)'
+                  r'(?:-[a-z]{2,4})?$')
+
+
+def size_path(routes, dynamic):
+    """("fast" or "full", the counts behind it) from the study's routes."""
+    static = [r for r in routes if r not in dynamic]
+    folders = {}
+    for r in static:
+        segs = [s for s in r.strip('/').split('/') if s]
+        if len(segs) >= 2:
+            folders.setdefault('/'.join(segs[:-1]), []).append(r)
+    generated = {r for rs in folders.values() if len(rs) >= GROUP_MIN for r in rs}
+    templates = len(dynamic) + len([1 for rs in folders.values() if len(rs) >= GROUP_MIN])
+    hand = len([r for r in static if r not in generated])
+    segs = [s for r in routes for s in r.lower().strip('/').split('/') if s]
+    langs = sorted({r.strip('/').split('/')[0] for r in routes if LANG.match(r.lower().strip('/').split('/')[0])})
+    # The usual layout: the default language unprefixed (/about/) beside /fr/...: that is one more language.
+    unprefixed = any(r.strip('/') and not LANG.match(r.lower().strip('/').split('/')[0]) for r in routes)
+    counts = {'templates': templates, 'hand_built': hand, 'routes': len(routes),
+              'shop': sorted(SHOP & set(segs)), 'login': sorted(LOGIN & set(segs)),
+              'languages': max(1, len(langs) + (1 if langs and unprefixed else 0))}
+    small = templates + hand <= FAST_MAX and not counts['shop'] and not counts['login'] and counts['languages'] == 1
+    return ('fast' if small else 'full'), counts
+
+
+def path_reason(counts):
+    bits = [f"{counts['templates'] + counts['hand_built']} templates or hand-built pages "
+            f"({counts['hand_built']} pages, {counts['templates']} templates, {counts['routes']} routes)"]
+    bits.append('shop: ' + ', '.join(counts['shop']) if counts['shop'] else 'no shop')
+    bits.append('member login: ' + ', '.join(counts['login']) if counts['login'] else 'no member login')
+    bits.append(f"{counts['languages']} languages" if counts['languages'] > 1 else 'one language')
+    return ', '.join(bits)
+
+
+def set_path(site_json, routes, dynamic, wanted):
+    """Write "path" and "path_counts" into site.json; return the line that says which path and why."""
+    try:
+        with open(site_json, encoding='utf-8') as fh:
+            site = json.load(fh)
+    except (OSError, ValueError):
+        return f'- path: not set ({site_json} cannot be read)'
+    found, counts = size_path(routes, dynamic)
+    kept = not wanted and (site.get('path_counts') or {}).get('set_by') == 'developer' and site.get('path')
+    chosen = wanted or (site['path'] if kept else found)
+    counts['set_by'] = 'developer' if (wanted or kept) else 'study'
+    site['path'], site['path_counts'] = chosen, counts
+    with open(site_json, 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump(site, fh, indent=2, ensure_ascii=False)
+        fh.write('\n')
+    why = path_reason(counts)
+    if counts['set_by'] == 'developer':
+        return f'- path: {chosen} (the developer\'s word; the study says {found}: {why})'
+    return f'- path: {chosen} ({why}; fast is {FAST_MAX} or fewer, no shop or login, one language)'
+
+
 def fail(step, code, out):
     lines = [l for l in out.strip().splitlines() if l.strip()]
     print(f'FAIL start: {step} stopped (exit {code})')
@@ -53,6 +118,7 @@ def main():
     ap.add_argument('--env', help="doctor.py's --json file (default: ./doctor.json if it exists)")
     ap.add_argument('--into', help='where the copy goes (default: the folder that holds --root)')
     ap.add_argument('--branch')
+    ap.add_argument('--path', choices=('fast', 'full'), help="the developer's word on the size switch")
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
 
@@ -128,6 +194,8 @@ def main():
     draft = re.search(r'^site draft: .*$', out, re.M)
     if draft:
         lines.append('- ' + draft.group(0).replace(root, '<wp_root>'))
+    lines.append(set_path(os.path.join(plan, 'site.json'), an.get('routes') or [], an.get('dynamic_routes') or [],
+                          a.path))
 
     print(f'OK start: intake ready in {root}')
     print('\n'.join(lines))

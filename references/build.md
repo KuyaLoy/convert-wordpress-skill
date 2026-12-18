@@ -260,6 +260,11 @@ stay theme files.
   print them.
 - Idempotent: a hash per item; each step reports created, updated, same, kept. A CF7 form edited in wp-admin since
   it was seeded is "kept". Run all twice: the second run must say "same" everywhere.
+- **Run all skips the examples:** new-site.py records the hash of each seed example it copies
+  (`_setup/seed/examples.json`); Run all leaves out a step while any of its files is still byte for byte the example
+  (a notice names the files; the step's button says "(still the example: not in Run all)"). Replace the examples
+  with the site's data (the exporters or by hand), or delete them; a step's own button seeds the example on
+  purpose. (Run all once wrote the example pages.json's Page Sections over real About and Thank-you pages.)
 - Settings are written by field key, even when equal to the default; true/false as 1 and 0.
 - Exporters (`_plan/tools/seed/`): `export.mjs` reads the source's content modules (fill its SITE MAPPING blocks),
   `originals.py` swaps in the best original of each image (Media above), `export-pages.py` turns the built HTML
@@ -348,8 +353,8 @@ five rules, in the same order, are in the figma-to-wordpress skill.
    `phpcs.xml.dist` (`customEscapingFunctions` and `customAutoEscapedFunctions`: `kitwp_inline`, `kitwp_img`,
    `kitwp_inline_svg`, `kitwp_html`... add the build's own); no blanket ignores (a specific `phpcs:ignore` with its
    reason is fine). `npm run lint` (ESLint and Prettier; _tw has it, new-site.py adds it to Barebones with the copied
-   static CSS left out of Prettier). The read-only code review (`references/qa-run.md`) at every phase gate,
-   not only the first.
+   static CSS left out of Prettier). The read-only code review (`references/qa-run.md`) at every phase gate
+   on the full path; on the fast path, once, by the P5 reader.
 
 The long form: the zoho-command-center skill's `references/code-quality.md` > DRY, KISS and SOLID (S); its
 `scripts/dup_check.py` finds repeated blocks of 10+ lines (when installed; else the read-only reader looks for them).

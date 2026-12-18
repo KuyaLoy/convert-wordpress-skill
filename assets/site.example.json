@@ -23,10 +23,13 @@
   "form_class": "contact-form",
   "chat_selector": "",
   "chat": false,
+  "quote": false,
   "blog": false,
   "comments": false,
   "search": false,
   "mega_menu": false,
+  "parity_masks": {},
+  "qa_fast_skip": {},
   "forms": [
     "the contact form"
   ],

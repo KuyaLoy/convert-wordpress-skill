@@ -77,7 +77,7 @@ function kitwp_rest_hide_users( $endpoints ) {
 add_filter( 'rest_endpoints', 'kitwp_rest_hide_users' );
 
 /**
- * oEmbed answers (/wp-json/oembed/1.0/embed) without the author: WordPress puts the page author's display name and
+ * The oEmbed answers (/wp-json/oembed/1.0/embed) without the author: WordPress puts the page author's display name and
  * author URL in them, which names a login account.
  *
  * @param array<string, mixed> $data oEmbed response data.

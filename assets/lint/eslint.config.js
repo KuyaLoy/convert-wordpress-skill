@@ -1,5 +1,6 @@
-// ESLint for the theme's own JavaScript (Barebones; _tw ships its own). Errors that break pages, no style rules:
-// Prettier does the style. No plugins, so `npx eslint` needs nothing else installed.
+// ESLint for the theme's own JavaScript (Barebones; _tw ships its own, and new-site.py gives its theme/assets and
+// theme/js the browser globals). Errors that break pages, no style rules: Prettier does the style. No plugins, so
+// `npx eslint` needs nothing else installed. Every script here runs in the browser (assets/, js/): browser globals.
 const browser = Object.fromEntries(
 	[
 		'window',
@@ -40,6 +41,29 @@ const browser = Object.fromEntries(
 		'performance',
 		'Promise',
 		'globalThis',
+		'crypto',
+		'atob',
+		'btoa',
+		'alert',
+		'confirm',
+		'screen',
+		'Image',
+		'Blob',
+		'File',
+		'FileReader',
+		'TextEncoder',
+		'TextDecoder',
+		'KeyboardEvent',
+		'MouseEvent',
+		'HTMLFormElement',
+		'HTMLInputElement',
+		'queueMicrotask',
+		'structuredClone',
+		'requestIdleCallback',
+		'cancelIdleCallback',
+		'scrollTo',
+		'innerWidth',
+		'innerHeight',
 	].map((name) => [name, 'readonly']),
 );
 
@@ -50,7 +74,7 @@ export default [
 		languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: browser },
 		rules: {
 			'no-undef': 'error',
-			'no-unused-vars': ['error', { args: 'none' }],
+			'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
 			'no-redeclare': 'error',
 			'no-dupe-keys': 'error',
 			'no-unreachable': 'error',

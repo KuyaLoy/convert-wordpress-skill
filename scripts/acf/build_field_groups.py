@@ -43,6 +43,7 @@ KEY = 'kitk'                     # ACF key prefix (new-site.py fills it)
 THEME = '{{THEME}}'              # theme folder name
 LEADS_PORTAL = '{{LEADS_PORTAL}}' == 'yes'  # new-site.py: yes only when the profile names a leads portal
 MEGA_MENU = '{{MEGA_MENU}}' == 'yes'  # new-site.py: yes only when site.json "mega_menu" is true (the design has one)
+QUOTE_FORM = '{{QUOTE_FORM}}' == 'yes'  # new-site.py: yes only when site.json "quote" is true (the kit's Quote Form)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 THEME_DIR = os.path.join(ROOT, 'wp-content', 'themes', THEME)
 if os.path.exists(os.path.join(THEME_DIR, 'theme', 'functions.php')):  # _tw: WordPress loads <theme>/theme/
@@ -247,11 +248,12 @@ groups[f'group_{KEY}_theme_settings'] = field_group(f'group_{KEY}_theme_settings
     g.area('map', 'Map', '', rows=2,
            instructions='Paste the Google Maps link from the address bar, the embed code (Share > Embed a map) or just '
                         'the address. Empty: the default city until the address is confirmed.'),
-    g.tab('Quote form'),
-    g.rep('qf_service_options', 'General service options',
-          [g.text('label', 'Option', '', 'qf_service_options', instructions='One service, as the list shows it.')],
-          button='Add option',
-          instructions='The service list on pages without their own list, and in the pop-up.'),
+    # The kit's Quote Form only (site.json "quote": true): the service list of its pop-up (forms.php).
+    *([g.tab('Quote form'),
+       g.rep('qf_service_options', 'General service options',
+             [g.text('label', 'Option', '', 'qf_service_options', instructions='One service, as the list shows it.')],
+             button='Add option',
+             instructions='The service list on pages without their own list, and in the pop-up.')] if QUOTE_FORM else []),
     g.tab('Branding'),
     g.any('image', 'logo', 'Logo', width=35, instructions='The header logo (SVG or PNG).'),
     g.any('image', 'email_logo', 'Email logo', width=35, instructions='The logo at the top of the emails: a PNG (emails do not show SVG).'),

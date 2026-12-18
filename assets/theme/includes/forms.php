@@ -153,7 +153,10 @@ function kitwp_popup_form( $context ) {
 		]
 	);
 }
-add_action( 'kitwp_quote_form', 'kitwp_popup_form' );
+// Only for a site with the quote pop-up (site.json "quote": true, config.php KITWP_QUOTE_POPUP).
+if ( defined( 'KITWP_QUOTE_POPUP' ) && KITWP_QUOTE_POPUP ) {
+	add_action( 'kitwp_quote_form', 'kitwp_popup_form' );
+}
 
 // CF7's own front-end script and stylesheet are not used: the forms post normally, as on the static site.
 add_filter( 'wpcf7_load_js', '__return_false' );

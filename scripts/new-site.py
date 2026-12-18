@@ -32,13 +32,19 @@ content model in build_field_groups.py or the parity routes and settings):
      must-use files: the environment by host, and comments off unless site.json "comments" is true.
   3. Project: _plan/ (plan templates, tools/), _setup/seed/, _setup/launch/ (RUNBOOK.md, htaccess-live.txt,
      report.html), BUILD-MAP.md, handoff.md, ai-handoff-summary.md, and the private-files block in .htaccess.
+     The seed examples' hashes go into _setup/seed/examples.json: the seeder's "Run all" skips a step while its file
+     is still the example. The kit's Quote Form (its seed example, pop-up, lead-form part and the Theme Settings
+     service list) only with site.json "quote": true; the chat's seed example only with a chat ("chat"). The
+     starter's own PHP files and their hashes go into _setup/starter-files.json (first run only): qa-fast.py's
+     WordPress-Docs run leaves a file out while it is unchanged.
 Tokens: kitwp/KITWP/Kitwp (PHP prefix), kitk (ACF key prefix), every {{NAME}} from site.json,
 <!-- starter:barebones --> / <!-- starter:tw --> blocks, on their own lines or inline (kept only for the chosen
 starter), and <!-- if:NAME --> / <!-- unless:NAME --> blocks for this site's switches: redirects, tracking, forms,
-portal, chat, blog, comments, www (the runbook and the live .htaccess hold only the steps this site needs).
+portal, chat, quote, blog, comments, www (the runbook and the live .htaccess hold only the steps this site needs).
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -190,6 +196,9 @@ FORMS = [str(x).strip() for x in (site['forms'] if isinstance(site.get('forms'),
          if str(x).strip()]
 if CHAT and not any('chat' in x.lower() for x in FORMS):
     FORMS.append('the chat')
+# The kit's Quote Form (site.json "quote": true): its seed example, its pop-up and the Theme Settings service list.
+# Off by default: most sites have their own forms, and every unused part was a leftover to clean by hand.
+QUOTE = site.get('quote') is True
 GTM = str(site.get('gtm') or '').strip()
 TRACKING = bool(GTM) and not re.fullmatch(r'GTM-X+', GTM, re.I)  # GTM-XXXXXXX is the example's placeholder
 _tracking = profile.get('tracking') or {}
@@ -235,6 +244,9 @@ values = {
     'TIMEZONE': site.get('timezone', 'UTC'),
     'FORM_CLASS': site.get('form_class', 'lead-form'),
     'CHAT_SELECTOR': site.get('chat_selector', ''),
+    # The quote pop-up (config.php KITWP_QUOTE_POPUP) and the Theme Settings "Quote form" tab (build_field_groups.py).
+    'QUOTE_POPUP': 'true' if QUOTE else 'false',
+    'QUOTE_FORM': 'yes' if QUOTE else 'no',
     # Font links exactly as the static <head> prints them. PHPCS flags hand-printed stylesheets: each line gets an
     # ignore on the line before it (the closing ?> eats its newline, so the page shows only the link).
     'FONT_LINKS': '\n'.join('<?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- the static head\'s own '
@@ -388,12 +400,16 @@ def old_urls_planned():
 
 
 FLAGS.update(redirects=old_urls_planned(), tracking=TRACKING, forms=bool(FORMS), chat=CHAT, blog=BLOG, www=WWW,
-             comments=COMMENTS,
+             comments=COMMENTS, quote=QUOTE,
              portal=values['LEADS_PORTAL'] == 'yes', leadsitem=bool(values['LEADS_ITEM']),
              trackplugin=bool(_tracking.get('plugin')))
 if site.get('redirects') is False and FLAGS['redirects']:
     notes.append('site.json says "redirects": false, but _plan/OLD-SITE-URLS.md lists 301 rows: the launch files '
                  'include the Redirection steps')
+if not QUOTE and any(w in x.lower() for x in FORMS for w in ('quote', 'pop-up', 'popup')):
+    notes.append('site.json "forms" names a quote form or pop-up, but "quote" is not true: the kit\'s Quote Form, its '
+                 'pop-up and the Theme Settings service list were left out. Build the site\'s own form, or set '
+                 '"quote": true (the quote entry of the kit\'s assets/seed/forms.json goes into forms.json by hand)')
 if not isinstance(site.get('forms'), list):
     notes.append('site.json has no "forms" list: the runbook tests "the contact form" only. List every lead form in '
                  'plain words (for example ["the contact form", "the quote pop-up"]; [] for none), then run this '
@@ -526,8 +542,45 @@ def tidy_starter():
     done += [f'functions.php: {x}' for x in edit_php(fn_path, edits)]
     if not BLOG:
         done += tidy_tw_blog()
+    done += tw_lint_globals()
     done += abspath_guards()
     return done
+
+
+TW_LINT = '''\t{
+\t\t// The theme's front-end scripts, served as they are (the kit's assets/, _tw's js/): browser globals; a caught
+\t\t// error may go unused.
+\t\tfiles: ['theme/assets/**/*.js', 'theme/js/**/*.js'],
+\t\tlanguageOptions: {
+\t\t\tglobals: {
+\t\t\t\t...globals.browser,
+\t\t\t},
+\t\t},
+\t\trules: {
+\t\t\t'no-unused-vars': ['error', { caughtErrors: 'none' }],
+\t\t},
+\t},
+'''
+
+
+def tw_lint_globals():
+    """_tw's eslint.config.js gives browser globals to javascript/ only, so the scripts the theme serves as they are
+    (the kit's theme/assets/*.js, the static site's own in theme/js/) failed lint with no-undef on window and document.
+    One block for them, before the closing bracket; once."""
+    p = os.path.join(theme_root, 'eslint.config.js')
+    if not exists(p) or 'theme/assets/' in read(p):
+        return []
+    text = read(p)
+    end = text.rstrip().rfind('];')
+    if not re.search(r"^import globals from 'globals';", text, re.M) or end < 0:
+        notes.append(f'{rel(p)}: give theme/assets/**/*.js and theme/js/**/*.js the browser globals by hand (no '
+                     "\"import globals from 'globals'\" or no closing ]; found)")
+        return []
+    head = text[:end].rstrip()
+    if not head.endswith((',', '[')):
+        head += ','
+    write(p, head + '\n' + TW_LINT + text[end:])
+    return [rel(p) + ' (browser globals for theme/assets and theme/js)']
 
 
 GUARD = "defined( 'ABSPATH' ) || exit;"
@@ -841,8 +894,14 @@ plan += [
     (os.path.join(A, 'report', 'report-template.html'), os.path.join(root, '_setup', 'launch', 'report.html')),
 ]
 # The chat lead pattern ships only for a site with a chat (site.json "chat"); an unused kit file is lint noise.
+SEED = os.path.join(root, '_setup', 'seed')
 if not CHAT:
-    plan = [(s, d) for s, d in plan if not d.endswith(os.path.join('assets', 'chat-save.js'))]
+    plan = [(s, d) for s, d in plan if not d.endswith(os.path.join('assets', 'chat-save.js'))
+            and d != os.path.join(SEED, 'chat-form.txt')]
+# The Quote Form (its Form tab example and the lead-form part the pop-up prints) only for site.json "quote": true.
+if not QUOTE:
+    plan = [(s, d) for s, d in plan if d not in (os.path.join(SEED, 'quote-form.txt'),
+                                                 os.path.join(theme, 'template-parts', 'sections', 'lead-form.php'))]
 if not FORM_DEFAULT:
     plan = [(s, d) for s, d in plan if not d.endswith(os.path.join('assets', 'form-default.css'))]
 # --launch-files: only the runbook and the live .htaccess, written again (the old ones kept, see below).
@@ -914,6 +973,30 @@ def parity_tune(dst, text):
     return text
 
 
+# The kit's seed files that are examples, not the site's data (the two email templates are the site's): their
+# hashes go into _setup/seed/examples.json, and the seeder's "Run all" leaves out a step while its file is unchanged.
+NOT_EXAMPLES = ('lead-email.html', 'autoreply-email.html')
+examples = {}
+
+
+def seed_tune(dst, text):
+    """The seed examples without the parts this site did not ask for: forms.json's quote and chat entries,
+    settings.json's quote service list. Records each example written (its hash) for examples.json."""
+    if os.path.dirname(dst) != SEED:
+        return text
+    name = os.path.basename(dst)
+    if name == 'forms.json':
+        forms = json.loads(text)
+        drop = [k for k, on in (('quote', QUOTE), ('chat', CHAT)) if not on and k in forms]
+        if drop:
+            text = json.dumps({k: v for k, v in forms.items() if k not in drop}, indent=2, ensure_ascii=False) + '\n'
+    elif name == 'settings.json' and not QUOTE:
+        text = re.sub(r',\n[ \t]*"qf_service_options":[^\n]*\n', '\n', text)
+    if name not in NOT_EXAMPLES:
+        examples[name] = hashlib.sha256(text.encode('utf-8')).hexdigest()
+    return text
+
+
 def intake_notes(dst):
     """The notes of an intake handoff file (new-site.py --start), or None for a real project file."""
     if not os.path.exists(dst):
@@ -963,7 +1046,7 @@ for src, dst in plan:
         if dst.endswith(os.sep + 'PLAN.md'):
             write(dst, source_rows(fill(read(src))).replace('<!-- kit:secrets -->\n\n', ''))
         else:
-            write(dst, parity_tune(dst, fill(read(src))))
+            write(dst, seed_tune(dst, parity_tune(dst, fill(read(src)))))
     elif not a.dry_run:
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copyfile(src, dst)
@@ -976,6 +1059,18 @@ if a.launch_files:
     for n in notes:
         print('- ' + n)
     sys.exit(0)
+if examples and not a.dry_run:
+    ex_path = os.path.join(SEED, 'examples.json')
+    try:
+        known = json.loads(read(ex_path)).get('files', {}) if os.path.exists(ex_path) else {}
+    except ValueError:
+        known = {}
+    known.update(examples)
+    write(ex_path, json.dumps({'_about': 'The seed files new-site.py copied as examples, with their SHA-256 when '
+                                         'copied. While a file is unchanged, Tools > Seeder > Run all leaves its step '
+                                         'out (its own button still runs it). Replace the examples with the site\'s '
+                                         'data; never edit this file.',
+                               'files': dict(sorted(known.items()))}, indent=2) + '\n')
 if backed:
     notes.append(f'--force: {len(backed)} kit files replaced; the replaced versions are in _setup/kit-backup-{stamp}/')
 
@@ -997,7 +1092,7 @@ fn = os.path.join(theme, 'functions.php')
 kit_list = '[ ' + ', '.join(f"'{f}'" for f in KIT_FILES) + ' ]'
 kit_block = ('\n// Conversion kit (convert-to-wordpress): config first, seed.php before seed-pages.php. seed, seed-pages and\n'
              '// snapshot do nothing outside WP_ENVIRONMENT_TYPE "local". After every PHP save: php -l, PHPCS, and\n'
-             "// grep -h \"^function\" includes/*.php | sed 's/(.*//' | sort | uniq -d   (must print nothing)\n"
+             "// grep -h \"^function\" includes/*.php | sed 's/(.*//' | sort | uniq -d   (it must print nothing).\n"
              f'foreach ( {kit_list} as ${prefix}_kit_file ) {{\n'
              f"\trequire_once get_template_directory() . '/includes/' . ${prefix}_kit_file . '.php';\n}}\n")
 if a.plan_only:
@@ -1024,6 +1119,25 @@ elif 'BEGIN Private project files' not in read(ht):
         shutil.copyfile(ht, os.path.join(root, '_setup', 'htaccess.before-kit'))
     write(ht, block + '\n' + read(ht))
     notes.append('.htaccess: the private-files block was added at the top (the old file: _setup/htaccess.before-kit)')
+
+# The starter's own PHP files as this first run left them, with their SHA-256: qa-fast.py's WordPress-Docs run leaves
+# a file out while it is unchanged (the starter's docblocks are not the build's work). The kit's files are not listed.
+starter_rec = os.path.join(root, '_setup', 'starter-files.json')
+if not a.plan_only and not a.dry_run and not os.path.exists(starter_rec):
+    kit_dst = {os.path.normcase(os.path.abspath(d)) for _, d in plan}
+    if starter == 'barebones':
+        kit_dst.add(os.path.normcase(os.path.abspath(fn)))  # the kit's functions.php
+    found = {}
+    for d, dirs, names in os.walk(theme_root):
+        dirs[:] = [x for x in dirs if x not in ('node_modules', 'vendor', 'tests', '.git')]
+        for n in names:
+            f = os.path.join(d, n)
+            if n.endswith('.php') and os.path.normcase(os.path.abspath(f)) not in kit_dst:
+                with open(f, 'rb') as fh:
+                    found[os.path.relpath(f, theme_root).replace('\\', '/')] = hashlib.sha256(fh.read()).hexdigest()
+    write(starter_rec, json.dumps({'_about': "The starter theme's own PHP files as new-site.py left them. qa-fast.py's "
+                                             'WordPress-Docs run leaves a file out while it is unchanged; never edit '
+                                             'this file.', 'files': dict(sorted(found.items()))}, indent=2) + '\n')
 
 left = set()
 if not a.dry_run:

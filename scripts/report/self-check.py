@@ -33,6 +33,12 @@ then one line per finding: "<class>: <where>: <what>". Exit 1 when anything is f
   attribution    a kit theme without the attribution journey script (assets/attribution.js with the visits, engaged
                  time and page path), or a seeded form (_setup/seed/forms.json) whose lead email has no intent line
                  ([_<key>_intent]) or no "Where this lead came from" ([_<key>_source]) mail-tag
+  img-dims       an <img> without width and height attributes (the page shifts as it loads): in a theme template's
+                 HTML (an <img> whose attributes PHP prints is not judged) and, with --url, in the home page. An
+                 inline style with a fixed height or width counts as sized
+  comment-id     a code comment (PHP, JS, CSS, HTML) with a ticket or task ID (ABC-T12, ABCD-123) or a phase or step
+                 label (P3, phase 2, step 4, task 7): a comment says why, never which ticket. Strings, CSS colours
+                 and UTF-8, ISO-, SHA-, PSR-, RFC-, CVE-, WCAG- and GTM- names are left alone
   tokens         with --wp (WP-CLI): a {name} in a published post's content or custom fields that is not a global
                  value (<prefix>_token_map(): built-ins, Theme Settings > Global values, the tokens filter); it
                  shows on the page as typed. Only {lowercase_letters_digits_and_underscores} counts, so CSS, JSON
@@ -107,6 +113,12 @@ TOKENS_PHP = (
     ' (int) $r->id, "title" => (string) $r->title, "name" => $n ]; } } }'
     ' echo wp_json_encode( [ "unknown" => array_values( $found ) ] );'
 )
+IMG_TAG = re.compile(r'<img\b[^>]*>', re.I)
+IMG_SRC = re.compile(r'(?<![\w-])src\s*=\s*["\']([^"\']*)', re.I)
+PHP_OPEN = re.compile(r'<\?(?:php\b|=)?')
+# A ticket or task ID, or a phase or step label: ABC-T12, ABCD-123, P3, phase 2, step 4, task 7.
+COMMENT_ID = re.compile(r'\b(?!(?:UTF|ISO|SHA|MD|PSR|RFC|CVE|WCAG|GTM|ES)-\d)[A-Z][A-Z0-9]{1,9}-T?\d+\b|\bP\d{1,2}\b'
+                        r'|(?i:\b(?:phase|step|task|ticket|sprint)\s*#?\s*\d+\b)')
 SKIP_DIRS = ('node_modules', 'vendor', 'tests', '.git', 'acf-json', 'starter-removed', 'dist', 'build')
 
 
@@ -225,6 +237,142 @@ def check_php(theme, out):
         n = s.count('\n')
         if n > 300:
             out.append(('size', os.path.relpath(p, theme).replace('\\', '/'), f'{n} lines: split it by job'))
+
+
+def img_sized(tag):
+    """An <img> tag with width and height attributes, or an inline style that fixes its height or width. A tag
+    whose attributes PHP prints (a bare PHP mark outside the quoted values) is not judged: True."""
+    if 'PHP' in re.sub(r'"[^"]*"|\'[^\']*\'', '', tag):
+        return True
+    if re.search(r'(?<![\w-])width\s*=', tag, re.I) and re.search(r'(?<![\w-])height\s*=', tag, re.I):
+        return True
+    style = re.search(r'(?<![\w-])style\s*=\s*("[^"]*"|\'[^\']*\')', tag, re.I)
+    return bool(style and re.search(r'(?<![\w-])(height|width)\s*:\s*\d', style.group(1), re.I))
+
+
+def unsized_imgs(html):
+    """(offset, src) of each <img> without width and height in HTML ('' src when PHP prints it)."""
+    for m in IMG_TAG.finditer(html):
+        if not img_sized(m.group(0)):
+            src = IMG_SRC.search(m.group(0))
+            yield m.start(), src.group(1).strip() if src and 'PHP' not in src.group(1) else ''
+
+
+def skip_string(s, i):
+    """The offset after the string literal that starts at s[i] (a backslash escapes the next character)."""
+    j = i + 1
+    while j < len(s) and s[j] != s[i]:
+        j += 2 if s[j] == '\\' else 1
+    return j + 1
+
+
+def php_end(s, i):
+    """Where the PHP code from s[i] ends, as PHP reads it: at a ?> in the code or in a // or # comment, not in a
+    string or a /* */ comment; the file's end when the block never closes."""
+    n = len(s)
+    while i < n and not s.startswith('?>', i):
+        if s[i] in '\'"':
+            i = skip_string(s, i)
+        elif s.startswith('/*', i):
+            k = s.find('*/', i + 2)
+            i = n if k == -1 else k + 2
+        elif s.startswith('//', i) or (s[i] == '#' and s[i + 1:i + 2] != '['):
+            while i < n and s[i] != '\n' and not s.startswith('?>', i):
+                i += 1
+        else:
+            i += 1
+    return min(i, n)
+
+
+def php_parts(s):
+    """A PHP file as [(is_php, start, end)]: the HTML spans and each PHP block's code (its tags left out)."""
+    parts, i = [], 0
+    while i < len(s):
+        m = PHP_OPEN.search(s, i)
+        if not m:
+            parts.append((False, i, len(s)))
+            break
+        end = php_end(s, m.end())
+        parts += [(False, i, m.start()), (True, m.end(), end)]
+        i = end + 2
+    return parts
+
+
+def php_masked(s):
+    """The file's HTML with every PHP block as " PHP " (its line breaks kept, so line numbers stay)."""
+    return ''.join(' PHP ' + '\n' * s[a:b].count('\n') if is_php else s[a:b] for is_php, a, b in php_parts(s))
+
+
+def img_message(src):
+    return (f'<img src="{src}">' if src else '<img>') + ' has no width and height attributes: add them (the ' \
+        'image\'s own size) so the page does not shift as it loads'
+
+
+def check_img_templates(theme, out):
+    """Theme templates (the kit's own files left out): each <img> in the HTML without width and height."""
+    for p in files(theme, ('.php',)):
+        rel = os.path.relpath(p, theme).replace(os.sep, '/')
+        if rel in KIT_FILES:
+            continue
+        html = php_masked(read(p))
+        for pos, src in unsized_imgs(html):
+            out.append(('img-dims', f'{rel}:{html[:pos].count(chr(10)) + 1}', img_message(src)))
+
+
+def check_img_rendered(url, out):
+    """With --url: each <img> on the home page without width and height."""
+    page = url.rstrip('/') + '/'
+    for _, src in unsized_imgs(fetch(page)):
+        out.append(('img-dims', page, img_message(src)))
+
+
+def code_comments(code, start, kind):
+    """(offset, text) of each comment in code: /* */ always, // in PHP and JS, # in PHP; strings skipped."""
+    quotes = '\'"`' if kind == 'js' else '\'"'
+    i, n = 0, len(code)
+    while i < n:
+        c = code[i]
+        if c in quotes:
+            i = skip_string(code, i)
+        elif code.startswith('/*', i):
+            j = code.find('*/', i + 2)
+            j = n if j == -1 else j
+            yield start + i + 2, code[i + 2:j]
+            i = j + 2
+        elif (kind != 'css' and code.startswith('//', i)) or (kind == 'php' and c == '#' and code[i + 1:i + 2] != '['):
+            j = code.find('\n', i)
+            j = n if j == -1 else j
+            yield start + i, code[i:j]
+            i = j
+        else:
+            i += 1
+
+
+def comments(s, kind):
+    """(offset, text) of each comment in a file: in PHP the code blocks' comments and the HTML's <!-- -->."""
+    if kind != 'php':
+        yield from code_comments(s, 0, kind)
+        return
+    for is_php, a, b in php_parts(s):
+        if is_php:
+            yield from code_comments(s[a:b], a, 'php')
+        else:
+            yield from ((a + c.start(1), c.group(1)) for c in re.finditer(r'<!--(.*?)-->', s[a:b], re.S))
+
+
+def check_comment_ids(theme, out):
+    """A ticket or task ID or a phase or step label in a comment (the kit's own PHP files left out)."""
+    for p in files(theme, ('.php', '.js', '.css')):
+        rel = os.path.relpath(p, theme).replace(os.sep, '/')
+        if rel in KIT_FILES or p.endswith('.min.css'):
+            continue
+        s = read(p)
+        for pos, text in comments(s, p.rsplit('.', 1)[-1]):
+            m = COMMENT_ID.search(text)
+            if m:
+                out.append(('comment-id', f'{rel}:{s[:pos + m.start()].count(chr(10)) + 1}',
+                            f'"{m.group(0)}" in a comment: say why the code is there, never the ticket, task, phase '
+                            'or step'))
 
 
 def check_leftovers(theme, out):
@@ -469,6 +617,8 @@ def main(argv):
     check_instructions(theme, out)
     check_php(theme, out)
     check_leftovers(theme, out)
+    check_img_templates(theme, out)
+    check_comment_ids(theme, out)
     check_launch(wp_root, out)
     check_lead_storage(theme, wp_root, out)
     check_branding(theme, wp_root, opt.get('--url', ''), opt.get('--wp', ''), out)
@@ -479,6 +629,7 @@ def main(argv):
         check_tracking(theme, find(opt['--profile']), out)
     if opt.get('--url'):
         check_public(opt['--url'], wp_root, theme, out)
+        check_img_rendered(opt['--url'], out)
     classes = sorted({c for c, _, _ in out})
     print('OK self-check: 0 found' if not out else f'FAIL self-check: {len(out)} found ({", ".join(classes)})')
     shown = out if '-v' in argv else out[:20]

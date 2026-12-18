@@ -43,14 +43,14 @@ function kitwp_mail_h( $text ) {
 
 /**
  * The logo in the email header: Theme Settings > Branding "Email logo" (a PNG from the Media Library, seeded from
- * the static build), else the theme's assets/email/email-logo.png when that file exists. Neither: '' and the
- * emails show the logo's alt text instead of a broken image (kitwp_mail_no_empty_img()).
+ * the static build), else the theme's assets/email/email-logo.png when that file exists. Neither (or only a WebP):
+ * '' and the emails show the logo's alt text instead of a broken image (kitwp_mail_no_empty_img()). The templates
+ * give the logo a width and height:auto, so a short logo keeps its own height.
  *
  * @return string URL, or ''.
  */
 function kitwp_email_logo_url() {
-	$id  = (int) kitwp_setting( 'email_logo' );
-	$url = $id ? (string) wp_get_attachment_url( $id ) : '';
+	$url = kitwp_email_image_url( (int) kitwp_setting( 'email_logo' ) );
 	if ( '' !== $url ) {
 		return $url;
 	}
@@ -96,11 +96,12 @@ function kitwp_email_badge() {
 			'alt'  => '',
 		];
 	}
-	$id  = (int) kitwp_setting( 'email_badge' );
-	$src = $id ? (string) wp_get_attachment_url( $id ) : '';
-	$alt = $id ? trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) : '';
+	$id   = (int) kitwp_setting( 'email_badge' );
+	$src  = kitwp_email_image_url( $id );
+	$alt  = $id ? trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) : '';
+	$file = kitwp_email_image_ok( KITWP_EMAIL_BADGE ) && file_exists( get_theme_file_path( KITWP_EMAIL_BADGE ) );
 	return [
-		'src'  => '' !== $src ? $src : ( '' !== KITWP_EMAIL_BADGE && file_exists( get_theme_file_path( KITWP_EMAIL_BADGE ) ) ? get_theme_file_uri( KITWP_EMAIL_BADGE ) : '' ),
+		'src'  => '' !== $src ? $src : ( $file ? get_theme_file_uri( KITWP_EMAIL_BADGE ) : '' ),
 		'link' => (string) ( kitwp_setting( 'agency_link' ) ? kitwp_setting( 'agency_link' ) : KITWP_EMAIL_BADGE_LINK ),
 		'alt'  => '' !== $alt ? $alt : KITWP_EMAIL_BADGE_ALT,
 	];
@@ -154,10 +155,10 @@ function kitwp_lead_extras( $lead ) {
  * [_kitk_rating], [_kitk_services] and [_kitk_posts] the auto-reply's blocks (includes/forms-autoreply.php).
  * With "Exclude lines with blank mail-tags" on, a row whose tags are all empty is left out, as the static email.
  *
- * @param string|null    $output   Replacement so far.
- * @param string         $name     Tag name.
- * @param bool           $html     HTML body.
- * @param WPCF7_MailTag  $mail_tag Mail tag.
+ * @param string|null   $output   Replacement so far.
+ * @param string        $name     Tag name.
+ * @param bool          $html     HTML body.
+ * @param WPCF7_MailTag $mail_tag Mail tag.
  * @return string|null
  */
 function kitwp_lead_special_tags( $output, $name, $html, $mail_tag = null ) {

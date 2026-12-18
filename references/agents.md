@@ -143,10 +143,14 @@ a minified bundle tens of thousands. So:
   install --no-audit --no-fund --loglevel=error`; `-q` or `--quiet` where a tool has it.
 - Screenshots only for a failure, cropped to the region, and QA's one scaled-down shot per page and width
   (`references/qa-run.md` > Responsive QA). Batch shell commands.
-- Context: read it at each step and inside long steps (after each helper or subagent returns, about every 10 tool
-  calls); at 60% one heads-up line; at 80% stop at the next safe point, even mid-step, checkpoint (board, both handoff files),
-  send the stop report and give the continue line (`references/phases-and-qa.md` > Context and new chats). Where to
-  see it per tool, and what to do without a meter: > Per tool.
+- Context (lean rule 8): read it at each step and inside long steps (after each helper or subagent returns, about
+  every 10 tool calls); at 150k one heads-up line; past 200k stop at the next safe point, even mid-step, checkpoint
+  (board, both handoff files), send the stop report and give the continue line (`references/phases-and-qa.md` >
+  Context and new chats). No subagent works past 250k. Where to see it per tool, and what to do without a meter:
+  > Per tool.
+- Shell jobs (lean rule 9): long commands in the foreground with a time limit and stdin closed (`< /dev/null`); a
+  command the tool moved to the background is read in the same turn and stopped when it shows no new output for 2
+  minutes. Never end a turn waiting on your own command.
 - Model choice where the agent offers it: the strongest model for P0 analysis, CSS and layout failures the
   diffs cannot place, forms and email, the security review and the launch; a faster one for running scripts,
   seeding, lint loops, board and handoff updates and re-runs of failed checks.
@@ -176,10 +180,15 @@ a minified bundle tens of thousands. So:
 
 When the agent can start subagents, use them where the team needs a second pair of eyes or parallel hands:
 
-- the read-only QA check at the end of each phase: a fresh subagent that did not write the code, run in the
+- the read-only QA check: on the full path at the end of each phase, on the fast path once, at P5
+  (`references/phase-steps.md` > The two paths); a fresh subagent that did not write the code, run in the
   background (each tool's call is in > Per tool); a cheaper model is allowed for it, never in an L task (a whole
-  conversion is L);
+  conversion is L); a second reader only for a blocker or major, on those items only;
   without subagents, a new chat with the same brief (the brief is in `references/qa-run.md`);
+- the fast path's builders: at most 4 in parallel, one owner per file (layout, pages, forms, SEO), each running
+  `check-section.py`, `self-check.py` and the lint on its own files while it builds; the lead tab merges, runs the
+  qa-fast checks and keeps the board and handoff files (builders never edit them). Without subagents, one agent
+  builds the four parts in turn;
 - a long mechanical job (seeding a batch of pages, exporting content); its result goes through the phase's QA;
 - independent research (plugin docs, a host's limits) whose sources go into PLAN.md (Research sources).
 

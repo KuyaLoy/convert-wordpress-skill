@@ -33,10 +33,17 @@ taken live on cPanel.
   config change (an environment switch looked broken in testing until then).
 - Nginx ignores `.htaccess`: on an Nginx stack the private-files block does nothing. Add the same deny rules to the
   server config, and remember the private files are never deployed (Duplicator filters).
+- Comments say why, never which ticket: no ticket IDs, task numbers, P0-P5 or step labels in code comments
+  (`self-check.py` `comment-id`).
+- Every theme `<img>` has width and height attributes, the image's own size, so the page does not shift as it loads
+  (`self-check.py` `img-dims`; a fixed px width or height in an inline style counts too).
 
 ## ACF and the seeder
 
 - The bulk "Sync changes" did nothing on the reference build: use `sync.php` or each group's own Sync link.
+- Run all once applied the example pages.json over real About and Thank-you pages (Page Sections rows on default
+  pages): the examples now run only from their own button (`_setup/seed/examples.json`, `references/build.md` >
+  The seeder).
 - Field groups left as JSON only (never synced) still work on the site, but ACF > Field Groups shows every one
   under "Sync available" and the developer reads it as broken. Run `sync.php` until it says "Nothing to sync".
 - Theme Settings registered only in PHP (`acf_add_options_page`) never shows in ACF > Options Pages: the developer
@@ -71,6 +78,9 @@ taken live on cPanel.
 ## Parity and screenshots
 
 - Map iframes never reach network idle: fixed waits.
+- `seodiff.py` compares every head meta tag: an empty og: or meta tag on WordPress is a finding even when the
+  source's is empty too, and Yoast tags the source lacks (article:modified_time, twitter:label1) show as DIFF lines.
+  Both are real head differences: fill the tag, or log the difference as a decision.
 - Scroll reveal leaves half-faded sections: force the reveal class in the shot tools.
 - An image can swap srcset mid-shot (Chrome re-picks on resize): grow the viewport first and wait for images.
   Never chase a 0.1 to 0.3% band before checking that.
@@ -92,6 +102,9 @@ Each was found late on a design-sourced build and forced a rework (`references/s
 - Custom CSS where Tailwind utilities on the `@theme` tokens would do had to be redone: utilities on tokens from
   the first section; custom CSS only for CF7 and what utilities cannot express.
 - `text-wrap: balance` on headings moves the line breaks away from the design: leave it off.
+- _tw's `eslint.config.js` gives browser globals to `javascript/` only, so the kit's `theme/assets/*.js` and
+  `theme/js/*.js` failed with no-undef: new-site.py adds a block for them (once; without a `globals` import it says
+  to add it by hand).
 - Wraps that differ from the design: browsers add the letter-spacing after a line's last glyph too. End padding
   of |letter-spacing| on the text tokens makes the wraps match.
 
@@ -115,8 +128,15 @@ Each was found late on a design-sourced build and forced a rework (`references/s
 - The local URL (`.test`) is not the From domain: the mail rules check `KITWP_DOMAIN` (the live domain), so local
   mail is built exactly as on live (one HTML part, Message-ID and envelope sender on the domain).
 - With no mail program (XAMPP, MAMP, WampServer, serve-wp), every local form answered "There was an error trying
-  to send your message", so the thank-you flow could not be tested. On local, when PHP cannot send, the kit keeps
-  the email in `_setup/mail/` and reports it as sent (`kitwp_mail_to_file` forces either way).
+  to send your message"; with Laragon's sendmail pointed at a real mailbox, local test leads were really sent. On a
+  local copy every email is kept in `_setup/mail/` and nothing is sent (`kitwp_mail_to_file` false lets it go to
+  the admin).
+- A Referrer-Policy of origin, strict-origin, same-origin or no-referrer (header, `<meta name="referrer">` or a
+  plugin), or a redirect that drops the query (a trailing-slash or SEO redirect), turns every no-JavaScript ad lead
+  into "Direct": keep strict-origin-when-cross-origin (htaccess-live.txt sends it) and keep the query on redirects
+  (`forms-check.py` says when the ad tags are lost).
+- Email images in WebP (a big upload's scaled copy, with the theme's WebP output) do not show in most mail
+  clients: the kit falls back to the original PNG or JPG (`references/forms-email.md` > The auto-reply).
 - CFDB7 gives `cfdb7_access` to administrators only, so an Editor never sees the enquiries. `client-admin.php`
   adds it at run time for users who can edit pages (nothing saved).
 - CF7 6.x moved its top-level menu to `wpcf7-dashboard` (older: `wpcf7`). Menu code handles both slugs.
@@ -236,6 +256,10 @@ Each was found late on a design-sourced build and forced a rework (`references/s
 
 ## Agent tooling
 
+- WP-CLI waits for input it never gets and hangs the turn: always run it with stdin closed (`wp ... < /dev/null`).
+- A shell command the tool moved to the background is read in the same turn and stopped if it shows no new output
+  for 2 minutes; never end a turn waiting on your own command (lean rule 9). Long commands run in the foreground
+  with a time limit.
 - Browser tools can block output that looks like cookies or query strings: strip `=`, `;` and `?`. Long loops time
   out: start them async, keep the results on `window`, read them in a second call.
 - A browser click by element reference can fire before the scroll: scroll, screenshot, click by coordinate, check

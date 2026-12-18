@@ -5,6 +5,8 @@ section. Paths are relative to the skill folder.
 
 ## Contents
 
+- The two paths: fast or full
+- What each phase must prove
 - Start: intake
 - P0 Plan (no code)
 - P1 Setup (in one go, after the Plan OK)
@@ -15,6 +17,90 @@ section. Paths are relative to the skill folder.
 - P6 Launch (the developer does each step; you give one at a time)
 - P6 Live QA and the report
 
+## The two paths: fast or full
+
+`start.py` sets the path at intake and writes it into `_plan/site.json` (`"path"`, `"path_counts"`), with one
+`- path:` line that says why. It counts templates and hand-built pages, not routes: a dynamic route, or 5 or more
+pages in one folder (locations, suburbs), is one template plus data.
+
+- **Fast:** 15 templates or hand-built pages or fewer, no shop, no member login, one language.
+- **Full:** anything else. The developer's word wins either way ("full path": `start.py ... --path full`, kept on
+  later runs); say the path and its counts in the Plan OK message (PLAN.md).
+
+**The fast flow**
+
+1. Intake asks everything once, at the start (> Start: intake; `references/setup.md` > Intake), then P0 and the
+   **Plan OK** as on the full path.
+2. P1 setup in one go.
+3. The build: up to 4 builders in parallel (subagents, `references/agents.md` > Subagents), one owner per file:
+   **layout** (header, footer, global CSS, the head), **pages** (templates, sections, the seeder data), **forms**
+   (CF7, emails, thank-you), **SEO** (Yoast seed, JSON-LD, redirects, the CWV items). A file has one owner; another
+   builder that needs a change in it asks its owner. Each builder runs `check-section.py`, `self-check.py` and the
+   lint (PHPCS, `npm run lint`) on its own files while it builds and fixes what they find on the spot (lean rule 2).
+   The lead tab merges, runs the phase checks and keeps the board. On the board, the builders' P3 and P4 steps go
+   IN PROGRESS (or DONE) while P2 is open; the phase headings stay TODO and close in order (`gate.py --fast`
+   allows it, the full path does not).
+4. Each phase P1 to P4 closes on its qa-fast lines, no phase reader (`qa-fast.py --list` names each phase's checks:
+   P1 code, seeder; P2 parity, page-states, placeholders; P3 forms; P4 seo, private-files, self-check):
+
+   ```
+   python3 _plan/tools/report/qa-fast.py <wp_root> --only code,seeder      # the phase's checks
+   python3 _plan/tools/build-map/gate.py BUILD-MAP.md --fast --close        # closes on those lines
+   ```
+
+   The lines go into checks.md: in a Command Center task `checks.py run <task-dir> "qa-fast" --timeout 1800 --
+   python3 _plan/tools/report/qa-fast.py <wp_root> --only ...` (a full run can pass the 600 s default) and
+   `gate.py BUILD-MAP.md --fast tasks/<ID>/checks.md`; else append the output to `_plan/checks.md` (the default;
+   private, never in the web root). The last line per check counts. `checks.py run` replaces the section of the
+   same name, so re-run a single check under its own name (`"qa-fast forms"`), or the full set again. A
+   FAIL is the build's own work (lean rule 2), never a finding: fix it, then run that check again. Once the
+   phase's checks pass, mark the sections they covered `checked` (gate.py needs that at P2 and P5). A build with
+   no source site lists the checks it cannot run in site.json `qa_fast_skip` (each with its reason): they print
+   `SKIP` and gate.py takes that line only for them.
+5. Before P5: one full qa-fast run (no `--only`); `gate.py --fast` at P5 needs every check PASS.
+6. One fresh reader (pass 1, `references/qa-run.md` > The read-only QA check) on the whole build, in the
+   background, while the tab drafts the report and the staging package. Its findings go on the board.
+7. One fix pass; each fix is proven by its check line (the script that covers it, run again, in checks.md).
+8. A second reader only for a blocker or major, on those items only. Then the P5 QA run cell gets
+   `<date>: 0 found`.
+9. The staging package (`package.py`, `references/launch.md` > The package), staging quick QA (`live-qa.py
+   <staging url> --hidden`, `plugin-check.py --env staging`), then the task comment draft. The
+   **Go-live** stays its own gate (P6 below).
+
+**The full path** is the phases below as written: a phase QA run with a fresh reader after each of P1 to P4, the
+P5 full run, one fix pass whose fixes the scripts re-check, a second reader only for a blocker or major.
+
+## What each phase must prove
+
+A phase closes only through gate.py (SKILL.md rule 6); each item is `Pass|Fail | item | evidence` (pasted output,
+rule 16); none is Fail. QA: fixed scope, three widths (`references/qa-run.md` > QA scope, Responsive QA).
+
+- **P0 Plan (no code):** `PLAN.md`, `CONTENT-MODEL.md`, `OLD-SITE-URLS.md`; every page and section on the board
+  (gate.py); all rules at the plan (phases-and-qa.md) and the recommended additions line (PLAN.md); **Plan OK** (`ok <date>`).
+- **P1 Setup:** WordPress, ACF PRO, CF7, Yoast SEO active (`setup.py` OK); theme active (PHPCS 0); golden
+  master against itself and swap test 0.000% (swaptest.py); nothing to sync (sync.php); seeder second run
+  "same"; header and footer 0 (region-check.mjs, domdiff.py).
+- **P2 Pages:** every section static, diff 0 before its fields, then `check-section.py` OK and the row `built`;
+  states, motion, long content within their marks (design-check.mjs); thank-you 200 noindex, 404 page 404
+  (curl -I); every placeholder on the board (text-check.py placeholders).
+- **P3 Forms and email:** every form, JavaScript off, gets 303 to `/thank-you/`; branded HTML email,
+  auto-reply, the intent line and lead sections (forms-check.py; by hand: curl, `_setup/mail/`); honeypot,
+  reCAPTCHA v3; a kit-default form passes form-layout.mjs; a portal only if the profile names one (Theme Settings group), never local/staging.
+- **P4 SEO, security, speed:** head tags and JSON-LD equal to the source (seodiff.py 0); `/thank-you/` noindex, old
+  URLs 301, private files 403, REST users hidden (curl -I); one H1, heading order, aria-labels, alt
+  (check-section.py); local Lighthouse not below the source.
+- **P5 Fix and QA loop:** a full QA run (fast path: every qa-fast check PASS, `gate.py --fast`), then the
+  re-check: 0 found, none `open` (gate.py); clean-up
+  (text-check.py oneoff, self-check.py 0); `RUNBOOK.md`, `htaccess-live.txt`, editing guide; **Go-live**
+  (`ok <date>`).
+- **P6 Launch:** updates first, then each manual step one at a time (the developer's "done"); the package
+  (package.py output); `installer.php` 404 (curl -I); production, debug off; the live plugin checklist finished
+  (`references/launch.md` > Go-live finish; plugin-check.py --env live); a failed check rolled back.
+- **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop (speed.py, else
+  pagespeed.web.dev); three test leads (the developer's confirmation); Duplicator deleted, `report.html` filled;
+  Wordfence last, then nova-ready, live-qa and `--done` again (launch.md > Go-live finish); the PDF, client pack,
+  task comment, stakeholder message.
+
 ## Start: intake
 
 1. **An existing project?** Read `ai-handoff-summary.md`, run gate.py, continue from the Next action.
@@ -23,7 +109,9 @@ section. Paths are relative to the skill folder.
    WordPress app and suggests the folder, address and database. No shell (a chat app): say so, offer the plan from
    uploaded files. Exit 3: help install what it names, then run it again.
 3. **Ask once**, in one batch (a question tool, else a short numbered list), the suggestion first, in plain words
-   for `level: new`, and only what the task, the profile and doctor.py do not answer: where to build; the site
+   for `level: new`, and only what the task, the profile and doctor.py do not answer: where the build ends (a
+   staging archive or live), the staging host, access (cPanel, WP admin) and the design reference (lean rule 5:
+   all of it now, never mid-build); where to build; the site
    (GitHub link, zip, folder or only its address) if not given with `/convert-to-wordpress <source>`; built
    websites before?; live domain and host; lead email recipients; country, languages, right-to-left; the task's
    scope; old URLs to keep. ACF PRO is the default (Secure Custom Fields only if the developer asks for it).
@@ -31,8 +119,8 @@ section. Paths are relative to the skill folder.
    folder and two handoff files (a closed chat loses nothing), the working copy `<name>-source` next to it (clone,
    safe unzip, copy, or a capture of the live site; the original is never touched), and the study of the copy:
    stack, starter, routes, forms, tracking, fonts, secrets to never copy, the golden master
-   (`references/source-types.md`). One line per step; the full study in `_plan/analyze.txt`. Ask only what is
-   still open.
+   (`references/source-types.md`), and the path (> The two paths: `- path: fast|full`). One line per step; the
+   full study in `_plan/analyze.txt`. Ask only what is still open.
 5. **Finish** `_plan/site.json` (start.py drafted it; `references/setup.md`), then `python3 <kit>/scripts/new-site.py
    <wp_root>/_plan/site.json --plan-only` (plan, tools, BUILD-MAP.md, private-files block). Then P0, up to the
    Plan OK. Three commands in all: doctor.py, start.py, new-site.py.
@@ -110,7 +198,8 @@ section. Paths are relative to the skill folder.
 6. **P1-06 Global layout:** header, footer, mobile bar, pop-up: copied markup with React-style tight whitespace,
    behaviour in vanilla JS with the same state classes; the head as static (`head.php`, `<html lang dir>`).
    `region-check.mjs` (pixels) and `domdiff.py` per region: 0. Toolbar: `KITWP_ADMIN_BAR_CSS`.
-7. **P1-07 QA run:** findings logged (`references/phases-and-qa.md`), then `gate.py --close`.
+7. **P1-07 QA run:** full path: findings logged (`references/phases-and-qa.md`), then `gate.py --close`; fast
+   path: `qa-fast.py --only code,seeder`, then `gate.py --fast --close` (> The two paths).
 
 ## P2 Pages (section by section)
 
@@ -120,7 +209,7 @@ Every section, every time: **static** (copy the rendered HTML, diff 0) > **model
 -l, PHPCS, duplicates; one line back, OK before moving on), plus one H1 and heading order, aria-labels, alt, schema,
 the CWV items, no notices, no console errors > the section's board row `built`. Then the phase's QA run marks them
 `checked`.
-**Build to the checklist:** the phase's `Pass|Fail` lines (SKILL.md > What each phase must prove, and the plan's
+**Build to the checklist:** the phase's `Pass|Fail` lines (> What each phase must prove, and the plan's
 checks) run after each section or page, not first at the phase end; a failing line is fixed on the spot (the
 build's own work, not a QA finding). Every deliberate difference from the source is written as a decision when it
 is made (on the board or in PLAN.md, the task's notes.md in a Command Center project, and the report's
@@ -158,7 +247,7 @@ and 1440). States and motion at the end of each page; all three in each QA run f
 
 Contact Form 7 holds each form and its email; the theme prints CF7's tags as the static markup. Forms post natively
 and answer 303 to `/thank-you/`, so they work without JavaScript; one HTML email part, envelope sender and
-Message-ID on the domain; local mail to the admin and `_setup/mail/`; a chat widget posts to CF7's REST endpoint
+Message-ID on the domain; local mail kept in `_setup/mail/`, sent to nobody; a chat widget posts to CF7's REST endpoint
 (`assets/chat-save.js`); spam: the honeypot plus reCAPTCHA v3. CF7's autop is off on every form (no stray `<p>`
 or `<br>`). Every notification and every auto-reply (Mail (2)) uses the branded HTML template, never CF7's plain
 text; both carry the profile's agency badge in the footer (`branding`); the email logo and badge come from Theme
@@ -194,12 +283,11 @@ Contact, enquiries) and one "Your website" dashboard box; administrators keep th
 
 One **full** QA run on the QA scope (every route of the build, 1440, 768 and 390, the design checks, old
 URLs checked locally, real phones, the seeder twice, the read-only review of all the theme code; the long-content
-test pages removed before the package), then `changed-routes.py save`. Then fix passes: fix every open finding,
-re-check each fixed item, a read-only review of the changed files and their callers, pixel only on the routes
-`changed-routes.py diff` names; repeat until a re-check finds 0 and no finding is `open`: pass 1, a pass 2 only for
-its fixes, a pass 3 only for client-facing errors (pass 1 is the full run; then the lead decides the
-rest). A new full run only when a
-change touched most of the theme. Clones of a proven template: every route's markup and content, the forms, pixel at
+test pages removed before the package), then `changed-routes.py save`; on the fast path, one full qa-fast run
+first, then this run's fresh reader (> The two paths). Then one fix pass: fix every open finding; each fix is
+re-checked by its script (the check line that covers it; pixel only on the routes `changed-routes.py diff` names);
+a second reader only for a blocker or major, on those items only (`references/qa-run.md` > The fix loop). A new
+full run only when a change touched most of the theme. Clones of a proven template: every route's markup and content, the forms, pixel at
 390, 768 and 1440 (references/qa-run.md > The fix loop, Clones). Then launch prep: the clean-up (unused kit
 files and helpers out of the theme, the one-off value search at 0), `RUNBOOK.md` and `htaccess-live.txt` in
 `_setup/launch/` completed, a short editing guide. Then the stop report asking for the **Go-live** (the go/no-go

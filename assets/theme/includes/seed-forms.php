@@ -21,6 +21,7 @@ if ( 'local' !== wp_get_environment_type() ) {
  * rows with blank mail-tags are left out ("Exclude lines with blank mail-tags").
  * Optional auto-reply (Mail (2)) to the visitor: "autoreply_file" (the same branded HTML shell as the lead email,
  * autoreply-email.html), "autoreply_subject", "autoreply_to" (default [email]), "autoreply_reply_to" (the client).
+ * Keys starting with "_" are notes, not forms. The quote and chat entries ship only when site.json asks for them.
  *
  * @return array<string, array{title: string, form: string, mail: array<string, mixed>}>
  */
@@ -32,6 +33,9 @@ function kitwp_seed_form_defs() {
 	};
 	$defs = [];
 	foreach ( (array) kitwp_seed_json( 'forms.json' ) as $key => $def ) {
+		if ( ! is_array( $def ) || str_starts_with( (string) $key, '_' ) ) {
+			continue; // A note such as "_about", not a form.
+		}
 		$headers = [];
 		if ( ! empty( $def['bcc'] ) ) {
 			$headers[] = 'Bcc: ' . $def['bcc'];
@@ -62,7 +66,7 @@ function kitwp_seed_form_defs() {
 				'additional_headers' => ! empty( $def['autoreply_reply_to'] ) ? 'Reply-To: ' . $def['autoreply_reply_to'] : '',
 				'attachments'        => '',
 				'use_html'           => true,
-				'exclude_blank'      => true, // a block with nothing to show (rating, services, posts) is left out
+				'exclude_blank'      => true, // A block with nothing to show (rating, services, posts) is left out.
 			],
 		];
 	}
@@ -104,7 +108,7 @@ function kitwp_seed_form_hash( $form ) {
 }
 
 /**
- * Create the Quote Form and the Chat Lead in Contact Form 7. A form edited in the admin since it was seeded is
+ * Create the forms in forms.json in Contact Form 7. A form edited in the admin since it was seeded is
  * left as it is ("kept"); an untouched one is updated when the seed changes.
  *
  * @return array<string, int>

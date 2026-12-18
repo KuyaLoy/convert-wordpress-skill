@@ -5,7 +5,8 @@
  * The static build serves WebP at KITWP_IMAGE_WIDTHS (quality 75) with width-descriptor srcsets. The same sizes
  * are registered here as kitk-<width>, so new uploads get them too, and the seeder attaches the static build's own
  * WebP files to the seeded images. WordPress 7.1's WebP output also saves a full-size .webp of each original:
- * harmless extra files. SVG logos (size, inline printing, sanitising) are in media-svg.php.
+ * harmless extra files. SVG logos (size, inline printing, sanitising) are in media-svg.php. Images in emails are
+ * PNG or JPG only (kitwp_email_image_url()): mail clients drop WebP.
  *
  * @package kitwp
  */
@@ -263,4 +264,33 @@ function kitwp_media_by_source( $source ) {
 		]
 	);
 	return $ids ? (int) $ids[0] : 0;
+}
+
+/**
+ * Whether an image address is one every mail client shows: PNG, JPG or GIF. Mail clients drop WebP (and SVG).
+ *
+ * @param string $url Image URL or theme path.
+ * @return bool
+ */
+function kitwp_email_image_ok( $url ) {
+	return (bool) preg_match( '/\.(png|jpe?g|gif)$/i', (string) wp_parse_url( (string) $url, PHP_URL_PATH ) );
+}
+
+/**
+ * A Media Library image for an email, never WebP: the attachment's file, else its original upload (WordPress saves a
+ * big upload's scaled copy, and with the theme's WebP output that copy is WebP), else ''.
+ *
+ * @param int $id Attachment ID.
+ * @return string URL, or ''.
+ */
+function kitwp_email_image_url( $id ) {
+	if ( ! $id ) {
+		return '';
+	}
+	foreach ( [ wp_get_attachment_url( $id ), wp_get_original_image_url( $id ) ] as $url ) {
+		if ( $url && kitwp_email_image_ok( $url ) ) {
+			return (string) $url;
+		}
+	}
+	return '';
 }

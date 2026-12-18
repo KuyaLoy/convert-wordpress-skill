@@ -22,7 +22,7 @@ function kitwp_recaptcha_sitekey() {
 }
 
 /**
- * reCAPTCHA v3 for the lead forms and the chat (assets/recaptcha.js). CF7's own script only fills forms with its
+ * The reCAPTCHA v3 for the lead forms and the chat (assets/recaptcha.js). CF7's own script only fills forms with its
  * "wpcf7-form" class, which the static markup does not have, so on submit the theme asks Google for a fresh token,
  * puts it in CF7's hidden _wpcf7_recaptcha_response field and then submits (tokens last two minutes).
  * window.kitwpRecaptcha() gives the chat a token the same way. No key in Contact > Integration: nothing loads.
@@ -64,8 +64,8 @@ add_action( 'wp_enqueue_scripts', 'kitwp_recaptcha_submit_script', 30 );
  * Honeypot, as the static handler: a filled "company" field is a bot. Marked as spam, nothing is sent, and the
  * visitor still lands on /thank-you/. Read array-safe: a bot posting company[] must not raise a PHP warning.
  *
- * @param bool              $spam       Spam so far.
- * @param WPCF7_Submission  $submission Submission.
+ * @param bool             $spam       Spam so far.
+ * @param WPCF7_Submission $submission Submission.
  * @return bool
  */
 function kitwp_lead_honeypot( $spam, $submission ) {
