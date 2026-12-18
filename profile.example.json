@@ -23,6 +23,8 @@
     "channel": "chat message"
   },
   "admin_username": "",
+  "_login_slug_about": "The hidden login address on live (WPS Hide Login, launch.md > Go-live finish): one slug for every site of your team, so the login is at https://<site>/<slug>/ and /wp-admin and /wp-login.php answer 404 when logged out. Lower-case words and hyphens, never a word bots try (login, admin, dashboard, wp, backend, signin). It stays in this file only: never in the skill, a .md file, a log, a report or a task comment; the client gets it only in the private client pack.",
+  "login_slug": "your-team-words-here",
   "local_admin": {
     "_about": "The default admin for LOCAL sites only. install-wp.py reads it in P1 setup (local URLs and WP_ENVIRONMENT_TYPE local only), passes the password to PHP through the environment and never prints it. This file is never committed (.gitignore). Live sites get their own strong password, typed by the developer.",
     "username": "",

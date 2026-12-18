@@ -45,8 +45,9 @@ Read this right after the move. The tools are in `_plan/tools/report/` (README t
      in `--routes`). The rest of the live plugin checklist is ticked in RUNBOOK section 4.
    - Plugins: `plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list <wp plugin list
      JSON> --themes <JSON> --core <file>` says OK: exactly the live list, each active, nothing else unless the task
-     asked, no update left (staging: `--env staging`). Duplicator deleted is the last go-live step once live QA is
-     at 0, before the report: `--done --files <listing>` (`references/launch.md` > Go-live finish).
+     asked, no update left (staging: `--env staging`). Once live QA is at 0: Duplicator deleted, the report filled,
+     Wordfence last, then `--done --files <listing>` (Duplicator gone, Wordfence active; `references/launch.md` >
+     Go-live finish). The Login check needs `--profile` (the hidden login; the slug is never printed).
 
    Before launch (and on staging), add `--hidden`: then every page must be noindex, robots.txt must block
    everything, and no form page loads reCAPTCHA (staging gets no keys and none of the live plugins). Exit 3
@@ -96,7 +97,8 @@ One PDF for the task tracker:
 2. Fill `report.html` with verified facts only: the summary, what was checked, the website task's requests one by
    one, the tracking task's requests, the test leads, the plugin versions (`plugin-check.py -v`) and the clean-up
    output, the screenshots, next steps (with every placeholder still on the
-   site as a client to-do: page, field, what to send; `references/build.md` > The seeder). `grep -n "\[\[" report.html`
+   site as a client to-do: page, field, what to send; `references/build.md` > The seeder; and every image on
+   `_setup/seed/sharpness.md` as "send a higher-resolution file": build.md > Media). `grep -n "\[\[" report.html`
    prints nothing when done (any shell: `python3 _plan/tools/report/text-check.py fill report.html` says OK).
 3. The Nova row keeps the line "Nova: <lead> connects and confirms." (the lead's name, never a claim that Nova
    works).

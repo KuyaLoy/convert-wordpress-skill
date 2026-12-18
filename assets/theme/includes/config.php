@@ -71,6 +71,12 @@ const KITWP_LEADS_PREFIX = '{{LEADS_PREFIX}}';
  */
 const KITWP_KEEP_BLOG = 'true' === '{{KEEP_BLOG}}';
 
+/**
+ * The design has a mega menu (site.json "mega_menu": true): its panels live on their own options page, Theme Settings
+ * > Mega Menu, and mega-menu.php reads them (kitwp_mega_menu()). False: no such page and nothing is read.
+ */
+const KITWP_MEGA_MENU = {{MEGA_MENU_ON}};
+
 /** The static site has a search page: true keeps WordPress search. False: /?s= is ignored and /search/... is a 404. */
 const KITWP_SITE_SEARCH = 'true' === '{{SITE_SEARCH}}';
 

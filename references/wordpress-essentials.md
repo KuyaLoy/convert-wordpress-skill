@@ -30,6 +30,8 @@ section names. `<kit>` is this skill's folder; in a project the tools are in `_p
 | Duplicator (Pro) | `duplicator` or the developer's Pro zip | local; live until the clean-up | The move to live; deleted with its backups as the last go-live step (live QA at 0), before the report |
 | Converter for Media | `webp-converter-for-media` | **live only** | Installed and run at launch (`wp converter-for-media regenerate`): WebP and AVIF for the uploads |
 | Contact Form CFDB7 | `contact-form-cfdb7` | **live only** | Installed at launch: every enquiry kept in the database |
+| WPS Hide Login | `wps-hide-login` | **live only** | Installed at launch: the login at the profile's `login_slug`, /wp-admin and /wp-login.php 404 logged out |
+| Wordfence | `wordfence` | **live only** | The very last go-live step: brute-force protection and 2FA for administrators; application passwords left on (Nova) |
 | LiteSpeed Cache (or the profile's `cache_plugin`) | wordpress.org | **live only** | The default cache plugin on live, on its Essentials preset (page and browser cache); anything else only on request, one option at a time with a parity check |
 | The profile's `extra_plugins` | per entry | `"where": "live"`: **live only**; `"all"` (or `required` without `where`): everywhere | `required` ones: Setup (`all`) or launch (`live`), and active on live; others when the entry says |
 
@@ -115,7 +117,7 @@ Updates first (core, plugins, themes, on local after a backup), a backup of the 
 (filters from `duplicator-filters.py`), the old site moved aside for rollback, the installer, then: production in
 wp-config, debug off, `.htaccess` from `htaccess-live.txt`, search engines allowed, permalinks saved, licences and
 reCAPTCHA keys (the developer), tracking, the live plugins finished (Converter for Media run, the cache preset,
-comments off), debug.log read once; Duplicator deleted last. Details: `references/launch.md` > Go-live finish.
+comments off, the hidden login), debug.log read once; Duplicator deleted, then Wordfence last. Details: `references/launch.md` > Go-live finish.
 
 ## Live QA and handover
 

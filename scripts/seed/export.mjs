@@ -70,6 +70,9 @@ for (const m of media) {
 const settings = {
   // business_name: c.site.name, legal_name: c.site.legalName, phone_display: c.site.phone, phone_tel: c.site.tel,
   // email: c.site.email, company_number: c.site.companyNumber, address: c.site.address, qf_service_options: c.services.map((s) => ({ label: s.name })),
+  // A mega menu (site.json "mega_menu": true): its panels, so the Mega Menu page is seeded 1:1 (build.md > Mega menu).
+  // mega_panels: c.megaMenu.map((p) => ({ menu_item: p.label, columns: p.columns.map((col) => ({ heading: col.title,
+  //   links: col.links.map((l) => ({ link: { url: l.href, title: l.label }, description: l.text, image: l.icon })) })) })),
 };
 
 /* ---------- menus: { location: { name, items: [{ title, slug | url, icon, classes, children }] } } ---------- */

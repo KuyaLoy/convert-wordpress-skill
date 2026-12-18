@@ -104,8 +104,9 @@ section. Paths are relative to the skill folder.
    (`references/source-types.md` > Writing CSS on _tw).
 5. **P1-05 ACF foundation and seeder:** groups and Theme Settings (options page, tabs) from
    `_plan/tools/acf/build_field_groups.py`, then `sync.php` (until nothing syncs); client-friendly fields; Theme
-   Settings read by field key. Tools > Seeder (local only) for media, settings and menus; run it twice: the second
-   run says "same" everywhere.
+   Settings read by field key (a mega menu: its own Mega Menu page, `references/build.md` > Mega menu). Before the
+   seeder: `originals.py` (the best original per image, the sharpness list; build.md > Media). Tools > Seeder
+   (local only) for media, settings and menus; run it twice: the second run says "same" everywhere.
 6. **P1-06 Global layout:** header, footer, mobile bar, pop-up: copied markup with React-style tight whitespace,
    behaviour in vanilla JS with the same state classes; the head as static (`head.php`, `<html lang dir>`).
    `region-check.mjs` (pixels) and `domdiff.py` per region: 0. Toolbar: `KITWP_ADMIN_BAR_CSS`.
@@ -227,8 +228,9 @@ developer. Rollback if a check fails. Details: `references/launch.md`.
 (tracking), `shots.mjs` and `pdf.mjs` (the report) in `_plan/tools/report/`. PageSpeed Insights on live (mobile and
 desktop), reported honestly. Three test leads (inline form, pop-up, chat) named `TEST <developer> - please ignore`,
 sent with the real submit button after the developer agrees; the developer confirms the emails and the host's
-delivery log. Once live QA is at 0: Duplicator deleted, the last go-live step
-(`plugin-check.py --env live --done --files`), then the report. Fill `report.html` with verified facts only (`grep -n "\[\[" report.html` prints nothing; any shell:
+delivery log. Once live QA is at 0: Duplicator deleted, the report filled, then Wordfence as the very last
+go-live step, nova-ready.py and live-qa.py again, `plugin-check.py --env live --done --files` (launch.md > Go-live
+finish), then the report gets those outputs. Fill `report.html` with verified facts only (`grep -n "\[\[" report.html` prints nothing; any shell:
 `python3 _plan/tools/report/text-check.py fill report.html` says OK), make one PDF, and draft the task comment and
 the stakeholder message (login with `[PASTE PASSWORD HERE]`, which the developer fills; the agent never types a
 password). Details: `references/qa-report.md`. Then the client pack from `_setup/handover/` (guide screenshots taken

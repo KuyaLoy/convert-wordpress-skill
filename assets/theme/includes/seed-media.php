@@ -35,7 +35,9 @@ function kitwp_seed_media_attr_size( $id, $item ) {
 }
 
 /**
- * Import the images in media.json with the static build's WebP files as the kitk-<width> sizes.
+ * Import the images in media.json: the best original (originals.py: "original", never the source's WebP when a JPG or
+ * PNG exists) with the static build's WebP files as the kitk-<width> sizes; when originals.py found a better original
+ * than the one those widths came from, "variants" is empty and WordPress makes the sizes from it (media.php).
  *
  * @return array<string, int>
  */
@@ -52,8 +54,7 @@ function kitwp_seed_media() {
 	];
 	$files  = trailingslashit( kitwp_seed_dir() ) . 'files';
 
-	// The static WebP files are attached below, so WordPress makes no sizes of its own for seeded images.
-	add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
+	// Kept full size: the original is the source for every size and for Converter for Media on live.
 	add_filter( 'big_image_size_threshold', '__return_false', 99 );
 	// SVG logos from the static build go into the Media Library too; SVG uploads stay closed outside the seeder.
 	add_filter( 'upload_mimes', 'kitwp_seed_svg_mime' );
@@ -69,21 +70,27 @@ function kitwp_seed_media() {
 			}
 			continue;
 		}
-		$original = $files . $item['src'];
-		$tmp      = wp_tempnam( basename( $item['src'] ) );
+		$file     = (string) ( $item['original'] ?? $item['src'] );
+		$original = $files . $file;
+		$tmp      = wp_tempnam( basename( $file ) );
 		if ( ! is_readable( $original ) || ! copy( $original, $tmp ) ) {
 			++$report['failed'];
 			continue;
 		}
+		// The static WebP widths are attached below, so WordPress makes no sizes of its own; none: WordPress makes them.
+		if ( ! empty( $item['variants'] ) ) {
+			add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
+		}
 		$id = media_handle_sideload(
 			[
-				'name'     => basename( $item['src'] ),
+				'name'     => basename( $file ),
 				'tmp_name' => $tmp,
 			],
 			0,
 			'',
 			[ 'post_title' => (string) $item['alt'] ]
 		);
+		remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
 		if ( is_wp_error( $id ) ) {
 			wp_delete_file( $tmp );
 			++$report['failed'];
@@ -123,7 +130,6 @@ function kitwp_seed_media() {
 		++$report['created'];
 	}
 
-	remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
 	remove_filter( 'big_image_size_threshold', '__return_false', 99 );
 	remove_filter( 'upload_mimes', 'kitwp_seed_svg_mime' );
 	remove_filter( 'wp_check_filetype_and_ext', 'kitwp_seed_svg_filetype', 10 );

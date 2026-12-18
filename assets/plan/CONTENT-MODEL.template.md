@@ -52,6 +52,9 @@ Pages the static site lacks (a blog index, archives): listed here as new, in the
 |---|---|---|
 | `primary` | Primary | (from the static header, in order) |
 
+Mega menu (only when the design has one: site.json "mega_menu": true; build.md > Mega menu): its own options page
+Theme Settings > Mega Menu. Panels: | Opens under | Columns (heading: links) | Card | Bottom link |
+
 ## 5. Template field groups
 
 One subsection per template: the section order on the page, then the fields by tab (`[x]` = the static field name).

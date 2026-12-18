@@ -178,8 +178,9 @@ none is Fail. QA: fixed scope, three widths (qa-run.md > QA scope, Responsive QA
   (package.py output); `installer.php` 404 (curl -I); production, debug off; the live plugin checklist finished
   (`references/launch.md` > Go-live finish; plugin-check.py --env live); a failed check rolled back.
 - **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop (speed.py, else
-  pagespeed.web.dev); three test leads (the developer's confirmation); Duplicator deleted last (`--done`), then
-  `report.html` (`text-check.py fill` OK); the PDF, client pack, task comment, stakeholder message.
+  pagespeed.web.dev); three test leads (the developer's confirmation); Duplicator deleted, `report.html` filled;
+  Wordfence last, then nova-ready, live-qa and `--done` again (launch.md > Go-live finish); the PDF, client pack,
+  task comment, stakeholder message.
 
 ## Scripts
 

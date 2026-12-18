@@ -7,6 +7,7 @@ Read this in P1 and P2. The kit files named here are in the theme's `includes/` 
 - Static first, then dynamic
 - Foundation: CSS, head, clean-up, global layout
 - ACF: JSON, the builder, sync, Theme Settings
+- Mega menu
 - The client's wp-admin
 - Comments off
 - Media: sizes, WebP, srcset, priority
@@ -127,6 +128,28 @@ again. Fields replace content, never structure, classes or order.
 - Return formats: image ID, link array. Read with `get_field()` and escape at output.
 - The ACF menu is never hidden from administrators (the client does not see it: next section).
 
+## Mega menu
+
+Only when the design has one (large drop-down panels under the main menu; P0 records it as site.json
+"mega_menu": true). Then the panels get their own options page, Theme Settings > **Mega Menu**
+(`<key>-mega-menu`, written by the builder; never inside Theme Settings' tabs), and nothing in the theme files:
+
+- **Everything is a field**, so the client can ask for any change without code: Panels (repeater; "Opens under the
+  menu item": the top item's words, as in Appearance > Menus) > Columns (repeater: heading, Links repeater: link,
+  short description, icon or image) > the optional Card (show, image, heading, text, button) and the optional
+  bottom link. Rows can be added, removed and dragged; no count or text fixed to today's design.
+- **One reader**: `kitwp_mega_menu()` (mega-menu.php, one read per request) and
+  `kitwp_mega_menu_panel( $title )` for a top item. The header's walker prints the static design's panel markup
+  with these values, and the **mobile** menu reads the same data (same panels, the mobile design's markup). The top
+  items stay in Appearance > Menus.
+- **Seeded 1:1**: settings.json `"mega_panels"` (export.mjs, from the static header: images by static path, links
+  as `{url, title}`), so the menu renders as the source before anyone edits it.
+- Checks (checks.md): the Mega Menu page exists only when site.json says so; a panel field changed in wp-admin
+  changes the menu on desktop and mobile; nothing in the theme files: no panel text, link or image path in
+  header.php, the walker or the menu partials (grep the static menu's words in the theme: 0).
+- No mega menu in the design: no page, no file read (`KITWP_MEGA_MENU` false); plain drop-downs stay WordPress
+  menus.
+
 ## The client's wp-admin
 
 The client is not technical. They log in as an Editor, never an administrator (`references/launch.md` > The
@@ -184,6 +207,18 @@ stay theme files.
 - Sizes `<key>-<width>` for every static width (`KITWP_IMAGE_WIDTHS`), width only, never cropped; WebP output at
   quality 75, like next/image (`media.php`).
 - The seeder imports the static build's own WebP files as those sizes, so no image is re-encoded.
+- **Sharp images: the best original, never the source's WebP when an original exists.** After export.mjs,
+  `python3 _plan/tools/seed/originals.py _setup/seed --public <static public dir> [--originals <client files>]`
+  puts the widest JPG or PNG of each image into the Media Library (the served file, a same-name JPG/PNG beside it, or
+  the designer's or client's full-size file of the same name). A better original than the static widths came from:
+  WordPress makes the sizes from it; else the static widths stay (1:1). Converter for Media makes WebP once from that
+  original on live; it skips WebP uploads (AVIF only, a paid option), so a WebP in the Media Library is never
+  improved there. Design 1:1: same crop, size and position; only the file is better.
+- **Sharpness list** (`_setup/seed/sharpness.md`): every image whose original is narrower than the width it is
+  shown at ("shown" in media.json for fill and full-width images, else the static width; twice for "priority"
+  images). There is no upscaling, ever: the list goes into the report and the client comment draft, asking for
+  higher-resolution files. checks.md: originals.py OK or WARN with the list reported; no Media Library image is a
+  WebP whose JPG or PNG exists in the source.
 - `kitwp_img( $id, $sizes, [ 'priority' => true ] )` prints the static attributes in next/image's order: alt,
   loading, width, height, decoding, style, sizes, srcset, src. Priority: no `loading="lazy"` and a head preload.
 - The srcset rule (`kitwp_srcset_for_sizes()`): with vw sizes, drop the widths below the first device size times the
@@ -226,7 +261,8 @@ stay theme files.
   it was seeded is "kept". Run all twice: the second run must say "same" everywhere.
 - Settings are written by field key, even when equal to the default; true/false as 1 and 0.
 - Exporters (`_plan/tools/seed/`): `export.mjs` reads the source's content modules (fill its SITE MAPPING blocks),
-  `export-pages.py` turns the built HTML into Page Sections rows. Work on a copy of the source. Forms, SEO, OG images
+  `originals.py` swaps in the best original of each image (Media above), `export-pages.py` turns the built HTML
+  into Page Sections rows. Work on a copy of the source. Forms, SEO, OG images
   and redirects are written by hand from the examples in `_setup/seed/`.
 - Placeholders in seed values: `media:/path/in/static.jpg` (an attachment), `page:/slug/` (a page link).
 - **Missing content (the default):** an image or field the source leaves empty, marks as to-do, or whose file is
@@ -343,6 +379,16 @@ copied source markup, which stays).
 | Logo from the Media Library | `kitwp_img( $id, '' )`; inline SVG: `kitwp_inline_svg( $id )` |
 | FAQ or breadcrumbs for JSON-LD | `kitwp_schema_add( 'faq', $rows )`, `kitwp_schema_add( 'crumbs', $rows )` |
 | The lead form | `get_template_part( 'template-parts/sections/lead-form', null, $args )` |
+
+## The login page
+
+The login page wears the site's design on every environment (theme code, no plugin): `login.php` prints the site's
+fonts and favicon, the client's logo from Theme Settings > Branding (linked to the home page, no WordPress logo) and
+a footer strip "Website by" + the agency badge (`kitwp_agency_badge()`, the same hide rule as the site footer).
+Set `assets/login.css`'s variables from the site's tokens (background, card, ink, font, radius); the brand colour
+comes from `KITWP_BRAND_COLOUR`. Check (checks.md): a screenshot of the login page shows the site's look, the
+client's logo, the badge footer and no WordPress logo. Where the login lives on live: `references/launch.md` >
+Go-live finish (WPS Hide Login).
 
 ## Thank-you and 404
 

@@ -48,6 +48,8 @@ $kitwp_kit = [
 	'forms-lead-record',
 	'forms-lead-email',
 	'client-admin',
+	'mega-menu',
+	'login',
 	'global-values',
 	'schema',
 	'seo',

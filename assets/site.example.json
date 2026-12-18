@@ -26,6 +26,7 @@
   "blog": false,
   "comments": false,
   "search": false,
+  "mega_menu": false,
   "forms": [
     "the contact form"
   ],

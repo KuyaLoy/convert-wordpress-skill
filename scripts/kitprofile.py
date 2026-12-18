@@ -2,6 +2,9 @@
 """Where the developer's profile lives: one resolver for every script that takes --profile.
 
     python3 kitprofile.py            prints where the profile is found (the path only, never a value)
+    python3 kitprofile.py --login-slug [--profile <path>]
+                                     the profile's login_slug, only for a command substitution (launch.md >
+                                     Go-live finish); a bad or missing slug: FAIL on stderr, exit 1
 
 The profile is found, in this order:
   1. the --profile path, when that file exists;
@@ -14,7 +17,9 @@ A --profile that names the old place after the file moved falls back to 2 and 3,
 keep working. The profile.local.assets folder (badges, plugin zips named by relative paths) sits next to the profile
 the same way: a relative path is looked up next to the profile, then in the new folder, then next to SKILL.md.
 """
+import json
 import os
+import re
 import sys
 
 if hasattr(sys.stdout, 'reconfigure'):
@@ -89,7 +94,49 @@ def asset(rel, profile=None, home=None):
     return os.path.join(bases[0], rel)
 
 
+# The hidden login's address (WPS Hide Login on live, launch.md > Go-live finish): one team slug in the profile,
+# never in the skill, a .md file, a log or a report. A word bots try, or the example's placeholder, is refused.
+BOT_WORDS = ('login', 'admin', 'dashboard', 'wp', 'backend', 'signin', 'sign-in', 'logon', 'panel', 'cpanel')
+LOGIN_SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+
+
+def login_slug_problem(slug):
+    """None when slug is a usable login address, else why not (the slug itself is never in the message)."""
+    slug = str(slug or '').strip()
+    if not slug:
+        return 'empty'
+    if not LOGIN_SLUG_RE.match(slug):
+        return 'not a plain slug (lower-case letters, digits and single hyphens only)'
+    words = slug.split('-')
+    if any(w in BOT_WORDS for w in words) or slug.replace('-', '') in BOT_WORDS:
+        return 'a word bots try (' + ', '.join(BOT_WORDS[:6]) + '...)'
+    if slug.startswith('your-') or 'example' in words:
+        return "the example's placeholder: set your team's own slug"
+    return None
+
+
+def login_slug(profile=None):
+    """(slug, problem) from the profile's "login_slug"; ('', why) when there is none."""
+    p = find(profile)
+    try:
+        with open(p, encoding='utf-8') as fh:
+            slug = str(json.load(fh).get('login_slug') or '').strip()
+    except (OSError, ValueError, TypeError, AttributeError):
+        return '', 'no profile'
+    if not slug:
+        return '', 'no login_slug in the profile'
+    return slug, login_slug_problem(slug)
+
+
 if __name__ == '__main__':
+    if '--login-slug' in sys.argv:
+        # For a command substitution only (wp option update whl_page "$(...)"): the slug on stdout, nothing else.
+        _slug, _problem = login_slug(sys.argv[sys.argv.index('--profile') + 1] if '--profile' in sys.argv else None)
+        if _problem or not _slug:
+            print(f'FAIL kitprofile: login_slug {_problem or "missing"}', file=sys.stderr)
+            sys.exit(1)
+        sys.stdout.write(_slug)
+        sys.exit(0)
     kind, p = where()
     print({'env': f'OK profile: {p} (KITWP_PROFILE)', 'new': f'OK profile: {p}',
            'old': f'WARN profile: {p} works; {MOVED}',

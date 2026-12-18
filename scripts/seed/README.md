@@ -1,12 +1,13 @@
 # Seed exporters
 
-The theme's seeder (Tools > Seeder, local only) reads `_setup/seed/`. These two scripts write it from the static
+The theme's seeder (Tools > Seeder, local only) reads `_setup/seed/`. These scripts write it from the static
 site, so WordPress starts with exactly the static content. Run them again whenever the static content changes,
 then run the seeder twice: the second run must say "same" everywhere.
 
 | Script | Reads | Writes |
 |---|---|---|
 | `export.mjs` | the static content modules (bundled), the static `out/` and `public/` | `media.json` + `files/`, `settings.json`, `menus.json`, `template-pages.json`, `content.json` |
+| `originals.py` | `media.json`, the static `public/`, `--originals` (the client's full-size files) | the best original per image in `files/` and `media.json` ("original"), `sharpness.md` (images too small) |
 | `php-content.php` | a PHP source's content variables (`data/*.php`, config) | `content.mjs` for `export.mjs` (secrets and recipients left out) |
 | `export-pages.py` | the static build's HTML | `pages.json` (Page Sections rows for the one-off pages) |
 

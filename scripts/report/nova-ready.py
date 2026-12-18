@@ -102,8 +102,8 @@ def check_app_passwords(index, out, ok):
     if isinstance(auth, dict) and 'application-passwords' in auth:
         ok.append(('app-passwords', 'the REST index lists application-passwords'))
         return
-    causes = ['Wordfence (Login Security > Settings: the option that disables application passwords) or another '
-              'security plugin', 'a wp_is_application_passwords_available filter in the theme or mu-plugins']
+    causes = ['Wordfence (Login Security > Settings: "Disable WordPress application passwords", on by default: '
+              'turn it off) or another security plugin', 'a wp_is_application_passwords_available filter in the theme or mu-plugins']
     if urllib.parse.urlsplit(index['_final']).scheme == 'http':
         causes.insert(0, 'the site is not on HTTPS (WordPress allows application passwords only over SSL outside '
                          'a local environment)')

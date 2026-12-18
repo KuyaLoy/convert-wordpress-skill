@@ -5,6 +5,38 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-18
+
+A mega menu gets its own options page, the Media Library gets the best original of every image, and the login is
+hidden on live with Wordfence as the very last go-live step, the login page in the site's design (review items 45,
+46 and 47). No file renamed, no command or option removed.
+
+- **Mega menu (item 45):** only when the design has one (site.json `"mega_menu": true`, default false): its own
+  ACF options page, Theme Settings > Mega Menu (`<key>-mega-menu`, written by `build_field_groups.py`), every
+  panel, column, link, description, image, card and bottom link a field, nothing in the theme files. New
+  `includes/mega-menu.php`: `kitwp_mega_menu()` (one read) and `kitwp_mega_menu_panel( $title )` for the header and
+  the mobile menu; `KITWP_MEGA_MENU` in config.php (new-site.py); the seeder fills it from settings.json
+  `"mega_panels"`. `references/build.md` > Mega menu.
+- **Sharp images (item 46):** new `scripts/seed/originals.py`, run after export.mjs: the widest JPG or PNG of each
+  image (the served file, a same-name JPG/PNG beside it, or the designer's or client's file with `--originals`),
+  never the source's WebP when an original exists; a better original than the static widths came from: WordPress
+  makes the sizes from it (else the static widths stay, 1:1). The sharpness list `sharpness.md` (original narrower
+  than the shown width, twice for priority images): no upscaling, the list goes to the report and the client
+  draft. Converter for Media skips WebP uploads (AVIF only, paid), so a WebP original is never improved on live.
+- **Hidden login and Wordfence (item 47):** WPS Hide Login on live only (`whl_page` from the profile's new
+  `login_slug`, set through `kitprofile.py --login-slug` so the slug is never printed; Do Not Cache URIs);
+  `kitprofile.login_slug_problem()` refuses words bots try. Wordfence (free) is the very last go-live step, after
+  Duplicator and the filled report: "Disable WordPress application passwords" off (on by default; Nova needs
+  them), 2FA for administrators, brute-force lockout after 5 failures, then nova-ready.py, live-qa.py and
+  `plugin-check.py --done` again. plugin-check: WPS Hide Login and Wordfence are live only (a FAIL on local and
+  staging), Wordfence required on live with `--done`. live-qa.py: a new `login` check (`--profile`): /wp-admin/ and
+  /wp-login.php 404, /<login slug>/ the login form, admin-ajax.php answers; the slug is printed as `<login slug>`.
+  nova-ready.py names Wordfence's option exactly. The client pack's login line is `[[LOGIN_URL]]`.
+- **The login page (item 47):** new `includes/login.php` and `assets/login.css` (every environment, no plugin):
+  the site's fonts and favicon, the client's logo linked home, the brand colour, the form card in the site's look,
+  and a "Website by" footer with the agency badge (same hide rule). `references/build.md` > The login page.
+- Tests: `tests/test_release_0230.py`; the plugin lists in older tests carry the two live-only plugins.
+
 ## [0.22.0] - 2026-12-18
 
 Go-live finishes the plugins, comments off by default, the lead-email standard as pass/fail lines, the live

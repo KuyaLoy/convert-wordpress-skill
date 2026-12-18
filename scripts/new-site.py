@@ -264,6 +264,9 @@ values = {
     # KITWP_SITE_SEARCH): site.json "blog" and "search".
     'KEEP_BLOG': 'true' if BLOG else 'false',
     'SITE_SEARCH': 'true' if site.get('search') else 'false',
+    # A design with a mega menu (site.json "mega_menu": true): its own options page (build.md > Mega menu).
+    'MEGA_MENU': 'yes' if site.get('mega_menu') is True else 'no',
+    'MEGA_MENU_ON': 'true' if site.get('mega_menu') is True else 'false',
     'GTM_ID': site.get('gtm', ''),
     # The live cache plugin (RUNBOOK section 4): LiteSpeed Cache unless the profile or site.json names another.
     'CACHE_PLUGIN': str(site.get('cache_plugin') or profile.get('cache_plugin') or 'LiteSpeed Cache'),

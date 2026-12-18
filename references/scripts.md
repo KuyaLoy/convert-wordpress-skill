@@ -25,9 +25,10 @@ shell: PowerShell, cmd, Git Bash, a Mac or Linux terminal. Use the `python3` com
 | `scripts/report/form-layout.mjs` | A lead form against the form layout standard at 1280 and 390 wide: labels above, fields per row, full-width message, 16px inputs, focus and error states |
 | `scripts/report/responsive.mjs` | QA's responsive rows in one call per site: overflow, clipped text, contrast over images, tap targets (`qa-run.md` > Responsive QA) |
 | `scripts/launch/plugin-versions.py` | Go/no-go: each plugin zip in the profile's folder with its version and file date |
-| `scripts/report/plugin-check.py` | The plugins per environment (local, staging, live) against the kit's list, no update left (`--themes`, `--core` too); `--done`: Duplicator gone, the last go-live step |
+| `scripts/report/plugin-check.py` | The plugins per environment (local, staging, live) against the kit's list, no update left (`--themes`, `--core` too); `--done`: Duplicator gone and Wordfence active, the last go-live check |
 | `scripts/acf/build_field_groups.py`, `sync.php` | ACF JSON, stable keys (`--check`); database sync |
 | `scripts/seed/export.mjs`, `export-pages.py` | Static content into `_setup/seed/` for Tools > Seeder |
+| `scripts/seed/originals.py` | The best original of each image for the Media Library (never the source's WebP when a JPG or PNG exists), and the sharpness list `sharpness.md` (no upscaling: ask the client) |
 | `scripts/build-map/gate.py`, `render.py`, `live.py` | The phase gate; the private progress page, static and live (the database rows) |
 | `scripts/report/nova-ready.py` | After the move: what Nova's bridge needs on live (REST API, application passwords, the recovery endpoint when the profile or `--recovery-path` names it, `--wp`/`--user`: the Administrator role); GET only, no login; the lead confirms the connection |
 | `scripts/report/self-check.py` | Before every QA run: the classes a build catches itself (instructions, with the developer-word list it shares with build_field_groups.py in `scripts/acf/dev_words.py`, casts, guards, dead code, launch files, lead storage of its own; with `--wp`, unknown global-value tokens) |

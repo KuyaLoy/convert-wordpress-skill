@@ -14,8 +14,9 @@ status). "-" reads the paste from stdin. Must-use plugins and drop-ins are not c
 list with entries is a FAIL.
 --files (live): a listing of public_html and wp-content (`ls -a ~/public_html ~/public_html/wp-content`); flags the
 migration leftovers (installer.php, installer-backup.php, *_installer.php, dup-installer*, *_archive.zip|.daf).
---done (live, the last go-live step once live QA is at 0, before the report): Duplicator (Pro) must be deleted, not
-only deactivated, and its backups folder (backups-dup-pro, backups-dup-lite, duplicator-backups) gone.
+--done (live, the last go-live check once live QA is at 0, before the report): Duplicator (Pro) must be deleted, not
+only deactivated, and its backups folder (backups-dup-pro, backups-dup-lite, duplicator-backups) gone; Wordfence (the
+very last go-live step, after Duplicator) must be there and active.
 --expected: print the planned list for the environment and exit.
 
 The list (the task wins: site.json "task_plugins" adds what the task asks for; site.json "cache_plugin": "none" when
@@ -23,8 +24,9 @@ the host caches by itself):
   every environment   ACF PRO (or Secure Custom Fields), Contact Form 7, Yoast SEO
   if redirects        Redirection (site.json "redirects" true or a 301 row in _plan/OLD-SITE-URLS.md): required on
                       live, allowed on local and staging; without redirects it is not on the list
-  live only           Contact Form CFDB7, Converter for Media, the cache plugin (LiteSpeed Cache unless the profile or
-                      site.json "cache_plugin" names another), the profile's extra_plugins with "where": "live"
+  live only           Contact Form CFDB7, Converter for Media, WPS Hide Login, the cache plugin (LiteSpeed Cache
+                      unless the profile or site.json "cache_plugin" names another), the profile's extra_plugins with
+                      "where": "live"; Wordfence: required on live with --done, allowed before it
   per profile entry   extra_plugins "where": "all" (or "required" without "where"): every environment
   the move            Duplicator or Duplicator Pro: allowed until --done on live
 Each FAIL line: missing, inactive, not on the list, live only (on staging or local), an update left, or a leftover.
@@ -47,7 +49,11 @@ from kitprofile import find  # noqa: E402  the one profile resolver
 
 CORE = [('ACF PRO', ['advanced-custom-fields-pro', 'secure-custom-fields']),
         ('Contact Form 7', ['contact-form-7']), ('Yoast SEO', ['wordpress-seo'])]
-LIVE_ONLY = [('Contact Form CFDB7', ['contact-form-cfdb7']), ('Converter for Media', ['webp-converter-for-media'])]
+LIVE_ONLY = [('Contact Form CFDB7', ['contact-form-cfdb7']), ('Converter for Media', ['webp-converter-for-media']),
+             ('WPS Hide Login', ['wps-hide-login'])]
+# The security plugin: live only, installed as the very last go-live step (launch.md > Go-live finish), so required
+# only with --done; before that it may be missing on live.
+LAST = ('Wordfence', ['wordfence'])
 CACHE_SLUGS = {'litespeed cache': 'litespeed-cache', 'wp rocket': 'wp-rocket', 'w3 total cache': 'w3-total-cache',
                'wp super cache': 'wp-super-cache', 'wp fastest cache': 'wp-fastest-cache',
                'breeze': 'breeze', 'sg optimizer': 'sg-cachepress', 'speed optimizer': 'sg-cachepress'}
@@ -85,7 +91,7 @@ def redirects_planned(site, site_json):
         return bool(re.search(r'^\|\s*(?:/|https?://)[^|]*\|[^|]*\b301\b', fh.read(), re.M))
 
 
-def expected(site, profile, env, site_json):
+def expected(site, profile, env, site_json, done=False):
     """[{name, slugs, need}] for the environment; need is 'required', 'allowed' or 'elsewhere' (live only)."""
     out = [{'name': n, 'slugs': s, 'need': 'required'} for n, s in CORE]
     redirects = redirects_planned(site, site_json)
@@ -94,6 +100,8 @@ def expected(site, profile, env, site_json):
         out.append({'name': 'Redirection', 'slugs': ['redirection'], 'need': need})
     live_need = 'required' if env == 'live' else 'elsewhere'
     out += [{'name': n, 'slugs': s, 'need': live_need} for n, s in LIVE_ONLY]
+    out.append({'name': LAST[0], 'slugs': LAST[1],
+                'need': ('required' if done else 'allowed') if env == 'live' else 'elsewhere'})
     cache = str(site.get('cache_plugin') or profile.get('cache_plugin') or 'LiteSpeed Cache').strip()
     if cache.lower() != 'none':
         out.append({'name': cache, 'slugs': [CACHE_SLUGS.get(cache.lower(), slug(cache))], 'need': live_need})
@@ -223,7 +231,7 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         print(f'FAIL plugin-check: cannot read {e}')
         return 2
-    items = expected(site, profile, a.env, a.site_json)
+    items = expected(site, profile, a.env, a.site_json, a.done)
     if a.expected:
         req = [i['name'] for i in items if i['need'] == 'required']
         print(f"OK plugin-check: {a.env} needs {len(req)}: {', '.join(req)}")

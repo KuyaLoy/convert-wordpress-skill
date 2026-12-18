@@ -81,7 +81,8 @@ KIT_FILES = {'includes/acf.php', 'includes/cleanup.php', 'includes/client-admin.
              'includes/forms-local-mail.php', 'includes/forms-mail.php', 'includes/forms-portal.php',
              'includes/forms-spam.php', 'includes/forms.php', 'includes/global-values.php', 'includes/head.php',
              'includes/helpers-maps.php', 'includes/helpers-tokens.php',
-             'includes/helpers.php', 'includes/media-svg.php', 'includes/media.php', 'includes/schema.php',
+             'includes/helpers.php', 'includes/login.php', 'includes/media-svg.php', 'includes/media.php',
+             'includes/mega-menu.php', 'includes/schema.php',
              'includes/seed-forms.php', 'includes/seed-media.php', 'includes/seed-menus.php',
              'includes/seed-pages.php', 'includes/seed-seo.php', 'includes/seed-settings.php', 'includes/seed.php',
              'includes/seo.php', 'includes/snapshot.php', 'template-parts/sections/lead-form.php'}

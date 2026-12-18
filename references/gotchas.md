@@ -227,6 +227,12 @@ Each was found late on a design-sourced build and forced a rework (`references/s
   not).
 - Parity against a preview deployment (Vercel, Netlify) on live: the preview is noindex, so `seo:robots` differs
   by design; Yoast prints no canonical while the site discourages search engines.
+- Wordfence switches "Disable WordPress application passwords" on when it is installed: Nova's bridge then fails.
+  Turn it off (Login Security > Settings) and run nova-ready.py again. An application password's REST call is not
+  asked for 2FA. Wordfence is installed last, so it never locks our own checks out.
+- WPS Hide Login changes the login to /<slug>/ and answers 404 for /wp-admin and /wp-login.php logged out; the
+  client pack's login steps and the cache's Do Not Cache URIs need the slug, which stays out of every file but the
+  profile and the private client pack.
 
 ## Agent tooling
 

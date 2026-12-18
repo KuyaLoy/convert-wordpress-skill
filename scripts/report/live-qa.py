@@ -49,6 +49,10 @@ ends with ALL PASS or N FAIL.
    even when comments are open) answers 403 with "Comments are off on this site." (the kit's must-use file); 200 is
    an open endpoint, a 403 without the marker is a host firewall. --comments-open (site.json "comments": true): a
    note. With --wp: no held comments (wp comment list --status=hold), the spam count as a note.
+19. Login: with the profile's "login_slug" (--profile, else the profile kitprofile.py finds), logged out
+   /wp-admin/ and /wp-login.php answer 404 (redirects followed), /<login slug>/ answers 200 with the login form and
+   /wp-admin/admin-ajax.php still answers (400, WordPress's own; WPS Hide Login: launch.md > Go-live finish). The
+   slug is never printed or written: "<login slug>" stands for it. No slug: a note. --hidden (staging): a note.
 Pages, assets, social images, the source and the private files are fetched in parallel (--workers, default 4;
 --delay spaces the request starts).
 Host rules and the certificate are skipped for an IP address or localhost, or with --skip hosts,tls.
@@ -81,6 +85,8 @@ if hasattr(sys.stdout, 'reconfigure'):
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import branding_check  # noqa: E402 (the shared branding checks, next to this script)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/ (a project: _plan/tools/)
+import kitprofile  # noqa: E402 (the one profile resolver; the login slug)
 
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
       'Chrome/130.0.0.0 Safari/537.36')
@@ -96,7 +102,7 @@ PRIVATE = ['/_plan/', '/_setup/', '/tasks/', '/.claude/', '/.git/', '/.git/HEAD'
 LOCAL_RE = re.compile(r'(?:https?:)?\\?/\\?/(?:[a-z0-9-]+\.)*(?:[a-z0-9-]+\.test|localhost)(?![a-z0-9.-])', re.I)
 ATTR_RE = re.compile(r'([\w:-]+)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)')
 GROUPS = ('pages', 'missing', 'seo', 'content', 'local', 'redirects', 'hosts', 'private', 'tls', 'webp', 'recaptcha',
-          'branding', 'assets', 'mixed', 'social', 'attribution', 'source', 'cache', 'comments')
+          'branding', 'assets', 'mixed', 'social', 'attribution', 'source', 'cache', 'comments', 'login')
 RECAPTCHA_RE = re.compile(r'(?:google\.com|recaptcha\.net)/recaptcha/(?:api|enterprise)\.js', re.I)
 CF7_RE = re.compile(r'class=["\'][^"\']*\bwpcf7(?:-form)?\b', re.I)
 # The kit's attribution scripts on a form page (the prefix is the site's own: <prefix>AttributionConfig).
@@ -405,6 +411,7 @@ def parse(argv):
     p.add_argument('--hidden', action='store_true', help='before launch: expect noindex and a blocking robots.txt')
     p.add_argument('--image', default='', help='an original JPG or PNG in uploads (URL or path) for the WebP check')
     p.add_argument('--comments-open', action='store_true', help='site.json "comments": true: skip the comments check')
+    p.add_argument('--profile', default='', help="the kit's profile.local.json: its login_slug for the login check")
     p.add_argument('--wp', default='', help='WP-CLI for the live site, for example "wp @live": the CF7 email check')
     p.add_argument('--badge-hide-note', default='', help="the task's note when the client asked to hide the badge")
     p.add_argument('--source', default='', help='the source site (old site or golden master URL): SEO tags vs source')
@@ -623,6 +630,47 @@ def go_live_rows(a, c, rep, origin, ok_pages, got, skip):
         if spam:
             rep.note('Comments off', f'{spam} spam comments: delete them (build.md > Comments off)')
     rep.group('Comments off', items)
+
+
+LOGIN_FORM = re.compile(r'<form\b[^>]*\bid=["\']loginform["\']', re.I)
+
+
+def login_rows(a, c, rep, origin, skip):
+    """19: the hidden login (WPS Hide Login on live). The slug comes from the profile and is never printed."""
+    if 'login' in skip:
+        return
+    if a.hidden:
+        rep.note('Login', 'staging has no WPS Hide Login (a live plugin): not checked')
+        return
+    slug, problem = kitprofile.login_slug(a.profile or None)
+    if not slug:
+        rep.note('Login', f'{problem}: the hidden login is not checked (profile.example.json "login_slug")')
+        return
+    if problem:
+        rep.group('Login', [(False, f"the profile's login_slug is {problem} (kitprofile.py)")])
+        return
+    items = []
+    for path in ('/wp-admin/', '/wp-login.php'):
+        r = c.get(origin + path, follow=True, tries=1)
+        form = bool(LOGIN_FORM.search(r.text))
+        ok = r.status == 404 and not form
+        items.append((ok, f'{path} answers 404' + (' (logged out)' if path == '/wp-admin/' else '') if ok else
+                      f'{path} answers {r.status or r.error}' + (' with the login form' if form else '') +
+                      ', expected 404 (WPS Hide Login on live: launch.md > Go-live finish)'))
+    r = c.get(f'{origin}/{slug}/', tries=1)
+    form = r.status == 200 and bool(LOGIN_FORM.search(r.text))
+    items.append((form, '/<login slug>/ answers 200 with the login form' if form else
+                  f'/<login slug>/ answers {r.status or r.error}' + (' without the login form' if r.status == 200
+                                                                    else '') +
+                  ' (WPS Hide Login active with the profile\'s login_slug: launch.md > Go-live finish)'))
+    r = c.get(origin + '/wp-admin/admin-ajax.php', tries=1)
+    ok = r.status == 400
+    items.append((ok, '/wp-admin/admin-ajax.php answers 400 (WordPress, reachable)' if ok else
+                  f'/wp-admin/admin-ajax.php answers {r.status or r.error}, expected 400: the forms and the '
+                  'front end need it (a security plugin or the host blocks it)'))
+    rep.group('Login', [(ok_, text.replace(slug, '<login slug>')) for ok_, text in items],
+              'logged out, /wp-admin/ and /wp-login.php answer 404, /<login slug>/ answers the login form, '
+              'admin-ajax.php answers')
 
 
 def main(argv=None):
@@ -931,6 +979,7 @@ def main(argv=None):
         rep.group('Certificate', [cert_check(c, h, names, a.timeout) for h in names])
 
     go_live_rows(a, c, rep, origin, ok_pages, got, skip)
+    login_rows(a, c, rep, origin, skip)
     new_rows(a, c, rep, origin, ok_pages, got, thank, skip)
 
     fails = [x for x in rep.checks if not x['ok']]

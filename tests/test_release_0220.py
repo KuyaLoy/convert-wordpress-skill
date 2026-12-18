@@ -44,7 +44,7 @@ def flat(text):
 # Item 33: plugin-check reads versions and updates; plugins, themes and core with an update left are a FAIL.
 
 LIVE = ['advanced-custom-fields-pro', 'contact-form-7', 'wordpress-seo', 'contact-form-cfdb7',
-        'webp-converter-for-media', 'litespeed-cache']
+        'webp-converter-for-media', 'litespeed-cache', 'wps-hide-login', 'wordfence']  # 0.23.0: both live only
 
 
 class PluginUpdates(unittest.TestCase):
@@ -65,7 +65,7 @@ class PluginUpdates(unittest.TestCase):
     def test_no_update_left(self):
         r = self.check('live', '--list', self.rows(), '-v')
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertTrue(r.stdout.startswith('OK plugin-check: live, 6 plugins as planned'), r.stdout)
+        self.assertTrue(r.stdout.startswith('OK plugin-check: live, 8 plugins as planned'), r.stdout)
         self.assertIn('contact-form-7 (active) 6.1', r.stdout)  # -v lists the versions for the report
 
     def test_a_plugin_update_left_is_a_fail_on_every_environment(self):
@@ -101,7 +101,7 @@ class PluginUpdates(unittest.TestCase):
     def test_lists_without_the_fields_as_before(self):
         lst = write(os.path.join(self.tmp, 'p.json'), json.dumps([{'name': n, 'status': 'active'} for n in LIVE]))
         r = self.check('live', '--list', lst)
-        self.assertEqual(r.stdout.splitlines()[0], 'OK plugin-check: live, 6 plugins as planned')
+        self.assertEqual(r.stdout.splitlines()[0], 'OK plugin-check: live, 8 plugins as planned')
 
     def test_done_is_the_last_go_live_step_before_the_report(self):
         doc = load(PLUGIN_CHECK).__doc__

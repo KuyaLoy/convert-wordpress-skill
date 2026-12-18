@@ -119,6 +119,11 @@ equal; never a copy saved from File Manager's editor (it rewrites charsets and l
    - [ ] Comments off: `wp-content/mu-plugins/kitwp-comments-off.php` came in the package;
          `wp comment list --status=hold --format=count` says 0 (live-qa.py's Comments off, section 5).
 <!-- /unless:comments -->
+   - [ ] WPS Hide Login (live only): `wp plugin install wps-hide-login --activate`, then
+         `wp option update whl_page "$(python3 _plan/tools/kitprofile.py --login-slug)"` (the profile's login_slug;
+         never typed into a file or a log); LiteSpeed Cache > Cache > Excludes > Do Not Cache URIs: `/<slug>/`.
+         live-qa.py's Login check (section 5): /wp-admin/ and /wp-login.php 404, the login at /<slug>/.
+   - [ ] Wordfence: NOT here. It is the very last step (section 5, after the clean-up and the report).
    Profile plugins come only from the developer's plugin folder (`plugin_zips`), never downloaded elsewhere. Prove
    the list and that nothing has an update left: on the server `wp plugin list --format=json
    --fields=name,status,title,version,update` > `_plan/live-plugins.json`, `wp theme list --format=json
@@ -165,7 +170,7 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 <!-- if:redirects -->
       (export the real redirects first, the seed file is a sample)
 <!-- /if:redirects -->
-      ALL PASS, WebP, Cache and Comments off included (bot filter: run `live-qa-console.js` in a real browser
+      ALL PASS, WebP, Cache, Comments off and Login included (add `--profile ~/.config/convert-to-wordpress/profile.local.json`) (bot filter: run `live-qa-console.js` in a real browser
       instead).
 <!-- if:tracking -->
 - [ ] `node _plan/tools/report/track.mjs https://{{LIVE_HOST}} {{GTM_ID}} / /thank-you/`: GTM loaded; the conversion
@@ -204,10 +209,19 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 - [ ] Duplicator > Backups: delete every backup; then Plugins: deactivate and delete Duplicator (Pro).
 - [ ] File Manager: `wp-content/backups-dup-pro/` (or `backups-dup-lite/`, `duplicator-backups/`) and any installer
       or archive file in `public_html` deleted.
+- [ ] Then the report (references/qa-report.md > The report), filled with the plugin versions; not sent yet.
+
+**Wordfence, the very last step** (references/launch.md > Go-live finish, item 7):
+- [ ] Wordfence (free) installed and active. Login Security > Settings: "Disable WordPress application passwords"
+      OFF (on by default; Nova needs them); 2FA required for Administrator (each admin enrols with their own app).
+      All Options > Brute Force Protection on, lock out after 5 login failures. REST API not blocked.
+- [ ] `nova-ready.py` again: OK (else fix the Wordfence setting it names); `live-qa.py` again: ALL PASS; one real
+      admin login with 2FA at the hidden login (the developer). A clash on the hidden login: deactivate WPS Hide
+      Login first, tell the lead.
 - [ ] `plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list _plan/live-plugins.json
       --files _plan/live-files.txt --done` says OK with a fresh plugin list and `ls -a ~/public_html
-      ~/public_html/wp-content` saved as `_plan/live-files.txt` ("Duplicator gone").
-- [ ] Then the report (references/qa-report.md > The report), with that output and the plugin versions.
+      ~/public_html/wp-content` saved as `_plan/live-files.txt` ("Duplicator gone", Wordfence active).
+- [ ] The report gets these outputs, then the PDF and the hand-over.
 
 ## 6. Rollback (a check fails and cannot be fixed quickly)
 

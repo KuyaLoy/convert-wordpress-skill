@@ -15,6 +15,8 @@ site's copy, so a field nobody has saved still renders 1:1 (read Theme Settings 
 
 Theme Settings is written as an ACF options page too (ui_options_page_kitk_theme_settings.json): it shows in
 ACF > Options Pages, where the client's developer can find and change it, instead of being hidden in theme code.
+A design with a mega menu (site.json "mega_menu": true) also gets its own "Mega Menu" options page under Theme
+Settings (build.md > Mega menu): every panel, column, link and card is a field, nothing fixed in the theme.
 
 Fields are for a client who is not technical: follow the source's content model (one field per real piece of
 content: a heading, a paragraph with Bold and Link, an image, a button), lists as repeaters, tabs per section,
@@ -40,6 +42,7 @@ import dev_words  # noqa: E402  the developer-word list self-check.py reads too
 KEY = 'kitk'                     # ACF key prefix (new-site.py fills it)
 THEME = '{{THEME}}'              # theme folder name
 LEADS_PORTAL = '{{LEADS_PORTAL}}' == 'yes'  # new-site.py: yes only when the profile names a leads portal
+MEGA_MENU = '{{MEGA_MENU}}' == 'yes'  # new-site.py: yes only when site.json "mega_menu" is true (the design has one)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 THEME_DIR = os.path.join(ROOT, 'wp-content', 'themes', THEME)
 if os.path.exists(os.path.join(THEME_DIR, 'theme', 'functions.php')):  # _tw: WordPress loads <theme>/theme/
@@ -346,6 +349,58 @@ m = G('menu_item')
 groups[f'group_{KEY}_menu_item'] = field_group(f'group_{KEY}_menu_item', 'Menu item', [
     m.text('icon', 'Icon', '', instructions=ICON_HELP + ' Leave empty for none.')],
     [[{'param': 'nav_menu_item', 'operator': '==', 'value': 'all'}]], description='Icon shown before the menu label.')
+
+
+# Mega menu (only when the design has one, 0.23.0; keep it when the spec below is replaced): its own options page under
+# Theme Settings. mega-menu.php reads it (kitwp_mega_menu(), one read); the header and the mobile menu both print it.
+# Every part is a row, so the client can add, remove and reorder panels, columns, links and the card without code.
+if MEGA_MENU:
+    pages[f'ui_options_page_{KEY}_mega_menu'] = options_page(f'{KEY}-mega-menu', 'Mega Menu',
+                                                             parent=f'{KEY}-theme-settings',
+                                                             description='The large drop-down panels of the main menu.')
+    mm = G('mm')
+    link_subs = [
+        mm.any('link', 'link', 'Link', 'panels', 'columns', 'links', width=40,
+               instructions='The words shown and the page they open.'),
+        mm.text('description', 'Short description (optional)', '', 'panels', 'columns', 'links', width=40,
+                instructions='One short line under the link. Empty: none.'),
+        mm.any('image', 'image', 'Icon or image (optional)', 'panels', 'columns', 'links', width=20,
+               instructions='A small picture before the link. Empty: none.'),
+    ]
+    column_subs = [
+        mm.text('heading', 'Column heading (optional)', '', 'panels', 'columns', width=30,
+                instructions='The title above this column of links. Empty: none.'),
+        mm.rep('links', 'Links', link_subs, 'panels', 'columns', layout='block', button='Add link', width=70,
+               instructions='The links in this column, in the order shown. Drag to reorder.'),
+    ]
+    featured_subs = [
+        mm.any('true_false', 'show', 'Show the card', 'panels', 'featured', default=0, width=20,
+               instructions='On: a highlighted card at the side of this panel.'),
+        mm.any('image', 'image', 'Card image', 'panels', 'featured', width=20,
+               instructions='The picture on the card.'),
+        mm.text('heading', 'Card heading', '', 'panels', 'featured', width=20,
+                instructions='The card title.'),
+        mm.area('text', 'Card text', '', 'panels', 'featured', width=20, rows=2,
+                instructions='One or two short sentences.'),
+        mm.any('link', 'button', 'Card button', 'panels', 'featured', width=20,
+               instructions='The button words and the page it opens.'),
+    ]
+    groups[f'group_{KEY}_mega_menu'] = field_group(f'group_{KEY}_mega_menu', 'Mega Menu', [
+        mm.rep('mega_panels', 'Panels', [
+            mm.text('menu_item', 'Opens under the menu item', '', 'panels', width=40,
+                    instructions='The words of the top menu item this panel opens under, exactly as in '
+                                 'Appearance > Menus (for example Services).'),
+            mm.any('link', 'footer_link', 'Link at the bottom (optional)', 'panels', width=60,
+                   instructions='For example View all services. Empty: none.'),
+            mm.rep('columns', 'Columns', column_subs, 'panels', layout='block', button='Add column',
+                   instructions='The columns of this panel, left to right. Drag to reorder.'),
+            mm.group('featured', 'Card (optional)', featured_subs, 'panels',
+                     instructions='A highlighted card beside the columns, for an offer or an important page.'),
+        ], layout='block', button='Add panel',
+            instructions='One panel per top menu item that opens a large drop-down. The desktop menu and the mobile '
+                         'menu both show these.'),
+    ], [[{'param': 'options_page', 'operator': '==', 'value': f'{KEY}-mega-menu'}]], style='seamless',
+        description='Mega menu panels (mega-menu.php).')
 
 
 # ---------------------------------------------------------------- checks and write

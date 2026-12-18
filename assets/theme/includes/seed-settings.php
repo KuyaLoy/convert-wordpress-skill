@@ -13,17 +13,23 @@ if ( 'local' !== wp_get_environment_type() ) {
 }
 
 /**
- * Top-level Theme Settings field keys by name, read from the field group JSON.
+ * Top-level Theme Settings field keys by name, read from the field group JSON; with a mega menu, the Mega Menu
+ * page's fields too (settings.json "mega_panels": the static menu's panels, so the menu renders 1:1).
  *
  * @return array<string, array<string, mixed>>
  */
 function kitwp_seed_settings_fields() {
-	$json  = get_stylesheet_directory() . '/acf-json/group_kitk_theme_settings.json';
-	$group = json_decode( (string) file_get_contents( $json ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- theme file.
-	$out   = [];
-	foreach ( (array) ( $group['fields'] ?? [] ) as $field ) {
-		if ( ! empty( $field['name'] ) ) {
-			$out[ $field['name'] ] = $field;
+	$out = [];
+	foreach ( [ 'group_kitk_theme_settings.json', 'group_kitk_mega_menu.json' ] as $file ) {
+		$json = get_stylesheet_directory() . '/acf-json/' . $file;
+		if ( ! is_readable( $json ) ) {
+			continue;
+		}
+		$group = json_decode( (string) file_get_contents( $json ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- theme file.
+		foreach ( (array) ( $group['fields'] ?? [] ) as $field ) {
+			if ( ! empty( $field['name'] ) ) {
+				$out[ $field['name'] ] = $field;
+			}
 		}
 	}
 	return $out;

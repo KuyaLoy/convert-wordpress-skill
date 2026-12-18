@@ -19,7 +19,8 @@ PROFILE = {
 LIVE = [('advanced-custom-fields-pro', 'active'), ('contact-form-7', 'active'), ('wordpress-seo', 'active'),
         ('redirection', 'active'), ('contact-form-cfdb7', 'active'), ('webp-converter-for-media', 'active'),
         ('litespeed-cache', 'active'), ('example-tracker', 'active'), ('example-bridge-wp', 'active'),
-        ('shared-helper', 'active'), ('duplicator-pro', 'active'), ('example-core', 'must-use')]
+        ('shared-helper', 'active'), ('duplicator-pro', 'active'), ('example-core', 'must-use'),
+        ('wps-hide-login', 'active'), ('wordfence', 'active')]  # 0.23.0: live only (Wordfence the very last step)
 STAGING = [('advanced-custom-fields-pro', 'active'), ('contact-form-7', 'active'), ('wordpress-seo', 'active'),
            ('shared-helper', 'active'), ('duplicator-pro', 'inactive')]
 
@@ -56,7 +57,7 @@ class LiveList(unittest.TestCase):
         tmp = project()
         r = check(tmp, 'live', plugins(tmp, LIVE))
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertEqual(r.stdout.splitlines()[0], 'OK plugin-check: live, 11 plugins as planned')
+        self.assertEqual(r.stdout.splitlines()[0], 'OK plugin-check: live, 13 plugins as planned')
 
     def test_missing_inactive_and_extra_are_each_a_fail(self):
         tmp = project()
@@ -101,7 +102,8 @@ class LiveList(unittest.TestCase):
         tmp = project()
         lines = os.path.join(tmp, 'screen.txt')
         names = ['Advanced Custom Fields PRO', 'Contact Form 7', 'Yoast SEO', 'Redirection', 'Contact Form CFDB7',
-                 'Converter for Media', 'LiteSpeed Cache', 'Example Tracker', 'Example Bridge', 'Shared Helper']
+                 'Converter for Media', 'LiteSpeed Cache', 'Example Tracker', 'Example Bridge', 'Shared Helper',
+                 'WPS Hide Login']
         write(lines, '\n'.join(names) + '\nDuplicator Pro inactive\n')
         r = check(tmp, 'live', lines)
         self.assertEqual(r.returncode, 0, r.stdout)  # names as the Plugins screen shows them
@@ -161,7 +163,7 @@ class DuplicatorCleanUp(unittest.TestCase):
         self.assertIn('Duplicator still installed', check(tmp, 'live', inactive, '--done').stdout)
         r = check(tmp, 'live', plugins(tmp, LIVE, drop=('duplicator-pro',)), '--done')
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertEqual(r.stdout.splitlines()[0], 'OK plugin-check: live, 10 plugins as planned, Duplicator gone')
+        self.assertEqual(r.stdout.splitlines()[0], 'OK plugin-check: live, 12 plugins as planned, Duplicator gone')
 
     def test_leftover_files(self):
         tmp = project()
