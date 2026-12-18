@@ -234,7 +234,7 @@ class Runbook(unittest.TestCase):
         self.assertNotIn('Sometimes Plugin', rb)
         self.assertIn('Tracking goes through the Example Tracker plugin only', rb)
         self.assertIn('plugin-check.py _plan/site.json --env live', rb)
-        self.assertIn('**Clean-up, after live QA is at 0 and the report is done**', rb)
+        self.assertIn('**Clean-up, the last step before the report**', rb)  # 0.22.0: Duplicator goes, then the report
         self.assertIn('--done', rb)
         self.assertNotIn('<!--', rb)
         self.assertNotIn('{{', rb)

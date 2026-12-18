@@ -85,6 +85,12 @@ class Site(http.server.BaseHTTPRequestHandler):
         else:
             self.send(404, '<html><head><meta name="robots" content="noindex"></head><body>Not found</body></html>')
 
+    def do_POST(self):  # 0.22.0: the comment endpoint, off on the clean site, open on the leaky one
+        if self.server.leaky:
+            self.send(200, '')
+        else:
+            self.send(403, 'Comments are off on this site.', 'text/plain; charset=utf-8')
+
 
 class Source(Site):
     """The source site for --source: the same head tags (server.leaky: the about page's title differs)."""

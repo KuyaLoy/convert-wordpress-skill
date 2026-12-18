@@ -3,6 +3,7 @@
 It posts a test lead, so it refuses any host that is not local."""
 import http.server
 import os
+import random
 import tempfile
 import threading
 import time
@@ -69,16 +70,25 @@ class Site(http.server.BaseHTTPRequestHandler):
         if data.get('company', [''])[0] or not data.get('name') or data.get('service', [''])[0] != 'Repairs':
             self.send(200, '<div class="wpcf7-response-output">One or more fields have an error.</div>')
             return
+        # 0.22.0: what the kit's lead email carries for a post without JavaScript (the Referer's tags).
+        landing = self.headers.get('Referer', '')
+        campaign = '<tr><td>Campaign:</td><td>Test</td></tr>' if paid else ''
         lead = ('<p>WARM LEAD · Intent 25/100</p><table><tr><td>Name:</td><td>' + data['name'][0] + '</td></tr></table>'
-                '<h3>Where this lead came from</h3><table><tr><td>Source:</td><td>' + source + '</td></tr></table>'
-                '<h3>What they did</h3><table><tr><td>Sent from:</td><td>Contact page</td></tr></table>')
-        if not good:
+                '<h3>Where this lead came from</h3><table><tr><td>Source:</td><td>' + source + '</td></tr>' + campaign
+                + '<tr><td>Landing page:</td><td><a href="' + landing + '">' + landing + '</a></td></tr></table>'
+                '<h3>What they did</h3><table><tr><td colspan="2">1 visit</td></tr>'
+                '<tr><td>Sent from:</td><td>Contact page</td></tr></table>')
+        if self.server.mode == 'oldblock':
+            lead += '<table><tr><td colspan="2">Lead Attribution</td></tr><tr><td>Lead Source:</td><td>' + source + \
+                    '</td></tr><tr><td>Google Click ID:</td><td>TEST</td></tr></table>'
+        if not good and self.server.mode != 'oldblock':
             lead = '<p>Name: ' + data['name'][0] + '</p><p>[_kitk_source]</p>'
-        stamp = time.strftime('%Y%m%d-%H%M%S')
-        with open(os.path.join(self.server.mail_dir, stamp + '-aaaaaa.html'), 'w', encoding='utf-8') as fh:
+        good = good or self.server.mode == 'oldblock'
+        stamp = time.strftime('%Y%m%d-%H%M%S') + '-' + '%06x' % random.randrange(16 ** 6)  # as the kit names them
+        with open(os.path.join(self.server.mail_dir, stamp + '-a.html'), 'w', encoding='utf-8') as fh:
             fh.write(mail(lead, branded=good))
         if good:
-            with open(os.path.join(self.server.mail_dir, stamp + '-bbbbbb.html'), 'w', encoding='utf-8') as fh:
+            with open(os.path.join(self.server.mail_dir, stamp + '-b.html'), 'w', encoding='utf-8') as fh:
                 fh.write(mail('<p>Thanks for your enquiry.</p>'))
             self.send(303, headers={'Location': f'http://127.0.0.1:{self.server.server_port}/thank-you/'})
         else:
@@ -95,11 +105,11 @@ def serve(mode):
 class FormsCheck(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.good, cls.bad, cls.offsite = serve('good'), serve('bad'), serve('offsite')
+        cls.good, cls.bad, cls.offsite, cls.old = serve('good'), serve('bad'), serve('offsite'), serve('oldblock')
 
     @classmethod
     def tearDownClass(cls):
-        for s in (cls.good, cls.bad, cls.offsite):
+        for s in (cls.good, cls.bad, cls.offsite, cls.old):
             s.shutdown()
             s.server_close()
 
@@ -150,6 +160,18 @@ class FormsCheck(unittest.TestCase):
         r = run(TOOL, url, '--mail-dir', os.path.join(tempfile.mkdtemp(), 'none'), timeout=60)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn('FAIL Branded email: no mail folder', r.stdout)
+
+    def test_a_plain_visit_lead_says_direct(self):  # 0.22.0: the second post, from the page opened with no tags
+        r = self.check(self.good)
+        self.assertIn('PASS Post without JavaScript: form 1 (Contact form) from a plain visit answers 303 to '
+                      '/thank-you/', r.stdout)
+        self.assertIn('PASS Attribution: form 1 plain-visit lead email has Source "Direct"', r.stdout)
+        self.assertNotIn('gclid', self.good.posted[-1].get('_wpcf7_referer', [''])[0])
+
+    def test_the_old_eleven_row_block_fails(self):
+        r = self.check(self.old)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('FAIL Attribution: form 1 lead email has the old "Lead Attribution" table', r.stdout)
 
 
 if __name__ == '__main__':

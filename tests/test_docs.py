@@ -40,7 +40,7 @@ MUST_KEEP = [
 PROJECT_FILES = {'PLAN.md': 'assets/plan/PLAN.template.md', 'BUILD-MAP.md': 'assets/build-map/BUILD-MAP.template.md',
                  'handoff.md': 'assets/handoff/handoff.template.md'}
 # Scripts other skills or the project own (named on purpose, not shipped here).
-NOT_OURS = {'board.py', 'checks.py', 'doc_check.py', 'hard_rules.py', 'content.mjs'}
+NOT_OURS = {'board.py', 'checks.py', 'doc_check.py', 'hard_rules.py', 'content.mjs', 'dup_check.py', 'lead-test.mjs'}
 # A pointer into another skill ("zoho-command-center's `references/context-watch.md` > ...") is that skill's to keep.
 OTHER_SKILLS = ('zoho-command-center', 'figma-to-wordpress', 'landing-page')
 # Blocks every build skill carries word for word (the release's shared texts): the owner file here, the text.

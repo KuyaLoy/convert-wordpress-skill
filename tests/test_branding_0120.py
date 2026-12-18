@@ -24,10 +24,12 @@ FOOTER = ('<footer><div class="bar">(c) Shop <a href="https://agency.example/" t
 
 
 def fake_wp(tmp, mails):
-    """A stand-in for WP-CLI that answers the branding eval with these mails, as a --wp value."""
+    """A stand-in for WP-CLI that answers the branding eval with these mails (and a comment count with 0), as a
+    --wp value."""
     script = os.path.join(tmp, 'fake-wp.py')
     with open(script, 'w', encoding='utf-8') as fh:
-        fh.write('import json\nprint(json.dumps({"mails": json.loads(%r)}))\n' % json.dumps(mails))
+        fh.write('import json, sys\nprint(0 if "comment" in sys.argv else json.dumps({"mails": json.loads(%r)}))\n'
+                 % json.dumps(mails))
     return f'"{sys.executable.replace(os.sep, "/")}" "{script.replace(os.sep, "/")}"'
 
 
