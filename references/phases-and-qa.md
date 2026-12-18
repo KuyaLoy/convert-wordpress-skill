@@ -127,17 +127,17 @@ A resume re-checks only what can have changed: the site answers, the database, g
 
 Check the context at each step (Claude Code: the usage tool or `/context`); lean rule 8 sets the numbers, for any
 window size. Read the context also after each helper or subagent returns and about every 10 tool calls inside one
-long step, not only between plan steps; past 200k stop at the next safe point, even mid-step (helpers first reach a
+long step, not only between plan steps; past 320k stop at the next safe point, even mid-step (helpers first reach a
 safe point).
 
-- 150k: one heads-up line to the developer, then keep working.
-- Past 200k: at the next safe point (a page, site or phase end when possible; no half-done edit, import, upload or
+- 240k: one heads-up line to the developer, then keep working.
+- Past 320k: at the next safe point (a page, site or phase end when possible; no half-done edit, import, upload or
   deploy; files saved; the site working; no subagent still working) checkpoint: the board and both handoff files
   (the summary's Next action, or the task's `checkpoint.md` and notes.md, is the exact next step), the stop report,
   then continue in the same tab, never a new tab or a chat under a chat:
   - Command Center project: zoho-command-center's `references/context-watch.md` > One task, one tab (clear, then
     `Continue task <ID>: read tasks/<ID>/checkpoint.md, then carry on.`).
-  - Otherwise: `⚠ Context 200k: checkpoint saved. Clear this chat (/clear), then paste: Continue the WordPress
+  - Otherwise: `⚠ Context 320k: checkpoint saved. Clear this chat (/clear), then paste: Continue the WordPress
     conversion: read ai-handoff-summary.md and run gate.py, then carry on.`
   No subagent works past 250k.
 - No meter (Antigravity, T3 Code): checkpoint at every page and phase end (`references/agents.md` > Per tool).

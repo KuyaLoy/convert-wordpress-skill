@@ -62,8 +62,9 @@ https://github.com/KuyaLoy/convert-wordpress-skill is (none: clone it).
 6. **One go** covers building and publishing an S or M change once its checks pass; the Zoho draft OK stays.
 7. **Backups scoped to the change**: a post export and revision ID, a file copy; a database dump only for global
    or bulk work.
-8. **Context**: heads-up at 150k tokens; past 200k, checkpoint and clear at the next safe point (any window size).
-   Long output goes to a log file; no subagent works past 250k.
+8. **Context**: the window is 400k, the max and the default; heads-up at 60% (240k); past 80% (320k), checkpoint
+   and clear at the next safe point (60% and 80% of a smaller window). Long output goes to a log file; no subagent
+   works past 250k.
 9. **Never end a turn on your own shell job.** Long commands run in the foreground with a time limit and stdin
    closed (`< /dev/null`); a backgrounded command is read in the same turn and stopped when it shows no new output
    for 2 minutes. "Waiting on" always names a person; RUNNING is only for your own subagents.
@@ -108,7 +109,7 @@ https://github.com/KuyaLoy/convert-wordpress-skill is (none: clone it).
     short (asked at intake).
 14. **Spend less:** read the summary, not whole files; never node_modules, minified, vendor or lock files; scripts
     copy markup and print summaries; screenshots: cropped failures, QA's one per page and width. Context (lean rule
-    8; read inside long steps too): 150k a heads-up line; past 200k checkpoint at the next safe point and give the
+    8; read inside long steps too): 240k a heads-up line; past 320k checkpoint at the next safe point and give the
     continue line (phases-and-qa.md > Context and new chats). No meter: checkpoint at every page and phase end.
 15. **Never stop silently.** Every turn that ends without the work going on (a phase closed, a part done, a
     checkpoint, a pause, a block, waiting for a go or a manual step) ends with a short stop report, never a bare

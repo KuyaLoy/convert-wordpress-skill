@@ -118,8 +118,8 @@ seed > `check-section.py <route> --section <selector>` (one line; OK before movi
 - A phase is done when gate.py says it may close (every step DONE, its QA run recorded, no open blocker; P0: the
   Plan OK; P5: QA "0 found", no finding open, the Go-live). The build is done when the site is live, live QA passes,
   and the report and client pack are handed over.
-- Start: read ai-handoff-summary.md, run gate.py. During: one section at a time; context checked at each step (150k a
-  heads-up line; past 200k checkpoint at a safe point and continue in the same chat, never a new one). Stop: both handoff files (and the progress
+- Start: read ai-handoff-summary.md, run gate.py. During: one section at a time; context checked at each step (240k a
+  heads-up line; past 320k checkpoint at a safe point and continue in the same chat, never a new one). Stop: both handoff files (and the progress
   page after a phase closes), then the stop report upward with the `Next: <step> — waiting on <who>` line.
 
 ## 6. Research sources (with the date checked)

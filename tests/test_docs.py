@@ -220,8 +220,10 @@ class SharedBlocks(unittest.TestCase):
 
     def test_old_values_gone(self):
         hits = []
-        for d in docs():
-            for n, line in enumerate(read(d).splitlines(), 1):
+        for d in docs():  # 0.25.0: the pinned lean block (60% and 80% of the window) is left out
+            body = re.sub(r'<!-- lean-rules:start.*?<!-- lean-rules:end -->', lambda m: '\n' * m.group(0).count('\n'),
+                          read(d), flags=re.S)
+            for n, line in enumerate(body.splitlines(), 1):
                 hits += [f'{d}:{n}: {line.strip()}' for v in OLD_VALUES if re.search(v, line)]
         self.assertEqual(hits, [])
 
@@ -285,7 +287,7 @@ CONNECTED = (
 READERS = ('QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item a '
            'reader named into its fix pass when it is small and reversible; its script re-checks it like any fix.')
 CONTEXT_WATCH = ('Read the context also after each helper or subagent returns and about every 10 tool calls inside '
-                 'one long step, not only between plan steps; past 200k stop at the next safe point, even mid-step '
+                 'one long step, not only between plan steps; past 320k stop at the next safe point, even mid-step '
                  '(helpers first reach a safe point).')  # 0.24.0: the shared CONTEXT_LONG (was 80%)
 TAP = ('a tap target under 24x24 px is a hard fail (WCAG 2.2 AA, what responsive.mjs/check.mjs test); under 44 px is '
        'a look note only, never a fail.')

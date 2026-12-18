@@ -1,6 +1,6 @@
 """0.24.0: the lean rules block (the same in every build skill), the shared QA texts, and two paths by size: fast (15
 templates or hand-built pages or fewer, no shop, no member login, one language: builders in parallel, qa-fast.py and
-gate.py --fast close P1 to P4, one reader at the end) and full (the phases as before). Context in tokens (150k, 200k),
+gate.py --fast close P1 to P4, one reader at the end) and full (the phases as before). Context in tokens (240k, 320k),
 handoff files at milestones, one reader pass."""
 import hashlib
 import json
@@ -10,7 +10,7 @@ import unittest
 from helpers import SKILL_CAP, path
 
 # sha256 of the master block (the lean rules, start and end markers included); every skill pins the same value.
-LEAN_SHA256 = '6de0a37e946ac6c76f5cea32a5d8a8bcaa1a8f403de9eb813bfd6160305b7e17'
+LEAN_SHA256 = '75462f200e96a32124497f32ac70d96a5ca14825f7c62eb6ddb2279e3ab49786'
 BLOCK = re.compile(r'<!-- lean-rules:start.*?<!-- lean-rules:end -->', re.S)
 SCOPE_LINE = (
     'Scope of findings: the task\'s change only; report only what breaks a check, the plan, the source or a hard rule. '
@@ -26,7 +26,7 @@ READERS_LOCK = (
     'named into its fix pass when it is small and reversible; its script re-checks it like any fix.')
 CONTEXT_LONG = (
     'Read the context also after each helper or subagent returns and about every 10 tool calls inside one long step, '
-    'not only between plan steps; past 200k stop at the next safe point, even mid-step (helpers first reach a safe '
+    'not only between plan steps; past 320k stop at the next safe point, even mid-step (helpers first reach a safe '
     'point).')
 
 
@@ -53,7 +53,7 @@ class LeanBlock(unittest.TestCase):
         self.assertNotIn('\r\n', skill)
 
     def test_skill_md_kept_its_size(self):
-        self.assertLessEqual(len(read('SKILL.md').encode('utf-8')), min(SKILL_CAP, 15700))
+        self.assertLessEqual(len(read('SKILL.md').encode('utf-8')), min(SKILL_CAP, 15770))  # 0.25.0: + 69 bytes, lean rule 8
 
     def test_old_rules_follow_the_block(self):
         rules = flat(section(read('SKILL.md'), '## Rules (always)'))
@@ -64,10 +64,10 @@ class LeanBlock(unittest.TestCase):
         self.assertIn('at milestones', eight)
         self.assertIn('session end', eight)
         fourteen = rules.split('14. **', 1)[1].split('15. **', 1)[0]
-        for x in ('150k', '200k', 'inside long steps'):
+        for x in ('240k', '320k', 'inside long steps'):
             self.assertIn(x, fourteen)
         phases = flat(read('references/phases-and-qa.md'))
-        for x in ('150k', 'Past 200k', 'No subagent works past 250k', 'Context 200k: checkpoint saved'):
+        for x in ('240k', 'Past 320k', 'No subagent works past 250k', 'Context 320k: checkpoint saved'):
             self.assertIn(x, phases)
         self.assertIn('never a shell job', flat(read('references/progress-page.md')))
 

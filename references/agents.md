@@ -144,7 +144,7 @@ a minified bundle tens of thousands. So:
 - Screenshots only for a failure, cropped to the region, and QA's one scaled-down shot per page and width
   (`references/qa-run.md` > Responsive QA). Batch shell commands.
 - Context (lean rule 8): read it at each step and inside long steps (after each helper or subagent returns, about
-  every 10 tool calls); at 150k one heads-up line; past 200k stop at the next safe point, even mid-step, checkpoint
+  every 10 tool calls); at 240k one heads-up line; past 320k stop at the next safe point, even mid-step, checkpoint
   (board, both handoff files), send the stop report and give the continue line (`references/phases-and-qa.md` >
   Context and new chats). No subagent works past 250k. Where to see it per tool, and what to do without a meter:
   > Per tool.
