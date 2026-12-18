@@ -21,10 +21,11 @@ No file renamed, no command or option removed.
 - **plugin-check.py:** `--list` rows may carry `version` and `update`; an update available is a FAIL ("update left:
   <title> <version>") on every environment. New `--themes` (`wp theme list` JSON) and `--core`
   (`wp core check-update --format=json`). `-v` lists the versions for the report. Lists without the fields as before.
-- **live-qa.py:** WebP samples up to 6 images under `/wp-content/uploads/` on the checked pages (plus `--image`),
-  each must answer WebP or AVIF; a new `cache` check (LiteSpeed: a second GET of `/` is `x-litespeed-cache: hit`) and
-  a new `comments` check: one POST with an empty body to `wp-comments-post.php` must answer 403 with the kit's
-  marker (200: open endpoint; 403 without it: a host firewall); `--comments-open`; with `--wp` no held comments.
+- **live-qa.py:** WebP samples up to 6 JPG/PNG images (never SVG or GIF) under `/wp-content/uploads/` on the checked
+  pages (plus `--image`), each must answer WebP or AVIF; a new `cache` check (LiteSpeed: a second GET of `/` is
+  `x-litespeed-cache: hit`) and a new `comments` check: one POST with an empty body to `wp-comments-post.php` must
+  answer 403 with the kit's marker (200: open endpoint; 403 without it: a host firewall); `--comments-open`; with
+  `--wp` no held comments.
 - **Comments off (item 44):** `assets/mu-plugin/kitwp-comments-off.php` (any site): comments and pings closed, the
   Discussion options read closed, support removed, the comment endpoint answered 403, no X-Pingback, pingbacks or
   comments feed link; defines `KITWP_COMMENTS_OFF`. new-site.py copies it unless site.json `"comments"` is true
@@ -33,7 +34,8 @@ No file renamed, no command or option removed.
   default and the clean-up of an existing site (count, backup, delete, the file, proof).
 - **The lead-email standard (item 37):** `references/forms-email.md` > The lead-email standard: pass/fail lines,
   eight checks.md lines per lead form, each with its proof. New `scripts/report/lead_email_check.py` (module and
-  CLI): the standard on saved .html, .eml, raw dry-run or JSON emails, `--expect paid|direct`, `--no-js`.
+  CLI): the standard on saved .html, .eml, raw dry-run or JSON emails, `--expect paid|direct`, `--no-js`; a file
+  with no email in it is exit 2, never ALL PASS.
   forms-check.py imports its checks (DRY), checks Campaign "Test" and the old block too, and posts each form a
   second time from a plain visit (Source "Direct"). qa-run.md's Forms row, RUNBOOK 5 and qa-report.md point to it.
 - **Live WordPress traps (item 38):** `launch.md` > Changes on live after launch: backups only as exact copies (never
@@ -43,7 +45,7 @@ No file renamed, no command or option removed.
 - **DRY, KISS, SOLID (S) (item 31):** `build.md` > Code quality keeps its five rules: rule 1 gains DRY, rule 2 KISS,
   rule 4 SOLID's S; the long form is the zoho-command-center skill's `code-quality.md` and `dup_check.py` (optional).
   SKILL.md rule 11 and qa-run.md's Code quality row name them.
-- **SKILL.md trimmed** from 16,731 to 15,556 bytes, the same rules (`tests/helpers.py` SKILL_CAP 15,720).
+- **SKILL.md trimmed** from 16,731 to 15,569 bytes, the same rules (`tests/helpers.py` SKILL_CAP 15,720).
   `phases-and-qa.md` stays under its cap (8,987).
 - Tests: `tests/test_release_0220.py`; fixtures in test_live_qa.py, test_forms_check.py and test_branding_0120.py
   answer the new checks; test_plugin_stack.py follows the clean-up's new wording; test_docs.py knows the zoho and
