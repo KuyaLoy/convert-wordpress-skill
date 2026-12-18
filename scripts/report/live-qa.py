@@ -584,7 +584,7 @@ def go_live_rows(a, c, rep, origin, ok_pages, got, skip):
             rep.group('WebP', items, f'{len(urls)} images under /wp-content/uploads/ on {len(ok_pages)} pages, each '
                                      'answers WebP or AVIF')
         else:
-            rep.note('WebP', 'no image under /wp-content/uploads/ on the checked pages (add --image <an original JPG>)')
+            rep.note('WebP', 'no JPG or PNG under /wp-content/uploads/ on the checked pages (add --image <an original JPG>)')
 
     if 'cache' not in skip:
         server = got['/'].headers.get('server', '')

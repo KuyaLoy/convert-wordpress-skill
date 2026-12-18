@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# SKILL.md's byte cap, one for every size test: the 0.22.0 SKILL.md (15,556 bytes) plus about 1%.
+# SKILL.md's byte cap, one for every size test: the 0.22.0 SKILL.md (15,569 bytes) plus about 1%.
 SKILL_CAP = 15720
 FAKE_HOME = tempfile.mkdtemp(prefix='kit-home-')
 

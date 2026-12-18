@@ -227,7 +227,7 @@ class LiveQaGoLive(unittest.TestCase):
     def test_notes(self):
         r, out = self.qa(go_live(cache=None, images=False))
         self.assertEqual(r.returncode, 0, out)
-        self.assertIn('NOTE WebP: no image under /wp-content/uploads/ on the checked pages', out)
+        self.assertIn('NOTE WebP: no JPG or PNG under /wp-content/uploads/ on the checked pages', out)
         self.assertIn('NOTE Cache: the server is nginx, not LiteSpeed', out)
         r, out = self.qa(go_live(), '--image', '/wp-content/uploads/2026/12/hero.jpg')
         self.assertIn('PASS WebP: 3 images under /wp-content/uploads/ on 1 pages', out)  # --image is one of them
