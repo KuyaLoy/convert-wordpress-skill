@@ -142,8 +142,9 @@ Write `ok <date>` in "Developer gates" only after the developer says it in the c
 progress page (references/progress-page.md): update the board's "## Now" lines, render and push at every unit end
 and every stop, and before a long step; in Claude it is live, elsewhere `render.py ... --refresh 30 --open`. A turn
 that ends while its own work keeps running starts its last message, recap and Now line with `RUNNING, not stopped:
-<what>, started HH:MM; I continue by myself when it finishes.`; a real stop never says RUNNING. The chat's title
-leads with its state (`▶ RUNNING`, `⏸ WAITING on <who>`, `✋ BLOCKED`, `✓ DONE`; progress-page.md has the rule).
+<what>, started HH:MM; I continue by myself when it finishes.` (clock time); a real stop never says RUNNING.
+The chat's title leads with its state (`▶ RUNNING`, `⏸ WAITING on <who>`, `✋ BLOCKED`, `✓ DONE`; progress-page.md has
+the rule).
 
 ## Start: intake
 

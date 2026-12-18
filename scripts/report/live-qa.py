@@ -539,14 +539,16 @@ def new_rows(a, c, rep, origin, ok_pages, got, thank, skip):
 
 
 def uploads_images(origin, ok_pages, got):
-    """Up to MAX_IMAGES images under /wp-content/uploads/ on the site's own host (img and source, src and srcset)."""
+    """Up to MAX_IMAGES JPG/PNG images (what Converter for Media converts; never SVG or GIF) under /wp-content/uploads/
+    on the site's own host (img and source, src and srcset)."""
     host, out = urllib.parse.urlsplit(origin).netloc.lower(), []
     for p in ok_pages:
         for tag, u in resource_urls(got[p].text):
             full = urllib.parse.urljoin(origin + p, u).split('#')[0]
             parts = urllib.parse.urlsplit(full)
             if (tag in ('img', 'source') and parts.netloc.lower() == host and full not in out
-                    and parts.path.startswith('/wp-content/uploads/')):
+                    and parts.path.startswith('/wp-content/uploads/')
+                    and parts.path.lower().endswith(('.jpg', '.jpeg', '.png'))):
                 out.append(full)
     return out[:MAX_IMAGES]
 

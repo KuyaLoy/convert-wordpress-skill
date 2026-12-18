@@ -224,6 +224,9 @@ def main(argv=None):
         except (OSError, ValueError) as e:
             print(f'lead_email_check: cannot read {file} ({e})')
             return 2
+        if not mails:
+            print(f'lead_email_check: no email in {file} (a .json needs an object or a list of objects with "html")')
+            return 2
         for n, text in enumerate(mails, 1):
             name = file + (f' #{n}' if len(mails) > 1 else '')
             print(f'lead_email_check: {name} ({"lead email" if is_lead(text) else "auto-reply"})')

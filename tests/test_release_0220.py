@@ -115,7 +115,9 @@ class PluginUpdates(unittest.TestCase):
 # Items 33 and 44: live-qa samples uploads images for WebP, proves the LiteSpeed page cache and the comment endpoint.
 
 UPLOADS = ('<img src="/wp-content/uploads/2026/12/hero.jpg" srcset="/wp-content/uploads/2026/12/hero-640.jpg 640w, '
-           '/wp-content/uploads/2026/12/hero-1280.jpg 1280w" alt=""><img src="https://cdn.example.net/x.jpg" alt="">')
+           '/wp-content/uploads/2026/12/hero-1280.jpg 1280w" alt=""><img src="https://cdn.example.net/x.jpg" alt="">'
+           '<img src="/wp-content/uploads/2026/12/logo.svg" alt="">'
+           '<img src="/wp-content/uploads/2026/12/spin.gif" alt="">')
 
 
 class GoLiveSite(http.server.BaseHTTPRequestHandler):
@@ -148,6 +150,8 @@ class GoLiveSite(http.server.BaseHTTPRequestHandler):
             imgs = UPLOADS if self.server.images else ''
             self.send(200, f'<html><head><title>Home</title></head><body><h1>Home</h1>{imgs}</body></html>',
                       headers=extra)
+        elif p.startswith('/wp-content/uploads/') and p.endswith(('.svg', '.gif')):  # never made WebP
+            self.send(200, 'img', 'image/svg+xml' if p.endswith('.svg') else 'image/gif')
         elif p.startswith('/wp-content/uploads/'):
             webp = self.server.webp and 'image/webp' in self.headers.get('Accept', '')
             self.send(200, 'img', 'image/webp' if webp else 'image/jpeg', {'Vary': 'Accept'})
@@ -203,6 +207,8 @@ class LiveQaGoLive(unittest.TestCase):
         self.assertIn('PASS WebP: 3 images under /wp-content/uploads/ on 1 pages, each answers WebP or AVIF', out)
         self.assertIn('PASS Cache: / answers x-litespeed-cache: hit on a second request', out)
         self.assertIn(f'PASS Comments off: /wp-comments-post.php answers 403 "{MARKER}"', out)
+        self.assertNotIn('logo.svg', out)  # SVG and GIF are never converted: not sampled
+        self.assertNotIn('spin.gif', out)
         self.assertEqual(server.posts, [('/wp-comments-post.php', b'')])  # one empty POST, nothing else
 
     def test_fails(self):
@@ -471,6 +477,10 @@ class LeadEmailCheck(unittest.TestCase):
     def test_usage(self):
         self.assertEqual(self.check()[0].returncode, 2)
         self.assertEqual(self.check(self.t('none.html'))[0].returncode, 2)
+        for name, body in (('empty.json', '[]'), ('nodicts.json', '["x", 1]')):  # no email read: never ALL PASS
+            r, out = self.check(write(self.t(name), body))
+            self.assertEqual(r.returncode, 2, out)
+            self.assertNotIn('ALL PASS', out)
 
     def test_module_shared_with_forms_check(self):
         m = load(LEAD_CHECK, 'lead_email_check')
