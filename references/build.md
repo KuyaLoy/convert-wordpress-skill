@@ -131,8 +131,9 @@ again. Fields replace content, never structure, classes or order.
 ## Mega menu
 
 Only when the design has one (large drop-down panels under the main menu; P0 records it as site.json
-"mega_menu": true). Then the panels get their own options page, Theme Settings > **Mega Menu**
-(`<key>-mega-menu`, written by the builder; never inside Theme Settings' tabs), and nothing in the theme files:
+"mega_menu": true). Then the panels get their own top-level options page, **Mega Menu**, right after Theme
+Settings in wp-admin (`<key>-mega-menu`, written by the builder; never under Theme Settings or inside its tabs; the
+client keeps it), and nothing in the theme files:
 
 - **Everything is a field**, so the client can ask for any change without code: Panels (repeater; "Opens under the
   menu item": the top item's words, as in Appearance > Menus) > Columns (repeater: heading, Links repeater: link,

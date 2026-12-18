@@ -72,8 +72,8 @@ const KITWP_LEADS_PREFIX = '{{LEADS_PREFIX}}';
 const KITWP_KEEP_BLOG = 'true' === '{{KEEP_BLOG}}';
 
 /**
- * The design has a mega menu (site.json "mega_menu": true): its panels live on their own options page, Theme Settings
- * > Mega Menu, and mega-menu.php reads them (kitwp_mega_menu()). False: no such page and nothing is read.
+ * The design has a mega menu (site.json "mega_menu": true): its panels live on their own top-level options page, Mega
+ * Menu (right after Theme Settings), and mega-menu.php reads them (kitwp_mega_menu()). False: no such page and nothing is read.
  */
 const KITWP_MEGA_MENU = {{MEGA_MENU_ON}};
 

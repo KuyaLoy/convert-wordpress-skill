@@ -351,12 +351,12 @@ groups[f'group_{KEY}_menu_item'] = field_group(f'group_{KEY}_menu_item', 'Menu i
     [[{'param': 'nav_menu_item', 'operator': '==', 'value': 'all'}]], description='Icon shown before the menu label.')
 
 
-# Mega menu (only when the design has one, 0.23.0; keep it when the spec below is replaced): its own options page under
-# Theme Settings. mega-menu.php reads it (kitwp_mega_menu(), one read); the header and the mobile menu both print it.
+# Mega menu (only when the design has one, 0.23.0; keep it when the spec below is replaced): its own top-level options
+# page, right after Theme Settings (0.23.1; mega-menu.php puts it there). mega-menu.php reads it (kitwp_mega_menu(), one read); the header and the mobile menu both print it.
 # Every part is a row, so the client can add, remove and reorder panels, columns, links and the card without code.
 if MEGA_MENU:
     pages[f'ui_options_page_{KEY}_mega_menu'] = options_page(f'{KEY}-mega-menu', 'Mega Menu',
-                                                             parent=f'{KEY}-theme-settings',
+                                                             icon='dashicons-menu-alt3',
                                                              description='The large drop-down panels of the main menu.')
     mm = G('mm')
     link_subs = [

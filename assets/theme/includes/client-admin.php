@@ -66,6 +66,9 @@ function kitwp_client_menu() {
 	if ( kitwp_client_has_enquiries() ) {
 		$keep[] = 'cfdb7-list.php';
 	}
+	if ( KITWP_MEGA_MENU ) {
+		$keep[] = 'kitk-mega-menu';
+	}
 	if ( ! KITWP_CLIENT_HIDE_POSTS ) {
 		$keep[] = 'edit.php';
 	}

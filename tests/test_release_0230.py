@@ -90,7 +90,7 @@ class MegaMenuFields(unittest.TestCase):
         with open(os.path.join(out, 'ui_options_page_kitk_mega_menu.json'), encoding='utf-8') as fh:
             page = json.load(fh)
         self.assertEqual(page['menu_slug'], 'kitk-mega-menu')
-        self.assertEqual(page['parent_slug'], 'kitk-theme-settings')  # its own page, under Theme Settings
+        self.assertEqual(page['parent_slug'], 'none')  # its own top-level page (0.23.1)
         self.assertEqual(page['title'], 'Mega Menu')
         with open(os.path.join(out, 'group_kitk_mega_menu.json'), encoding='utf-8') as fh:
             group = json.load(fh)
@@ -134,6 +134,7 @@ define( 'ABSPATH', '/' );
 const KITWP_MEGA_MENU = %s;
 $GLOBALS['reads'] = 0;
 function add_action( ...$a ) {}
+function add_filter( ...$a ) {}
 function wp_strip_all_tags( $t ) { return strip_tags( $t ); }
 function kitwp_rows( $v ) { return is_array( $v ) ? array_values( array_filter( $v, 'is_array' ) ) : []; }
 function get_field( $key, $where ) {

@@ -5,6 +5,21 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-18
+
+The mega menu's options page is its own top-level wp-admin menu (review item 48). No file renamed, no command or
+option removed.
+
+- **Mega menu (item 48):** the Mega Menu options page (`<key>-mega-menu`, only with site.json `"mega_menu": true`)
+  is now a top-level menu with its own icon (`dashicons-menu-alt3`), right after Theme Settings, never a sub-page of
+  Theme Settings: `build_field_groups.py` writes it without a parent, the `mega-menu.php` fallback registers it with
+  `acf_add_options_page`, and `kitwp_mega_menu_order()` (`menu_order`) puts it right after Theme Settings (ACF rounds
+  a menu position to a whole number, so the position alone could not). The client role keeps it
+  (`client-admin.php`). Fields, slug, seeder and front end unchanged. A site built on 0.23.0: run
+  `build_field_groups.py` again (or set the page's parent to none in its acf-json) and copy `mega-menu.php` and
+  `client-admin.php` from the kit (prefix swap only). `references/build.md` > Mega menu; new
+  `tests/test_release_0231.py`.
+
 ## [0.23.0] - 2026-12-18
 
 A mega menu gets its own options page, the Media Library gets the best original of every image, and the login is
