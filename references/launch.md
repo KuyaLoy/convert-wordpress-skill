@@ -10,6 +10,7 @@ does every hosting step; the agent gives one step at a time, waits for "done", c
 - The package
 - The move
 - After the installer
+- Go-live finish
 - The client's login
 - Other hosts
 - Changes on live after launch
@@ -121,11 +122,11 @@ changes.
 - **The live plugin checklist** is RUNBOOK section 4 (`_setup/launch/RUNBOOK.md`), the one list: the profile's
   live plugins from the developer's plugin folder (`plugin_zips`; `plugin-versions.py` in the go/no-go list shows each
   zip's version; `"where": "live"` ones are installed here first, never on local or staging), Contact Form CFDB7,
-  Converter for Media (then the images regenerated), Redirection when the site has any redirect (every live
-  redirect goes there, never `.htaccess` or theme code), the reCAPTCHA v3 keys on every form and the cache plugin
-  (LiteSpeed Cache unless the profile's `cache_plugin` names another), and the leads portal on every lead form when the profile names one.
-  Live has exactly ACF PRO, Contact Form 7, Yoast SEO and this list (Duplicator until the clean-up), nothing else
-  unless the task asks (site.json `"task_plugins"`): `plugin-check.py --env live` proves it from `wp plugin list`.
+  Converter for Media, Redirection when the site has any redirect (every live redirect goes there, never `.htaccess`
+  or theme code), the reCAPTCHA v3 keys on every form, the cache plugin (LiteSpeed Cache unless the profile's
+  `cache_plugin` names another), and the leads portal on every lead form when the profile names one; how each is
+  finished: > Go-live finish. Live has exactly ACF PRO, Contact Form 7, Yoast SEO and this list (Duplicator until
+  the clean-up), nothing else unless the task asks (site.json `"task_plugins"`): `plugin-check.py --env live`.
   **Staging** (a public copy before live) gets ACF PRO, Contact Form 7 and Yoast SEO (Redirection if needed), none
   of the list and no reCAPTCHA keys (`plugin-check.py --env staging`), and stays noindex (`--hidden`). A Duplicator
   import replaces wp-config, the root .htaccess and the Reading setting: the must-use file
@@ -133,9 +134,6 @@ changes.
   `WP_ENVIRONMENT_TYPE` by host when wp-config does not (the live host production, a local address local, any other
   host staging) and keeps staging noindex; `acf-json/.htaccess` blocks the field files inside the theme. After the
   import, check: `wp eval 'echo wp_get_environment_type();'` says staging, and `live-qa.py --hidden` passes.
-- **Clean-up** once live QA is at 0 and the report is done: Duplicator's backups deleted, the plugin deactivated and
-  deleted, its backups folder and any installer or archive gone; `plugin-check.py --env live --done --files`
-  confirms it (RUNBOOK section 5).
 - wp-admin: untick "Discourage search engines"; save permalinks; the reCAPTCHA keys and the ACF licence (the developer
   types them); tracking set for the live host (in the profile's tracking plugin only, when it names one); Converter for
   Media and Contact Form CFDB7 installed and active (ask first), then the profile's `extra_plugins` (the `required` ones
@@ -145,8 +143,6 @@ changes.
   into Theme Settings > Leads portal on live (the developer, as an administrator; wp-config constants win when
   defined; the theme never sends from local, development or staging), `leads-check.py --site` on live answers OK,
   then one TEST lead per form shows in the portal's counts.
-- Caching plugins on live (LiteSpeed Cache): purge everything after "Discourage search engines" changes, or
-  pages keep the old robots meta for a week.
 - After DNS moves: run AutoSSL again (cPanel > SSL/TLS Status) and check the new certificate covers the apex and
   www. An old `_acme-challenge` TXT record left in the zone breaks the wildcard check ("Incorrect TXT record"):
   remove it.
@@ -163,6 +159,28 @@ changes.
 - Then live QA (`references/qa-report.md`).
 - Rollback when a check fails and cannot be fixed quickly: move the WordPress files out, move the old site back,
   restore the old `.htaccess`. A static site needs no database, so it is back at once.
+
+## Go-live finish
+
+The one list of what finishes the plugins at go-live, in this order (RUNBOOK sections 0, 4 and 5 follow it):
+
+1. **Updates first**, on local (or staging): a backup (`wp db export`), then `wp core update`,
+   `wp plugin update --all`, `wp theme update --all` (ACF PRO through its licence), then the checks again (a parity
+   spot check, `forms-check.py`), then the package. On live nothing has an update left: `plugin-check.py` with
+   `--list` (`wp plugin list --format=json --fields=name,status,title,version,update`), `--themes` and `--core` says
+   OK; the report lists the versions from those JSON files.
+2. **Converter for Media** installed and run: `wp converter-for-media regenerate` (or Settings > Converter for
+   Media > the bulk optimisation). Proof: live-qa.py's WebP check.
+3. **LiteSpeed Cache** (or the profile's `cache_plugin`) on the kit's defaults, LiteSpeed's Essentials preset:
+   `wp litespeed-presets apply essentials` (page cache and browser cache on; CSS, JS and media optimisation off; or
+   LiteSpeed Cache > Presets > Essentials > Apply). `wp litespeed-purge all` after search engines are allowed (else
+   pages keep the old robots meta for a week) and after every change. Any other setting, or removing it, only on
+   request: then CSS and JS options one at a time, each with a parity spot check and live-qa.py. Proof: live-qa.py's
+   cache check.
+4. **Comments off** unless the brief needs them (`build.md` > Comments off). Proof: live-qa.py's comments check.
+5. **Duplicator deleted**, the last go-live step, once live QA is at 0, with no extra ask (the Go-live covered it):
+   its backups (Duplicator > Backups), the plugin, its backups folder and any installer or archive;
+   `plugin-check.py --env live --done --files` proves it. Then the report, which carries that output.
 
 ## The client's login
 
@@ -189,16 +207,24 @@ same wp-config,
 
 - Surgical: change only what the task needs. Keep a rollback copy of every file you replace
   (`_setup/launch/rollback-<date>/`), and test before and after.
-- Build a PHP file completely before it replaces a live one: a half-edited file is a parse error on live. Run php -l,
-  PHPCS and the duplicate function check first.
+- Backups only as exact copies: cPanel Compress and download, the raw download, WP-CLI or SSH (`wp db export`,
+  `cp -a` or tar), the size or checksum read back equal. Never a copy made by opening or saving a file in
+  File Manager's editor (it rewrote a page's charset meta; its save turned LF into CRLF). With the zoho-command-center
+  skill installed: its `scripts/cpanel_backup.js` (the zoho-command-center skill's `references/safety.md` > Live
+  WordPress edits).
+- A live page with big ACF fields (Flexible Content): never Preview Changes or Update before PHP `max_input_vars` is
+  above the edit form's input count (browser console: `document.querySelectorAll('#post [name]').length`;
+  `wp eval 'echo ini_get("max_input_vars");'`). Over it, PHP cuts the POST and the page saves with its fields
+  emptied (a Preview became a live Update). Raise it (the host's PHP settings, 5000 or more) or change the content
+  through WP-CLI.
+- Build a PHP file completely before it replaces a live one (php -l, PHPCS and the duplicate function check).
 - Theme fixes ship as `<theme>-theme-update-<date>.zip` with 0644 files and 0755 folders (zips made in some VMs keep
   0700 modes, and LiteSpeed answers 403).
 - Field group edits made on live write JSON into the live theme: copy `acf-json/` back to local.
 - The developer may install plugins on live after the move: list them before writing the handoff.
 - A content task (a doc into a page, a copy edit) may prove its text with the zoho-command-center skill's shared
-  checker, `python <zoho skill folder>/scripts/doc_check.py --help`, in any AI tool (Claude Code, Codex,
-  Antigravity, Muse Code), instead of writing its own checks script. A site conversion keeps this kit's parity
-  checks and `text-check.py`.
+  checker, `python <zoho skill folder>/scripts/doc_check.py --help`, in any AI tool, instead of writing its own
+  checks script. A site conversion keeps this kit's parity checks and `text-check.py`.
 
 ## Host quirks
 

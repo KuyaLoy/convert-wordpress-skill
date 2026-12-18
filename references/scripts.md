@@ -18,13 +18,14 @@ shell: PowerShell, cmd, Git Bash, a Mac or Linux terminal. Use the `python3` com
 | `scripts/report/leads-check.py` | With a leads portal in the profile: its endpoint and key with a GET (stores nothing; the key never printed) |
 | `scripts/launch/lead-source-plugin.py` | Form attribution (the lead email's intent line and two sections, the CFDB7 columns) as a must-use plugin for a WordPress site the kit did not build |
 | `scripts/report/branding_check.py` | Shared by self-check.py and live-qa.py: the footer's agency badge and the branded CF7 email and auto-reply (not run on its own) |
-| `scripts/report/forms-check.py` | P3, local only: each CF7 form on a page posted without JavaScript (the 303 to /thank-you/), then the branded email and auto-reply and the attribution lines in `_setup/mail/` |
+| `scripts/report/forms-check.py` | P3, local only: each CF7 form on a page posted without JavaScript (the 303 to /thank-you/) with the Test tags and again with none, then the branded email and auto-reply and the lead-email standard in `_setup/mail/` |
+| `scripts/report/lead_email_check.py` | The lead-email standard on saved emails from any platform (.html, .eml, a dry-run file or JSON; `--expect paid` or `direct`); forms-check.py imports its checks |
 | `scripts/report/speed.py` | PageSpeed Insights through its API: score, LCP, CLS, INP per URL, mobile and desktop (key optional in `PSI_API_KEY`); exit 2: use pagespeed.web.dev |
-| `scripts/report/live-qa.py` | Live QA in one run: pages, old links, host rules, private files, certificate, search engines, assets, mixed content, og:image, form attribution, SEO vs the source (`--source`) |
+| `scripts/report/live-qa.py` | Live QA in one run: pages, old links, host rules, private files, certificate, search engines, WebP, the page cache, comments off (one empty POST), assets, mixed content, og:image, form attribution, SEO vs the source (`--source`) |
 | `scripts/report/form-layout.mjs` | A lead form against the form layout standard at 1280 and 390 wide: labels above, fields per row, full-width message, 16px inputs, focus and error states |
 | `scripts/report/responsive.mjs` | QA's responsive rows in one call per site: overflow, clipped text, contrast over images, tap targets (`qa-run.md` > Responsive QA) |
 | `scripts/launch/plugin-versions.py` | Go/no-go: each plugin zip in the profile's folder with its version and file date |
-| `scripts/report/plugin-check.py` | The plugins per environment (local, staging, live) against the kit's list; `--done`: Duplicator gone after live QA |
+| `scripts/report/plugin-check.py` | The plugins per environment (local, staging, live) against the kit's list, no update left (`--themes`, `--core` too); `--done`: Duplicator gone, the last go-live step |
 | `scripts/acf/build_field_groups.py`, `sync.php` | ACF JSON, stable keys (`--check`); database sync |
 | `scripts/seed/export.mjs`, `export-pages.py` | Static content into `_setup/seed/` for Tools > Seeder |
 | `scripts/build-map/gate.py`, `render.py`, `live.py` | The phase gate; the private progress page, static and live (the database rows) |

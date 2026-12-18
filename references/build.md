@@ -8,6 +8,7 @@ Read this in P1 and P2. The kit files named here are in the theme's `includes/` 
 - Foundation: CSS, head, clean-up, global layout
 - ACF: JSON, the builder, sync, Theme Settings
 - The client's wp-admin
+- Comments off
 - Media: sizes, WebP, srcset, priority
 - Templates and pages
 - The seeder
@@ -133,8 +134,8 @@ client's login). `client-admin.php` gives every user without `manage_options` a 
 
 - The menu: Dashboard, Pages, Media, Theme Settings, Contact (no "Add Contact Form"), the CFDB7 enquiries when the
   plugin is active, and Profile. The `kitwp_client_menu` filter changes the list.
-- Posts and Comments are hidden while `KITWP_CLIENT_HIDE_POSTS` is true (`config.php`). Set it false when the
-  site has a blog.
+- Posts and Comments are hidden while `KITWP_CLIENT_HIDE_POSTS` is true (`config.php`; false when the site has a
+  blog), Comments also while comments are off (> Comments off).
 - It hides menus only. No capability is removed, so nothing breaks. One is added at run time: `cfdb7_access`
   for Editors, so they can read the enquiries (CFDB7 gives it to administrators only).
 - No update nags or plugin notices. ACF's "Theme Settings saved." still shows.
@@ -144,6 +145,27 @@ client's login). `client-admin.php` gives every user without `manage_options` a 
 - ACF's own menu (Field Groups, Tools) is hidden from the client. Editing pages and Theme Settings still works.
 - Check it in P3 or P4 with a local Editor login: the menu, the widget, a page save, a Theme Settings save,
   and the enquiries list. A new plugin menu the client needs goes into the filter, not into the kit file.
+
+## Comments off
+
+Off on every site unless the brief says the blog needs comments (P0 decides; site.json `"comments"`, false by
+default). new-site.py copies `assets/mu-plugin/kitwp-comments-off.php` to
+`wp-content/mu-plugins/<prefix>-comments-off.php` (it travels in the package): comments and pings closed, Settings >
+Discussion reads them off, no post type supports comments or trackbacks, a request to `wp-comments-post.php` gets
+403 "Comments are off on this site.", no X-Pingback header, XML-RPC pingbacks or comments feed link; client-admin.php
+hides Comments while it defines `KITWP_COMMENTS_OFF`. Hiding the menu (`KITWP_CLIENT_HIDE_POSTS`) does not stop
+spam posted straight to wp-comments-post.php.
+
+An existing site (also one the kit did not build):
+
+1. Count: `wp comment list --status=spam --format=count`, the same with `--status=hold`.
+2. Backup: `wp db export`.
+3. Delete: `wp comment delete $(wp comment list --status=spam --format=ids) --force`, then the same for hold.
+4. Copy the file (prefix swap) into `wp-content/mu-plugins/`.
+5. Proof: live-qa.py's "Comments off" line and `wp comment list --status=hold --format=count` says 0. The counts go in
+   the report.
+
+Without WP-CLI: the Comments screen (Spam > Empty Spam; Pending: select all, Move to Trash, then Empty Trash).
 
 ## Media: sizes, WebP, srcset, priority
 
@@ -269,26 +291,31 @@ Copied markup and CSS stay exactly as the source has them (rule 1), arbitrary Ta
 are for everything the build writes itself: fields, partials, its own CSS and JS, pages the source lacks. The same
 five rules, in the same order, are in the figma-to-wordpress skill.
 
-1. **Tokens not one-offs.** A design value with no token gets a token (Tailwind `@theme`, or a CSS variable in
-   Barebones' `assets/css/tokens.css`); never `text-[19px]`, `bg-[#...]` or a hex in the build's CSS. A shared map
-   (colours by option, button variants) lives once, in one helper or one partial.
-2. **Ship only what is used.** new-site.py moves the starter's and the kit's unused files to
-   `_setup/starter-removed/` at setup (`assets/chat-save.js` without `"chat"`, the starter's blog templates and
-   feed support without `"blog"`, readme stubs, the starter palette, the widget area). The helpers the site does not
-   use leave in P5 (`self-check.py` lists them as unused), with their line in functions.php and phpcs.xml.dist; no
+1. **Tokens not one-offs, and DRY.** A design value with no token gets a token (Tailwind `@theme`, or a CSS variable
+   in Barebones' `assets/css/tokens.css`); never `text-[19px]`, `bg-[#...]` or a hex in the build's CSS. One source
+   per value, map or block (colours by option, button variants: one helper or one partial); a block over about 10
+   lines is never copied, a smaller one is shared on the third copy, not the second.
+2. **Ship only what is used, and KISS.** The plainest code that does the job: no option, wrapper or abstraction
+   nobody asked for. new-site.py moves the starter's and the kit's unused files to `_setup/starter-removed/` at
+   setup (no `"chat"`: `assets/chat-save.js`; no `"blog"`: the blog templates and feed support). The helpers the site
+   does not use leave in P5 (`self-check.py` lists them), with their line in functions.php and phpcs.xml.dist; no
    empty configs or seed files in the theme. build_field_groups.py refuses a field without instructions or with
    developer words in them (a {token} only with plain words saying what it does). A fresh install deletes CF7's
    sample form and WordPress's draft privacy page; the seeder points the privacy setting at the site's page.
 3. **Comments say why.** Never a task, ticket or design-tool ID: history lives in git and the task tracker.
-4. **Size limits.** A section past about 15 fields or 300 lines is split into smaller partials or a clone group; one
-   job per file (form logic, markup and JS apart); JS lives in a file and is enqueued, never printed inline (data for
-   it through `wp_add_inline_script()` or a data attribute).
+4. **Size limits, and SOLID's S.** One job per function, partial or file (form logic, markup and JS apart); O, L, I
+   and D only in plugin or PHP class code, never theme templates, ACF, CF7 or components. A section past about 15
+   fields or 300 lines is split into smaller partials or a clone group; JS lives in a file and is enqueued, never
+   printed inline (data through `wp_add_inline_script()` or a data attribute).
 5. **Gates, at every phase gate and before DONE:** PHPCS clean with the theme's escaping helpers registered in
    `phpcs.xml.dist` (`customEscapingFunctions` and `customAutoEscapedFunctions`: `kitwp_inline`, `kitwp_img`,
    `kitwp_inline_svg`, `kitwp_html`... add the build's own); no blanket ignores (a specific `phpcs:ignore` with its
    reason is fine). `npm run lint` (ESLint and Prettier; _tw has it, new-site.py adds it to Barebones with the copied
    static CSS left out of Prettier). The read-only code review (`references/qa-run.md`) at every phase gate,
    not only the first.
+
+The long form: the zoho-command-center skill's `references/code-quality.md` > DRY, KISS and SOLID (S); its
+`scripts/dup_check.py` finds repeated blocks of 10+ lines (when installed; else the read-only reader looks for them).
 
 **The one-off search** in the theme folder before each phase gate and DONE, any shell:
 `python3 <wp_root>/_plan/tools/report/text-check.py oneoff .` (one-off values, raw hex, node IDs and ticket tags,

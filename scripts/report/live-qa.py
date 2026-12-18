@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Final live QA for a static-to-WordPress conversion: one run checks what a launch needs. Read-only: GET only.
+"""Final live QA for a static-to-WordPress conversion: one run checks what a launch needs.
+Read-only: GET only, plus one empty POST to wp-comments-post.php that cannot store anything.
 
     python3 live-qa.py https://example.com GTM-XXXXXXX [redirects.json] [local-host.test] [options]
     python3 live-qa.py https://example.com - _setup/seed/redirects.json example.test     (no GTM check)
@@ -24,7 +25,9 @@ ends with ALL PASS or N FAIL.
 7. Local leftovers: no .test or localhost URL (or the local host you give) in any page.
 8. Page content: one H1 and a meta description. With a GTM ID: the container in the head, the noscript right
    after <body>, no other container id.
-9. WebP: with --image, a request that accepts WebP gets image/webp.
+9. WebP: --image (an original JPG or PNG in uploads) and up to 6 images under /wp-content/uploads/ on the checked
+   pages (img src and srcset, the site's own host) answer image/webp or image/avif to a browser that accepts them
+   (Converter for Media installed and run). None found: a note. --hidden (staging has no live plugins): a note.
 10. reCAPTCHA: every checked page with a Contact Form 7 form loads the reCAPTCHA script (the live keys are in);
    with --hidden (staging, which gets no keys) it must not. No form on the checked pages: a note.
 11. Branding: every checked page has the agency badge in its footer, linked, with its image (--badge-hide-note
@@ -40,6 +43,12 @@ ends with ALL PASS or N FAIL.
 16. SEO vs source: with --source <the old site or the golden master's URL>, each page's title, meta description,
    canonical path and robots (index, follow) equal the same path on the source (a canonical or description the
    source lacks is not a FAIL; the thank-you page's robots are checked by 6). A path the source lacks: a note.
+17. Cache: when the home page's Server header says LiteSpeed, a second GET of / answers x-litespeed-cache: hit
+   (LiteSpeed Cache on its Essentials preset). Another server, or --hidden: a note.
+18. Comments off: one POST with an empty body to /wp-comments-post.php (no post id, so WordPress can store nothing
+   even when comments are open) answers 403 with "Comments are off on this site." (the kit's must-use file); 200 is
+   an open endpoint, a 403 without the marker is a host firewall. --comments-open (site.json "comments": true): a
+   note. With --wp: no held comments (wp comment list --status=hold), the spam count as a note.
 Pages, assets, social images, the source and the private files are fetched in parallel (--workers, default 4;
 --delay spaces the request starts).
 Host rules and the certificate are skipped for an IP address or localhost, or with --skip hosts,tls.
@@ -57,7 +66,9 @@ import random
 import re
 import socket
 import ssl
+import shlex
 import string
+import subprocess
 import sys
 import threading
 import time
@@ -74,7 +85,9 @@ import branding_check  # noqa: E402 (the shared branding checks, next to this sc
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
       'Chrome/130.0.0.0 Safari/537.36')
 ACCEPT_HTML = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
-ACCEPT_WEBP = 'image/webp,*/*;q=0.8'
+ACCEPT_IMAGE = 'image/avif,image/webp,*/*;q=0.8'
+COMMENTS_MARKER = 'Comments are off on this site.'
+MAX_IMAGES = 6
 PRIVATE = ['/_plan/', '/_setup/', '/tasks/', '/.claude/', '/.git/', '/.git/HEAD', '/handoff.md',
            '/ai-handoff-summary.md', '/BUILD-MAP.md', '/wp-content/debug.log', '/php.ini', '/.user.ini',
            '/installer.php', '/installer-backup.php', '/dup-installer/', '/dup-installer/main.installer.php',
@@ -83,7 +96,7 @@ PRIVATE = ['/_plan/', '/_setup/', '/tasks/', '/.claude/', '/.git/', '/.git/HEAD'
 LOCAL_RE = re.compile(r'(?:https?:)?\\?/\\?/(?:[a-z0-9-]+\.)*(?:[a-z0-9-]+\.test|localhost)(?![a-z0-9.-])', re.I)
 ATTR_RE = re.compile(r'([\w:-]+)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)')
 GROUPS = ('pages', 'missing', 'seo', 'content', 'local', 'redirects', 'hosts', 'private', 'tls', 'webp', 'recaptcha',
-          'branding', 'assets', 'mixed', 'social', 'attribution', 'source')
+          'branding', 'assets', 'mixed', 'social', 'attribution', 'source', 'cache', 'comments')
 RECAPTCHA_RE = re.compile(r'(?:google\.com|recaptcha\.net)/recaptcha/(?:api|enterprise)\.js', re.I)
 CF7_RE = re.compile(r'class=["\'][^"\']*\bwpcf7(?:-form)?\b', re.I)
 # The kit's attribution scripts on a form page (the prefix is the site's own: <prefix>AttributionConfig).
@@ -119,8 +132,9 @@ class Resp:
 
 
 class Client:
-    """GET only, with a pause between requests and a browser User-Agent. With more than one worker, get_many()
-    runs requests in parallel and the delay spaces their starts; with one, it waits after each answer as before."""
+    """GET (and the one empty POST: data=b''), with a pause between requests and a browser User-Agent. With more
+    than one worker, get_many() runs requests in parallel and the delay spaces their starts; with one, it waits after
+    each answer as before."""
 
     def __init__(self, delay, timeout, workers=1):
         self.delay, self.timeout, self.last, self.workers = delay, timeout, 0.0, max(1, workers)
@@ -145,7 +159,7 @@ class Client:
         with concurrent.futures.ThreadPoolExecutor(max_workers=self.workers) as pool:
             return dict(zip(urls, pool.map(lambda u: self.get(u, **kw), urls)))
 
-    def get(self, url, follow=False, accept=ACCEPT_HTML, tries=3):
+    def get(self, url, follow=False, accept=ACCEPT_HTML, tries=3, data=None):
         """A dropped connection is retried after a pause (hosts reset some requests in a long run). A certificate
         error is not retried. When nothing answers, the status is 0 and the error says why."""
         headers = {'User-Agent': UA, 'Accept': accept, 'Accept-Language': 'en'}
@@ -153,7 +167,7 @@ class Client:
             for attempt in range(tries):
                 self.pause()
                 try:
-                    with self.openers[follow].open(urllib.request.Request(url, headers=headers),
+                    with self.openers[follow].open(urllib.request.Request(url, data=data, headers=headers),
                                                    timeout=self.timeout) as r:
                         return Resp(r.status, r.geturl(), r.read(), r.headers)
                 except urllib.error.HTTPError as e:
@@ -389,7 +403,8 @@ def parse(argv):
     p.add_argument('--thank-you', default='/thank-you/', help='the thank-you path (noindex), - when none')
     p.add_argument('--leftovers', default='', help='more private names, for example x_archive.zip,x_installer.php')
     p.add_argument('--hidden', action='store_true', help='before launch: expect noindex and a blocking robots.txt')
-    p.add_argument('--image', default='', help='an image URL or path for the WebP check')
+    p.add_argument('--image', default='', help='an original JPG or PNG in uploads (URL or path) for the WebP check')
+    p.add_argument('--comments-open', action='store_true', help='site.json "comments": true: skip the comments check')
     p.add_argument('--wp', default='', help='WP-CLI for the live site, for example "wp @live": the CF7 email check')
     p.add_argument('--badge-hide-note', default='', help="the task's note when the client asked to hide the badge")
     p.add_argument('--source', default='', help='the source site (old site or golden master URL): SEO tags vs source')
@@ -521,6 +536,91 @@ def new_rows(a, c, rep, origin, ok_pages, got, thank, skip):
         if items:
             rep.group('SEO vs source', items, f'{len(items)} pages checked, title, description, canonical and robots '
                                               'as the source')
+
+
+def uploads_images(origin, ok_pages, got):
+    """Up to MAX_IMAGES images under /wp-content/uploads/ on the site's own host (img and source, src and srcset)."""
+    host, out = urllib.parse.urlsplit(origin).netloc.lower(), []
+    for p in ok_pages:
+        for tag, u in resource_urls(got[p].text):
+            full = urllib.parse.urljoin(origin + p, u).split('#')[0]
+            parts = urllib.parse.urlsplit(full)
+            if (tag in ('img', 'source') and parts.netloc.lower() == host and full not in out
+                    and parts.path.startswith('/wp-content/uploads/')):
+                out.append(full)
+    return out[:MAX_IMAGES]
+
+
+def comment_count(wp, status, timeout):
+    """How many comments have this status (WP-CLI), or None when WP-CLI gave no number."""
+    try:
+        r = subprocess.run(shlex.split(wp) + ['comment', 'list', f'--status={status}', '--format=count'],
+                           capture_output=True, text=True, timeout=timeout, errors='replace')
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    last = (r.stdout.strip().splitlines() or [''])[-1].strip()
+    return int(last) if last.isdigit() else None
+
+
+def go_live_rows(a, c, rep, origin, ok_pages, got, skip):
+    """9, 17 and 18: what the go-live finish proves (launch.md > Go-live finish): WebP, the page cache, comments off."""
+    if 'webp' not in skip and a.hidden:
+        rep.note('WebP', 'staging has no Converter for Media (a live plugin): not checked')
+    elif 'webp' not in skip:
+        urls = [a.image if re.match(r'https?://', a.image) else origin + as_path(origin, a.image)] if a.image else []
+        urls += [u for u in uploads_images(origin, ok_pages, got) if u not in urls]
+        answers = c.get_many(urls, follow=True, accept=ACCEPT_IMAGE)
+        items = []
+        for u in urls:
+            r = answers[u]
+            ctype = r.headers.get('content-type', '').split(';')[0].strip().lower()
+            ok = r.status == 200 and ctype in ('image/webp', 'image/avif')
+            items.append((ok, f'{short(origin, u)} answers {ctype}' if ok else
+                          f'{short(origin, u)} answers {r.status} {ctype or "(no type)"}, expected image/webp or '
+                          'image/avif (Converter for Media installed and run: launch.md > Go-live finish)'))
+        if items:
+            rep.group('WebP', items, f'{len(urls)} images under /wp-content/uploads/ on {len(ok_pages)} pages, each '
+                                     'answers WebP or AVIF')
+        else:
+            rep.note('WebP', 'no image under /wp-content/uploads/ on the checked pages (add --image <an original JPG>)')
+
+    if 'cache' not in skip:
+        server = got['/'].headers.get('server', '')
+        if a.hidden:
+            rep.note('Cache', 'staging has no cache plugin (a live plugin): not checked')
+        elif 'litespeed' in server.lower():
+            hit = c.get(origin + '/').headers.get('x-litespeed-cache', '').strip().lower()
+            ok = hit.startswith('hit')
+            rep.group('Cache', [(ok, '/ answers x-litespeed-cache: hit on a second request' if ok else
+                                 f'/ answers x-litespeed-cache: {hit or "(none)"} on a second request, expected hit '
+                                 '(LiteSpeed Cache on its Essentials preset: launch.md > Go-live finish)')])
+        else:
+            rep.note('Cache', f'the server is {server or "not named"}, not LiteSpeed: check the cache plugin by hand')
+
+    if 'comments' in skip:
+        return
+    if a.comments_open:
+        rep.note('Comments off', 'comments are open on this site (site.json "comments": true): not checked')
+        return
+    r = c.get(origin + '/wp-comments-post.php', data=b'', tries=1)
+    where = '/wp-comments-post.php answers'
+    if r.status == 403 and COMMENTS_MARKER in r.text:
+        items = [(True, f'{where} 403 "{COMMENTS_MARKER}"')]
+    elif r.status == 403:
+        items = [(False, f'{where} 403 without "{COMMENTS_MARKER}": a host firewall, not the site (the must-use '
+                         'file: build.md > Comments off)')]
+    elif r.status == 200:
+        items = [(False, f'{where} 200: the comment endpoint is open (build.md > Comments off)')]
+    else:
+        items = [(False, f'{where} {r.status or r.error}, expected 403 "{COMMENTS_MARKER}" (build.md > Comments off)')]
+    if a.wp:
+        hold, spam = (comment_count(a.wp, s, a.timeout + 60) for s in ('hold', 'spam'))
+        items.append((hold == 0, 'held comments not counted: WP-CLI gave no number' if hold is None else
+                      f'{hold} held comments' + ('' if hold == 0 else ' (wp comment list --status=hold): delete them '
+                                                                       '(build.md > Comments off)')))
+        if spam:
+            rep.note('Comments off', f'{spam} spam comments: delete them (build.md > Comments off)')
+    rep.group('Comments off', items)
 
 
 def main(argv=None):
@@ -828,15 +928,7 @@ def main(argv=None):
         names = [bare, f'www.{bare}']
         rep.group('Certificate', [cert_check(c, h, names, a.timeout) for h in names])
 
-    # 9. WebP.
-    if a.image and 'webp' not in skip:
-        url = a.image if re.match(r'https?://', a.image) else origin + as_path(origin, a.image)
-        r = c.get(url, follow=True, accept=ACCEPT_WEBP)
-        ctype = r.headers.get('content-type', '').split(';')[0].strip().lower()
-        ok = r.status == 200 and ctype == 'image/webp'
-        rep.group('WebP', [(ok, f'{short(origin, url)} sends image/webp to a browser that accepts it' if ok else
-                            f'{short(origin, url)} answers {r.status} {ctype or "(no type)"}, expected image/webp')])
-
+    go_live_rows(a, c, rep, origin, ok_pages, got, skip)
     new_rows(a, c, rep, origin, ok_pages, got, thank, skip)
 
     fails = [x for x in rep.checks if not x['ok']]

@@ -187,6 +187,11 @@ Each was found late on a design-sourced build and forced a rework (`references/s
 - After any plugin install, read debug.log: a second copy of a plugin gives "Cannot redeclare" fatals.
 - The REST user list shows the admin username to visitors unless hidden.
 - The developer may install plugins on live after the move: list them before the handoff.
+- A "backup" made in cPanel File Manager's editor was not a copy: opening and saving rewrote a page's charset meta
+  and turned LF into CRLF. Exact copies only (Compress and download, `wp db export`, SSH), the size read back.
+- A Preview Changes on a live page with big ACF Flexible Content saved it with its fields emptied: the edit form had
+  more inputs than PHP `max_input_vars`, so PHP cut the POST. Check the count first (launch.md > Changes on live
+  after launch).
 - The shared PageSpeed API key runs out: run Lighthouse yourself, or pagespeed.web.dev in a browser.
 - Duplicator's installer replaces `.htaccess` on extraction and moves `php.ini`, `.user.ini` and the host's
   `.htaccess` into `dup-installer/`: the archive is public until the clean-up, and the host's PHP settings and

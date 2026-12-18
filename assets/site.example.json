@@ -24,6 +24,7 @@
   "chat_selector": "",
   "chat": false,
   "blog": false,
+  "comments": false,
   "search": false,
   "forms": [
     "the contact form"

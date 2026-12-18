@@ -11,6 +11,9 @@ Plan about 2 hours on a quiet day (not Friday). The developer does the hosting s
 - [ ] New copy the static site did not have (a blog page, say) approved by the client; new URLs told to whoever
       runs SEO.
 - [ ] reCAPTCHA v3 keys made for {{LIVE_HOST}}; badge position decided.
+- [ ] Updates first, on local (or staging): `wp db export` (the backup), then `wp core update`,
+      `wp plugin update --all`, `wp theme update --all` (ACF PRO through its licence); a parity spot check and
+      `forms-check.py` again; then the package (references/launch.md > Go-live finish).
 - [ ] Plugin zips are the newest: `python3 _plan/tools/launch/plugin-versions.py --profile ~/.config/convert-to-wordpress/profile.local.json`
       lists each zip's plugin, version and file date; the developer confirms each or replaces it in their folder
       (the agent never updates a zip).
@@ -39,10 +42,15 @@ Plan about 2 hours on a quiet day (not Friday). The developer does the hosting s
 
 ## 1. Back up the live site
 
+Exact copies only (Compress and download, the raw download, `wp db export`, `cp -a` or tar), the size read back
+equal; never a copy saved from File Manager's editor (it rewrites charsets and line endings).
+
 1. cPanel > File Manager > `public_html`: select all > Compress > `<old>-backup-YYYYMMDD.zip`. Download it.
 2. Download the current `.htaccess` separately (keep any "cPanel-generated handler" block).
 3. If the live site is an old WordPress: also a full cPanel backup (home directory + database). Keep it 90 days.
-4. Note the PHP version (cPanel > PHP Selector or MultiPHP Manager). WordPress needs 8.1+; aim for 8.3.
+4. Note the PHP version (cPanel > PHP Selector or MultiPHP Manager; WordPress needs 8.1+, aim for 8.3) and
+   `max_input_vars` (5000 or more, or big ACF pages save emptied: references/launch.md > Changes on live after
+   launch).
 
 ## 2. Build the package (local)
 
@@ -91,7 +99,8 @@ Plan about 2 hours on a quiet day (not Friday). The developer does the hosting s
    the task asks for it (site.json "task_plugins"). Each installed and active:
 {{LIVE_PLUGINS}}
    - [ ] Contact Form CFDB7 (every enquiry kept in wp-admin).
-   - [ ] Converter for Media (WebP and AVIF): then regenerate the images and check a few pages.
+   - [ ] Converter for Media (WebP and AVIF), then run: `wp converter-for-media regenerate` (or Settings >
+         Converter for Media > the bulk optimisation); live-qa.py's WebP check (section 5) proves it.
 <!-- if:redirects -->
    - [ ] Redirection: Tools > Redirection, import `_setup/seed/redirects.json` (the real list, not the sample). Every
          live redirect goes here, never in `.htaccess` (host rules only) or theme code.
@@ -101,14 +110,22 @@ Plan about 2 hours on a quiet day (not Friday). The developer does the hosting s
 <!-- if:leadsitem -->
    - [ ] {{LEADS_ITEM}}
 <!-- /if:leadsitem -->
-   - [ ] {{CACHE_PLUGIN}} (the cache plugin): page cache and browser cache on; CSS and JS options one at a time, each
-         followed by a parity spot check and `live-qa.py` (anything that changes a pixel or breaks a form goes off
-         again); purge everything after "Discourage search engines" is unticked.
+   - [ ] {{CACHE_PLUGIN}} (the cache plugin) on the kit's defaults, LiteSpeed Cache's Essentials preset:
+         `wp litespeed-presets apply essentials` (page and browser cache on; CSS, JS and media optimisation off);
+         `wp litespeed-purge all` after "Discourage search engines" is unticked and after every change. Any other
+         setting only on request (then CSS and JS options one at a time, each with a parity spot check and
+         `live-qa.py`).
+<!-- unless:comments -->
+   - [ ] Comments off: `wp-content/mu-plugins/kitwp-comments-off.php` came in the package;
+         `wp comment list --status=hold --format=count` says 0 (live-qa.py's Comments off, section 5).
+<!-- /unless:comments -->
    Profile plugins come only from the developer's plugin folder (`plugin_zips`), never downloaded elsewhere. Prove
-   the list: `wp plugin list --format=json --fields=name,status,title` on the server (or the Plugins screen, one
-   per line) saved as `_plan/live-plugins.json`, then
-   `python3 _plan/tools/report/plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list _plan/live-plugins.json`
-   says OK (missing, inactive or extra plugins are a FAIL). live-qa.py checks the reCAPTCHA script on the form pages.
+   the list and that nothing has an update left: on the server `wp plugin list --format=json
+   --fields=name,status,title,version,update` > `_plan/live-plugins.json`, `wp theme list --format=json
+   --fields=name,status,version,update` > `_plan/live-themes.json`, `wp core check-update --format=json` >
+   `_plan/live-core.txt` (or the Plugins screen, one per line), then
+   `python3 _plan/tools/report/plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list _plan/live-plugins.json --themes _plan/live-themes.json --core _plan/live-core.txt`
+   says OK (missing, inactive, extra, or an update left: FAIL); the report lists the versions (`-v`).
 <!-- if:tracking -->
 <!-- if:trackplugin -->
 4. Tracking goes through {{TRACKING_WHERE}} only (the profile's tracking plugin): the Google Tag Manager ID
@@ -144,11 +161,12 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 
 ## 5. Checks (references/qa-report.md has the full list)
 
-- [ ] `python3 _plan/tools/report/live-qa.py https://{{LIVE_HOST}}<!-- if:tracking --> --gtm {{GTM_ID}}<!-- /if:tracking --> --local {{LOCAL_HOST}} --theme wp-content/themes/{{THEME}}<!-- if:redirects --> --redirects _setup/seed/redirects.json<!-- /if:redirects --> --wp "wp @live"`
+- [ ] `python3 _plan/tools/report/live-qa.py https://{{LIVE_HOST}}<!-- if:tracking --> --gtm {{GTM_ID}}<!-- /if:tracking --> --local {{LOCAL_HOST}} --theme wp-content/themes/{{THEME}}<!-- if:redirects --> --redirects _setup/seed/redirects.json<!-- /if:redirects --> --wp "wp @live"<!-- if:comments --> --comments-open<!-- /if:comments -->`
 <!-- if:redirects -->
       (export the real redirects first, the seed file is a sample)
 <!-- /if:redirects -->
-      ALL PASS (bot filter: run `live-qa-console.js` in a real browser instead).
+      ALL PASS, WebP, Cache and Comments off included (bot filter: run `live-qa-console.js` in a real browser
+      instead).
 <!-- if:tracking -->
 - [ ] `node _plan/tools/report/track.mjs https://{{LIVE_HOST}} {{GTM_ID}} / /thank-you/`: GTM loaded; the conversion
       request only on /thank-you/.
@@ -160,7 +178,8 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
       shows Source "Paid Search (Google Ads)", Campaign "Test" and what the visitor did (CFDB7's eleven columns and
       the new ones too), a plain visit's lead shows Source "Direct", and GTM's preview shows `generate_lead` on
       /thank-you/ with `lead_channel` and `intent_score`.
-      Both emails are the branded template, with the agency badge linked.
+      Both emails meet references/forms-email.md > The lead-email standard (the saved emails:
+      `lead_email_check.py <file> --expect paid`, and `--expect direct`).
 <!-- if:portal -->
       Each test lead also shows in the leads portal's form counts.
 <!-- /if:portal -->
@@ -181,13 +200,14 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
       redirect (the Redirection plugin then joins the live plugins).
 <!-- /unless:redirects -->
 
-**Clean-up, after live QA is at 0 and the report is done** (Duplicator is not needed any more):
+**Clean-up, the last step before the report**, once live QA is at 0 (the Go-live covered it, no extra ask):
 - [ ] Duplicator > Backups: delete every backup; then Plugins: deactivate and delete Duplicator (Pro).
 - [ ] File Manager: `wp-content/backups-dup-pro/` (or `backups-dup-lite/`, `duplicator-backups/`) and any installer
       or archive file in `public_html` deleted.
 - [ ] `plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list _plan/live-plugins.json
       --files _plan/live-files.txt --done` says OK with a fresh plugin list and `ls -a ~/public_html
       ~/public_html/wp-content` saved as `_plan/live-files.txt` ("Duplicator gone").
+- [ ] Then the report (references/qa-report.md > The report), with that output and the plugin versions.
 
 ## 6. Rollback (a check fails and cannot be fixed quickly)
 

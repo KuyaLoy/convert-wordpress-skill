@@ -28,13 +28,14 @@ content model in build_field_groups.py or the parity routes and settings):
      chat: assets/chat-save.js; the readme stubs, the unused widget area and supports), the theme header and
      theme.json set to the site (site.json "blog", "chat", "palette", "content_size", "wide_size").
   2. Theme: includes/, template-parts/, assets/, acf-json/ (empty), AGENTS.md, phpcs.xml.dist,
-     composer.json, tests/parity/, and functions.php (Barebones: the kit's; _tw: the kit's lines appended).
+     composer.json, tests/parity/, and functions.php (Barebones: the kit's; _tw: the kit's lines appended); the
+     must-use files: the environment by host, and comments off unless site.json "comments" is true.
   3. Project: _plan/ (plan templates, tools/), _setup/seed/, _setup/launch/ (RUNBOOK.md, htaccess-live.txt,
      report.html), BUILD-MAP.md, handoff.md, ai-handoff-summary.md, and the private-files block in .htaccess.
 Tokens: kitwp/KITWP/Kitwp (PHP prefix), kitk (ACF key prefix), every {{NAME}} from site.json,
 <!-- starter:barebones --> / <!-- starter:tw --> blocks, on their own lines or inline (kept only for the chosen
 starter), and <!-- if:NAME --> / <!-- unless:NAME --> blocks for this site's switches: redirects, tracking, forms,
-portal, chat, blog, www (the runbook and the live .htaccess hold only the steps this site needs).
+portal, chat, blog, comments, www (the runbook and the live .htaccess hold only the steps this site needs).
 """
 import argparse
 import datetime
@@ -184,6 +185,7 @@ CHAT = site['chat'] if isinstance(site.get('chat'), bool) else bool(str(site.get
 # The kit's default form layout ships only for a design without a form (site.json "form_class": "kitwp-form").
 FORM_DEFAULT = 'kitwp-form' in str(site.get('form_class', '')).split()
 BLOG = bool(site.get('blog'))
+COMMENTS = site.get('comments') is True  # off unless the brief needs them (P0 decides)
 FORMS = [str(x).strip() for x in (site['forms'] if isinstance(site.get('forms'), list) else ['the contact form'])
          if str(x).strip()]
 if CHAT and not any('chat' in x.lower() for x in FORMS):
@@ -307,7 +309,7 @@ elif _portal:
                             "stored); one TEST lead per form shows in the portal's form counts.")
 
 
-FLAGS = {}  # filled below, before the first fill(): redirects, tracking, forms, portal, chat, blog, www, trackplugin
+FLAGS = {}  # filled below, before the first fill(): redirects, tracking, forms, portal, chat, blog, comments, www, trackplugin
 
 
 def fill(text):
@@ -383,6 +385,7 @@ def old_urls_planned():
 
 
 FLAGS.update(redirects=old_urls_planned(), tracking=TRACKING, forms=bool(FORMS), chat=CHAT, blog=BLOG, www=WWW,
+             comments=COMMENTS,
              portal=values['LEADS_PORTAL'] == 'yes', leadsitem=bool(values['LEADS_ITEM']),
              trackplugin=bool(_tracking.get('plugin')))
 if site.get('redirects') is False and FLAGS['redirects']:
@@ -805,6 +808,13 @@ if not a.plan_only:
     plan.append((os.path.join(A, 'theme', 'acf-json', '.htaccess'), os.path.join(theme, 'acf-json', '.htaccess')))
     plan.append((os.path.join(A, 'mu-plugin', 'kitwp-environment.php'),
                  os.path.join(root, 'wp-content', 'mu-plugins', f'{prefix}-environment.php')))
+    if not COMMENTS:
+        plan.append((os.path.join(A, 'mu-plugin', 'kitwp-comments-off.php'),
+                     os.path.join(root, 'wp-content', 'mu-plugins', f'{prefix}-comments-off.php')))
+    if not a.launch_files:
+        notes.append(f'comments open (site.json "comments": true): no {prefix}-comments-off.php' if COMMENTS else
+                     f'comments off: wp-content/mu-plugins/{prefix}-comments-off.php (site.json "comments": true '
+                     'opens them)')
 for tool in ('acf', 'seed', 'build-map', 'report', 'launch', 'setup'):
     add_tree(os.path.join(S, tool), os.path.join(root, '_plan', 'tools', tool))
 for f in ('analyze-source.py', 'snapshot-routes.mjs', 'kitprofile.py'):

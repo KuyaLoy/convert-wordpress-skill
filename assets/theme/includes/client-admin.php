@@ -5,7 +5,8 @@
  *
  * - The admin menu shows only Dashboard, Pages, Media, Theme Settings, Contact (CF7, without "Add Contact Form"),
  *   the CFDB7 enquiries when that plugin is active, and Profile. Posts and Comments show only when
- *   KITWP_CLIENT_HIDE_POSTS is false. The "kitwp_client_menu" filter changes the list.
+ *   KITWP_CLIENT_HIDE_POSTS is false, Comments never while the comments-off must-use file defines KITWP_COMMENTS_OFF.
+ *   The "kitwp_client_menu" filter changes the list.
  * - Menus only: no capability is removed, so a hidden screen still opens from its address. One is added at run time
  *   (nothing is saved): cfdb7_access for users who can edit pages, because CFDB7 gives it to administrators only.
  * - Update nags and plugin notices are hidden (ACF's own messages, such as "Theme Settings saved.", stay).
@@ -67,6 +68,8 @@ function kitwp_client_menu() {
 	}
 	if ( ! KITWP_CLIENT_HIDE_POSTS ) {
 		$keep[] = 'edit.php';
+	}
+	if ( ! KITWP_CLIENT_HIDE_POSTS && ! defined( 'KITWP_COMMENTS_OFF' ) ) {
 		$keep[] = 'edit-comments.php';
 	}
 	$keep = (array) apply_filters( 'kitwp_client_menu', $keep );
@@ -127,8 +130,8 @@ function kitwp_client_notices() {
 add_action( 'in_admin_header', 'kitwp_client_notices', 9999 );
 
 /**
- * The client's toolbar: no WordPress logo menu (links to wordpress.org), and no Comments or New Post when posts are
- * hidden.
+ * The client's toolbar: no WordPress logo menu (links to wordpress.org), no Comments or New Post when posts are
+ * hidden, and no Comments while comments are off.
  *
  * @param WP_Admin_Bar $bar The toolbar.
  * @return void
@@ -138,8 +141,10 @@ function kitwp_client_toolbar( $bar ) {
 		return;
 	}
 	$bar->remove_node( 'wp-logo' );
-	if ( KITWP_CLIENT_HIDE_POSTS ) {
+	if ( KITWP_CLIENT_HIDE_POSTS || defined( 'KITWP_COMMENTS_OFF' ) ) {
 		$bar->remove_node( 'comments' );
+	}
+	if ( KITWP_CLIENT_HIDE_POSTS ) {
 		$bar->remove_node( 'new-post' );
 	}
 }

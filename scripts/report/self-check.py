@@ -85,7 +85,7 @@ KIT_FILES = {'includes/acf.php', 'includes/cleanup.php', 'includes/client-admin.
              'includes/seed-forms.php', 'includes/seed-media.php', 'includes/seed-menus.php',
              'includes/seed-pages.php', 'includes/seed-seo.php', 'includes/seed-settings.php', 'includes/seed.php',
              'includes/seo.php', 'includes/snapshot.php', 'template-parts/sections/lead-form.php'}
-KIT_MU = ('-environment.php', '-lead-source.php')
+KIT_MU = ('-comments-off.php', '-environment.php', '-lead-source.php')
 # A global value token as typed in text (helpers-tokens.php: kitwp_token_tag() and kitwp_token_name()).
 TOKEN_NAME = r'[a-z0-9_]+'
 # Runs inside WordPress (wp eval), %s = the theme's map function: each published post of a type that shows on the

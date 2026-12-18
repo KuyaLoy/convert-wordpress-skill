@@ -6,15 +6,13 @@ license: GPL-2.0-or-later
 
 # Convert a website to WordPress, 1:1
 
-The site already exists: as code, as a build, or live. The job is to rebuild it in WordPress so it looks and
-behaves the same at every screen size, keeps every URL and SEO signal, and lets editors change everything in
-wp-admin: content in ACF PRO, forms and emails in Contact Form 7. Optimized by default: SEO standard, PageSpeed
-Insights aimed at a pass (a target, not a must). Any stack, any kind of
-business, any country and language.
+The site exists (code, a build, or live). Rebuild it in WordPress so it looks and behaves the same at every screen
+size, keeps every URL and SEO signal, and editors change everything in wp-admin (content in ACF PRO, forms and
+emails in Contact Form 7). SEO standard and PageSpeed Insights aimed at a pass (a target, not a must), for any stack,
+business, country and language.
 
-**Open first:** an existing project: `ai-handoff-summary.md`, then gate.py (Start: intake). A new one: Start:
-intake below. Not in Claude Code (Codex, Antigravity, T3
-Code, others): `references/agents.md` > Per tool, for what each Claude-only step becomes there.
+**Open first:** Start: intake below. Not in Claude Code (Codex, Antigravity, T3 Code, others):
+`references/agents.md` > Per tool.
 
 **The yardstick for every choice:** fast, quality, best practice, low usage, straightforward: seen from the
 client's side. The client is usually not technical: what they see, read, edit and receive must be simple and plain.
@@ -30,8 +28,8 @@ Paths are relative to this file's folder:
 | `assets/` | Templates: theme code, seed examples, plan documents, the board, handoff, launch, report |
 | `profile.local.json` | The developer's defaults, in `~/.config/convert-to-wordpress/` (outside the skill); from `profile.example.json` |
 
-No `scripts/` folder next to this file (a copy saved in a chat app)? The kit is a clone of
-https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where theirs is (none: clone it).
+No `scripts/` next to this file (a copy saved in a chat app)? Ask the developer where their clone of
+https://github.com/KuyaLoy/convert-wordpress-skill is (none: clone it).
 
 | Read | When |
 |---|---|
@@ -44,10 +42,10 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
 | `references/build.md` | P1 and P2: CSS, head, ACF, media, templates, the seeder, parity checks |
 | `references/forms-email.md` | P3: Contact Form 7, the email, spam protection, the chat (`leads-portal.md` only if the settings name one) |
 | `references/seo-security.md` | P4, and the security basics from P1 |
-| `references/launch.md` | Go-live with Duplicator, other hosts, changes after launch |
+| `references/launch.md` | Go-live with Duplicator, the go-live finish, changes after launch |
 | `references/qa-report.md` | Live QA, test leads, the report, the task comment |
 | `references/handover.md` | After live QA: the client pack (website sheet, editing guide, message) |
-| `references/gotchas.md` | Before anything risky (search it for the step's word, do not read it whole). Add every new lesson there |
+| `references/gotchas.md` | Before anything risky (search it for the step's word). Add every new lesson there |
 | `references/agents.md` | Each agent; beginner mode; fewer tokens; which model for which step |
 | `references/phase-steps.md` | Each phase's steps (one section) |
 | `references/scripts.md` | Every script and what it does, when you need one this file does not name |
@@ -62,14 +60,14 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
    the task wins. Connected work we can do ourselves is done inside it (qa-run.md > QA scope). Campaign and landing
    page URLs never change.
 4. **Two gates, then straight through.** The developer's **Plan OK** covers every download and install the plan
-   lists (WordPress, the theme, ACF PRO from their zip, Contact Form 7, Yoast SEO), so setup runs in one go. Ask
-   first only for what the plan did not list, a delete outside a fresh install, and every live step (one at a time);
-   the **Go-live** is the second gate. Decide what has a sensible default and list it in the stop report.
-5. **Never type a password, licence key or API key**, with one exception: the developer's default local admin
-   password, which `install-wp.py` reads from `profile.local.json` (`local_admin`) for a local site only and never
-   prints. Live admins get their own strong password, typed by the developer; reports say `[PASTE PASSWORD HERE]`.
-   ACF PRO's key: once in `profile.local.json` (`acf_pro_license`); make-wp-config.py writes it into each local
-   wp-config (never printed), or the developer pastes it (`ACF_PRO_LICENSE`). Not on live unless they choose.
+   lists, so setup runs in one go. Ask first only for what the plan did not list, a delete outside a fresh install,
+   and every live step (one at a time); the **Go-live** is the second gate. Decide what has a sensible default and
+   list it in the stop report.
+5. **Never type a password, licence key or API key**; the scripts handle the exceptions and never print them: the
+   local admin password (`install-wp.py`, profile `local_admin`, local sites only) and ACF PRO's key (profile
+   `acf_pro_license`, written by make-wp-config.py into each local wp-config, or the developer pastes
+   `ACF_PRO_LICENSE`; not on live unless they choose). Live admins get their own strong password, typed by the
+   developer; reports say `[PASTE PASSWORD HERE]`.
 6. **One phase at a time; QA only logs.** After each phase QA writes its findings in one list on the board; nothing
    is fixed before the fix loop except a blocker (the site breaks, or the next phase cannot start). `gate.py`
    opens the next phase.
@@ -80,31 +78,29 @@ https://github.com/KuyaLoy/convert-wordpress-skill: ask the developer where thei
    a stakeholder: plain language, verified facts only, no phase or step numbers, files as PDF.
 10. **Read only:** the source folder and the golden master. Build or `npm install` only in a copy.
 11. **Code:** every global prefixed (`<prefix>_`); PHP 8.1 to 8.4; escape at output, sanitise input, nonces and
-    capability checks. After every PHP save: `php -l`, PHPCS and the duplicate function check. What the build writes
-    itself uses tokens, never one-off values; only what the site uses ships; a section past about 15 fields or 300
-    lines is split; JS is enqueued, never inline; comments say why, never a task or ticket ID. Every phase gate:
-    PHPCS with the kit's escaping helpers registered (no blanket ignores), `npm run lint` (ESLint and Prettier)
-    and the read-only code review (`references/build.md` > Code quality).
+    capability checks; after every PHP save `php -l`, PHPCS and the duplicate function check. What the build writes:
+    tokens, never one-off values; DRY (no copied block over about 10 lines); KISS (no option or wrapper nobody asked
+    for); SOLID's S (one job per function); only what the site uses; JS enqueued; comments say why, never a ticket
+    ID. Every phase gate: PHPCS (escaping helpers registered, no blanket ignores), `npm run lint` and the read-only
+    code review (`references/build.md` > Code quality).
 12. **Live:** surgical changes only, a rollback copy of every replaced file, PHP files complete before upload,
     theme zips with 0644 files and 0755 folders.
 13. **Replies** follow the profile's `level`: `new` = plain words, each term explained once
     (`references/glossary.md`), exact clicks, the `Next:` line (rule 15) in plain words at the end; `developer` =
     short (asked at intake).
-14. **Spend less:** read the summary, not whole files; never read node_modules, minified, vendor or lock files;
-    scripts copy markup and print summaries; screenshots: cropped failures, QA's one per page and width. Context
-    (read inside long steps too): 60% a heads-up line; 80% checkpoint at a safe point and give the continue line (phases-and-qa.md > Context
-    and new chats). No meter (Antigravity, T3 Code): checkpoint at every page and phase end (agents.md > Per tool).
+14. **Spend less:** read the summary, not whole files; never node_modules, minified, vendor or lock files; scripts
+    copy markup and print summaries; screenshots: cropped failures, QA's one per page and width. Context (read
+    inside long steps too): 60% a heads-up line; 80% checkpoint at a safe point and give the continue line
+    (phases-and-qa.md > Context and new chats). No meter: checkpoint at every page and phase end (agents.md > Per tool).
 15. **Never stop silently.** Every turn that ends without the work going on (a phase closed, a part done, a
-    checkpoint, a pause, a block, waiting for a go or a manual step) ends with a short stop report, never
-    a bare status: what was done, the state, every decision taken on your own (with the default chosen), and last
-    `Next: <step> — waiting on <who>`. To the developer, recommended step first ("Proceed: <step>"); Lean Command
-    Center: also its board.md row and notes.md, no parent message; Classic or a parent session: also upward
-    (phases-and-qa.md > The stop report). Subagents report upward; nobody waits unreported.
+    checkpoint, a pause, a block, waiting for a go or a manual step) ends with a short stop report, never a bare
+    status: what was done, the state, every decision taken on your own (with the default chosen), and last
+    `Next: <step> — waiting on <who>`; where it goes: phases-and-qa.md > The stop report. Subagents report upward;
+    nobody waits unreported.
 16. **Kit files as shipped; checks with their output.** Kit files (the theme's includes, the must-use files, the
-    tools) are copied with the prefix swap only (`new-site.py` does it); any site change to a kit file is listed with
-    its reason (the file, the change, why) in the task's notes.md, or handoff.md > Changes Made without one. A check
-    is reported only with its output (the tool's OK or FAIL line and counts, pasted): never "passes", "seeded" or
-    "0 private" from memory.
+    tools) are copied with the prefix swap only (`new-site.py`); any site change to one is listed with the file, the
+    change and why in the task's notes.md (else handoff.md > Changes Made). A check is reported only with its output
+    (the tool's OK or FAIL line and counts, pasted), never "passes", "seeded" or "0 private" from memory.
 17. **Leads: CFDB7 only.** Leads are stored only by Contact Form CFDB7, installed on live (the kit's plugin list).
     Never create a database table, custom post type, option rows, files or an admin page of your own for enquiries
     or submissions; local mail capture (_setup/mail) is local only. `self-check.py` flags it (`lead-storage`).
@@ -142,16 +138,12 @@ python3 _plan/tools/build-map/render.py BUILD-MAP.md _plan/progress.html   # pro
 python3 _plan/tools/report/self-check.py <wp_root> --url <local url> --profile ~/.config/convert-to-wordpress/profile.local.json  # before QA
 ```
 
-Write `ok <date>` in "Developer gates" only after the developer says it in the chat; after `--close`, rule 8. The progress page: update the board's "## Now" lines, render
-and push at every unit end (a page built, a QA run collected, a fix batch, a site done) and every stop; before a long
-step (a QA run, a full pixel run) write Now and push first. In Claude the page is live (the artifact database:
-it updates itself); elsewhere a local file the developer keeps open: `render.py ... --refresh 30 --open` (references/progress-page.md). Resume short: phases-and-qa.md > Context and new
-chats. **Running, not stopped:** a turn that ends while its own work keeps running (a background command,
-a subagent, a check) starts its last message, its recap and the progress page's Now line with `RUNNING, not stopped:
-<what>, started HH:MM; I continue by myself when it finishes.` (clock time); a real stop never says
-RUNNING, it says what it waits on. **The title too** (Claude desktop app: `set_session_title` with "self";
-Antigravity: its conversation title; other tools skip it): its state leads its own title, one call per change: `▶ RUNNING | <title>` while it or its own background work runs,
-`⏸ WAITING on <who> | <title>`, `✋ BLOCKED | <title>`, `✓ DONE | <title>` (also in review); never for anything else.
+Write `ok <date>` in "Developer gates" only after the developer says it in the chat; after `--close`, rule 8. The
+progress page (references/progress-page.md): update the board's "## Now" lines, render and push at every unit end
+and every stop, and before a long step; in Claude it is live, elsewhere `render.py ... --refresh 30 --open`. A turn
+that ends while its own work keeps running starts its last message, recap and Now line with `RUNNING, not stopped:
+<what>, started HH:MM; I continue by myself when it finishes.`; a real stop never says RUNNING. The chat's title
+leads with its state (`▶ RUNNING`, `⏸ WAITING on <who>`, `✋ BLOCKED`, `✓ DONE`; progress-page.md has the rule).
 
 ## Start: intake
 
@@ -181,13 +173,12 @@ none is Fail. QA: fixed scope, three widths (qa-run.md > QA scope, Responsive QA
 - **P5 Fix and QA loop:** a full QA run, then a re-check: 0 found, none `open` (gate.py); clean-up
   (text-check.py oneoff, self-check.py 0); `RUNBOOK.md`, `htaccess-live.txt`, editing guide; **Go-live**
   (`ok <date>`).
-- **P6 Launch:** each manual step one at a time (the developer's "done"); the package (package.py output);
-  `installer.php` 404 (curl -I); production, debug off (wp-config); the live plugin checklist (RUNBOOK,
-  plugin-check.py --env live); a failed check rolled back.
+- **P6 Launch:** updates first, then each manual step one at a time (the developer's "done"); the package
+  (package.py output); `installer.php` 404 (curl -I); production, debug off; the live plugin checklist finished
+  (`references/launch.md` > Go-live finish; plugin-check.py --env live); a failed check rolled back.
 - **P6 Live QA and the report:** `live-qa.py`, track.mjs OK; PageSpeed Insights mobile and desktop (speed.py, else
-  pagespeed.web.dev); three
-  test leads (the developer's confirmation); `report.html` (`text-check.py fill` OK); the PDF, client pack, task
-  comment, stakeholder message.
+  pagespeed.web.dev); three test leads (the developer's confirmation); Duplicator deleted last (`--done`), then
+  `report.html` (`text-check.py fill` OK); the PDF, client pack, task comment, stakeholder message.
 
 ## Scripts
 
@@ -196,6 +187,7 @@ Every script and how to run it: `references/scripts.md`.
 ## Done means
 
 Every route 1:1 and editable; forms and emails proven on live; tracking and the conversion proven; old URLs
-redirect; installer and private files not public; any ACF PRO licence active, the fields menu visible; every item of the live
-plugin checklist ticked (RUNBOOK section 4); QA found 0 before go-live; every phase closed through gate.py; the board, handoff files and gotchas current; the
-report PDF, client pack, task comment and stakeholder message handed to the developer.
+redirect; installer and private files not public; any ACF PRO licence active, the fields menu visible; the live
+plugin checklist ticked (RUNBOOK section 4); QA found 0 before go-live; every phase closed through gate.py; the
+board, handoff files and gotchas current; the report PDF, client pack, task comment and stakeholder message handed
+to the developer.

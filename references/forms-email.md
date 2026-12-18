@@ -16,6 +16,7 @@ lead came from), `forms-local-mail.php` (local capture) and `forms-portal.php` (
 - Spam: honeypot and reCAPTCHA v3
 - The chat widget through CF7's REST endpoint
 - Where the lead came from (form attribution)
+- The lead-email standard: pass/fail lines
 - Upgrading a site on the 11-field block
 - Form layout
 - The leads portal
@@ -271,11 +272,30 @@ tab or return gets an apostrophe), the form's own fields and the portal's gclid,
   line and the two sections where the Mail tab has `<!-- kitwp-lead-source -->`, else before `</body>`, else at the
   end (a plain-text mail gets the rows as text), to the main email only; an error leaves the email as it was.
   `--consent banner` for a banner without Consent Mode. Never on a kit-built site.
-- **Prove it:** open a form page with `?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST`, look at two
-  more pages, send a TEST lead: the email starts with the intent line; Source "Paid Search (Google Ads)", Campaign
-  "Test", the landing page linked; "What they did" counts the pages; CFDB7 shows the eleven columns in order (Lead
-  Source "Paid Search (Google Ads)", Google Click ID TEST) and the new ones. A lead from a plain visit shows Source
-  "Direct" and "none" in the record.
+- **Prove it:** > The lead-email standard: pass/fail lines below; CFDB7 shows the eleven columns in order (Lead
+  Source "Paid Search (Google Ads)", Google Click ID TEST) and the new ones, "none" in a plain visit's record.
+
+## The lead-email standard: pass/fail lines
+
+The plan copies these lines into checks.md, one set per lead form, each with its proof. Proofs: `forms-check.py`
+(local CF7: each form posted with the Test tags, then with none), `lead_email_check.py <saved email> [--expect
+paid|direct]` (any platform, local or live: the `_setup/mail/` copy, an .eml, a dry-run file or its JSON) and the
+landing-page starter's `lead-test.mjs` (Next.js).
+
+1. The lead email is the branded HTML template: the logo on top, the agency badge at the bottom, both linked.
+2. Its first line is the intent line, "HOT|WARM|NEW LEAD · Intent NN/100".
+3. "Where this lead came from": Source (the channel and ad platform), Campaign, Landing page as the full address with
+   its query.
+4. "What they did": visits, engaged time, pages, Path, Device, Sent from (a post without JavaScript has the visits
+   and Sent from only: `--no-js`).
+5. No old "Lead Attribution" table of eleven rows and no separate UTM or click-id rows (the HTML part; found on an
+   existing site: > Upgrading a site on the 11-field block, as connected work).
+6. The auto-reply is the branded template with the badge; its value blocks only when set, no mail-tag or
+   {{placeholder}} left.
+7. A lead from `?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST` shows Source
+   "Paid Search (Google Ads)" and Campaign "Test", a plain visit's lead "Direct" (`--expect paid`, `--expect direct`).
+8. Recipients, Cc, Bcc and reply-to as the plan says (in a Command Center project: its project rules, asked once and
+   saved there); proof: the Mail tab, and on live every recipient Accepted in the host's delivery log.
 
 ## Upgrading a site on the 11-field block
 

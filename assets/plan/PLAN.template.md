@@ -65,6 +65,7 @@ brief rules, accessibility promises; each open item with how the build handles i
 | Theme | `{{THEME}}` on {{STARTER}}, because (one reason: the source is Tailwind / clearly easier in Tailwind / a normal site); every global prefixed `kitwp_` |
 | Fields | ACF PRO (licence by the developer), JSON in acf-json, built by `tools/acf/build_field_groups.py` (stable keys) |
 | Forms | Contact Form 7 in the static markup; native post, 303 to /thank-you/; branded HTML emails |
+| Comments | Off (the must-use comments-off file; site.json "comments": false), unless the brief's blog needs them |
 | SEO | Yoast seeded; titles, descriptions, canonicals, robots and headings as static; JSON-LD from the static |
 | Other plugins | Only what the task needs, after the developer says yes; Converter for Media and CFDB7 on live at launch |
 

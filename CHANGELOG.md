@@ -5,6 +5,50 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-18
+
+Go-live finishes the plugins, comments off by default, the lead-email standard as pass/fail lines, the live
+WordPress traps, DRY, KISS and SOLID (S), and a shorter SKILL.md (review items 31, 33, 37, 38 and 44, the cwp parts).
+No file renamed, no command or option removed.
+
+- **Go-live finish (item 33):** `references/launch.md` > Go-live finish is the one list, in order: updates first on
+  local or staging after `wp db export` (core, plugins, themes; the checks again; then the package), Converter for
+  Media installed and run (`wp converter-for-media regenerate`), LiteSpeed Cache on its Essentials preset
+  (`wp litespeed-presets apply essentials`, `wp litespeed-purge all` after changes; anything else only on request),
+  comments off, and Duplicator deleted as the last go-live step once live QA is at 0, with no extra ask, before the
+  report. RUNBOOK sections 0, 1, 4 and 5, `qa-report.md`, `wordpress-essentials.md`, `phase-steps.md` P6 and
+  SKILL.md P6 follow that order.
+- **plugin-check.py:** `--list` rows may carry `version` and `update`; an update available is a FAIL ("update left:
+  <title> <version>") on every environment. New `--themes` (`wp theme list` JSON) and `--core`
+  (`wp core check-update --format=json`). `-v` lists the versions for the report. Lists without the fields as before.
+- **live-qa.py:** WebP samples up to 6 images under `/wp-content/uploads/` on the checked pages (plus `--image`),
+  each must answer WebP or AVIF; a new `cache` check (LiteSpeed: a second GET of `/` is `x-litespeed-cache: hit`) and
+  a new `comments` check: one POST with an empty body to `wp-comments-post.php` must answer 403 with the kit's
+  marker (200: open endpoint; 403 without it: a host firewall); `--comments-open`; with `--wp` no held comments.
+- **Comments off (item 44):** `assets/mu-plugin/kitwp-comments-off.php` (any site): comments and pings closed, the
+  Discussion options read closed, support removed, the comment endpoint answered 403, no X-Pingback, pingbacks or
+  comments feed link; defines `KITWP_COMMENTS_OFF`. new-site.py copies it unless site.json `"comments"` is true
+  (site.example.json: false; P0 decides; PLAN.template.md row; the runbook's `comments` switch). Connected work:
+  client-admin.php hides Comments (menu and toolbar) while it is defined. self-check.py counts it as a kit must-use file. `references/build.md` > Comments off: the
+  default and the clean-up of an existing site (count, backup, delete, the file, proof).
+- **The lead-email standard (item 37):** `references/forms-email.md` > The lead-email standard: pass/fail lines,
+  eight checks.md lines per lead form, each with its proof. New `scripts/report/lead_email_check.py` (module and
+  CLI): the standard on saved .html, .eml, raw dry-run or JSON emails, `--expect paid|direct`, `--no-js`.
+  forms-check.py imports its checks (DRY), checks Campaign "Test" and the old block too, and posts each form a
+  second time from a plain visit (Source "Direct"). qa-run.md's Forms row, RUNBOOK 5 and qa-report.md point to it.
+- **Live WordPress traps (item 38):** `launch.md` > Changes on live after launch: backups only as exact copies (never
+  a copy saved from File Manager's editor), the zoho-command-center skill's `cpanel_backup.js` when installed; no
+  Preview Changes or Update on a big-ACF live page before `max_input_vars` is above the form's input count. RUNBOOK
+  section 1 and `gotchas.md` carry both.
+- **DRY, KISS, SOLID (S) (item 31):** `build.md` > Code quality keeps its five rules: rule 1 gains DRY, rule 2 KISS,
+  rule 4 SOLID's S; the long form is the zoho-command-center skill's `code-quality.md` and `dup_check.py` (optional).
+  SKILL.md rule 11 and qa-run.md's Code quality row name them.
+- **SKILL.md trimmed** from 16,731 to 15,556 bytes, the same rules (`tests/helpers.py` SKILL_CAP 15,720).
+  `phases-and-qa.md` stays under its cap (8,987).
+- Tests: `tests/test_release_0220.py`; fixtures in test_live_qa.py, test_forms_check.py and test_branding_0120.py
+  answer the new checks; test_plugin_stack.py follows the clean-up's new wording; test_docs.py knows the zoho and
+  landing scripts the docs name.
+
 ## [0.21.0] - 2026-12-14
 
 Connected work inside the task, the context watch inside long steps, and scripts for checks that were done by hand

@@ -206,7 +206,8 @@ list is in the runbook).
 
 ## P6 Launch (the developer does each step; you give one at a time)
 
-Backup of the live site (full if it is an old WordPress) > build the theme assets > a Duplicator backup
+Updates first on local (`references/launch.md` > Go-live finish) > backup of the live site (full if it is an old
+WordPress; exact copies only) > build the theme assets > a Duplicator backup
 with the filters from `python3 _plan/tools/launch/duplicator-filters.py <root> <theme>` (`--starter tw` for _tw;
 with Duplicator Pro and WP-CLI, `python3 _plan/tools/launch/package.py <wp_root> <theme>` builds and checks the
 package in one step and prints the archive's top level; report that output) >
@@ -214,8 +215,8 @@ database and PHP on the host > the old site into a sibling folder (rollback: mov
 `installer.php` answers 404, no archive left > wp-config `production`, debug off > `.htaccess` from
 `htaccess-live.txt` > wp-admin: search engines allowed, permalinks saved, reCAPTCHA keys and any ACF licence (the
 developer), tracking, **the live plugin checklist** (RUNBOOK section 4: the profile's live plugins from the
-developer's plugin folder, CFDB7, Converter for Media, the reCAPTCHA keys, the cache plugin; staging gets none
-of it), debug.log read
+developer's plugin folder, CFDB7, Converter for Media run, the reCAPTCHA keys, the cache plugin on its Essentials
+preset, comments off; staging gets none of it), debug.log read
 once > the client's own Editor login (`wp user create <login> <email> --role=editor
 --send-email`; never share the admin account). The live admin keeps its own strong password, typed by the
 developer. Rollback if a check fails. Details: `references/launch.md`.
@@ -226,7 +227,8 @@ developer. Rollback if a check fails. Details: `references/launch.md`.
 (tracking), `shots.mjs` and `pdf.mjs` (the report) in `_plan/tools/report/`. PageSpeed Insights on live (mobile and
 desktop), reported honestly. Three test leads (inline form, pop-up, chat) named `TEST <developer> - please ignore`,
 sent with the real submit button after the developer agrees; the developer confirms the emails and the host's
-delivery log. Fill `report.html` with verified facts only (`grep -n "\[\[" report.html` prints nothing; any shell:
+delivery log. Once live QA is at 0: Duplicator deleted, the last go-live step
+(`plugin-check.py --env live --done --files`), then the report. Fill `report.html` with verified facts only (`grep -n "\[\[" report.html` prints nothing; any shell:
 `python3 _plan/tools/report/text-check.py fill report.html` says OK), make one PDF, and draft the task comment and
 the stakeholder message (login with `[PASTE PASSWORD HERE]`, which the developer fills; the agent never types a
 password). Details: `references/qa-report.md`. Then the client pack from `_setup/handover/` (guide screenshots taken

@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """The plugin check: the site's plugins against the kit's list for its environment (local, staging or live).
 
-    python3 plugin-check.py <wp_root>/_plan/site.json --env live --list plugins.json
-                            [--profile <kit>/profile.local.json] [--files files.txt] [--done] [-v]
+    python3 plugin-check.py <wp_root>/_plan/site.json --env live --list plugins.json [--themes themes.json]
+                            [--core core.txt] [--profile <kit>/profile.local.json] [--files files.txt] [--done] [-v]
     python3 plugin-check.py <wp_root>/_plan/site.json --env live --profile <kit>/profile.local.json --expected
 
---list: what the site has, from `wp plugin list --format=json --fields=name,status,title` (or --format=csv, or one
-plugin per line: its slug or its name as the Plugins screen shows it, optionally followed by its status). "-" reads
-the paste from stdin. Must-use plugins and drop-ins are not counted.
+--list: what the site has, from `wp plugin list --format=json --fields=name,status,title,version,update` (or
+--format=csv, or one plugin per line: its slug or its name as the Plugins screen shows it, optionally followed by its
+status). "-" reads the paste from stdin. Must-use plugins and drop-ins are not counted. A row with "update":
+"available" is a FAIL on every environment (go-live updates everything first: launch.md > Go-live finish).
+--themes: `wp theme list --format=json --fields=name,status,version,update`, the same rule.
+--core: the output of `wp core check-update --format=json`: empty, "[]" or the "latest version" line is current, a
+list with entries is a FAIL.
 --files (live): a listing of public_html and wp-content (`ls -a ~/public_html ~/public_html/wp-content`); flags the
 migration leftovers (installer.php, installer-backup.php, *_installer.php, dup-installer*, *_archive.zip|.daf).
---done (live, after live QA reaches 0 and the report is done): Duplicator (Pro) must be deleted, not only
-deactivated, and its backups folder (backups-dup-pro, backups-dup-lite, duplicator-backups) gone.
+--done (live, the last go-live step once live QA is at 0, before the report): Duplicator (Pro) must be deleted, not
+only deactivated, and its backups folder (backups-dup-pro, backups-dup-lite, duplicator-backups) gone.
 --expected: print the planned list for the environment and exit.
 
 The list (the task wins: site.json "task_plugins" adds what the task asks for; site.json "cache_plugin": "none" when
@@ -23,7 +27,8 @@ the host caches by itself):
                       site.json "cache_plugin" names another), the profile's extra_plugins with "where": "live"
   per profile entry   extra_plugins "where": "all" (or "required" without "where"): every environment
   the move            Duplicator or Duplicator Pro: allowed until --done on live
-Each FAIL line: missing, inactive, not on the list, live only (on staging or local), or a leftover. Line 1 is
+Each FAIL line: missing, inactive, not on the list, live only (on staging or local), an update left, or a leftover.
+-v lists every plugin with its version (the report's versions). Line 1 is
 "OK|FAIL plugin-check: ..."; exit 0 when the site matches, 1 when it does not, 2 on a usage error.
 """
 import argparse
@@ -112,7 +117,7 @@ def expected(site, profile, env, site_json):
 
 
 def read_list(text):
-    """[{name, status, title}] from wp plugin list JSON or CSV, or one plugin per line."""
+    """[{name, status, title, version, update}] from wp plugin list JSON or CSV, or one plugin per line."""
     text = text.strip()
     if text.startswith('['):
         rows = json.loads(text)
@@ -129,7 +134,26 @@ def read_list(text):
             rows.append({'name': name if re.fullmatch(r'[a-z0-9._-]+', name) else slug(name), 'status': status,
                          'title': name})
     return [{'name': str(r.get('name', '')).strip(), 'status': str(r.get('status', 'active')).strip().lower(),
-             'title': str(r.get('title', '') or '').strip()} for r in rows if isinstance(r, dict) and r.get('name')]
+             'title': str(r.get('title', '') or '').strip(), 'version': str(r.get('version', '') or '').strip(),
+             'update': str(r.get('update', '') or '').strip().lower()}
+            for r in rows if isinstance(r, dict) and r.get('name')]
+
+
+def updates_left(rows, kind=''):
+    """An "update left" line for each row whose update is available (plugins or themes)."""
+    return [f"update left: {r['title'] or r['name']} {r['version']}".rstrip() + (f' ({kind})' if kind else '')
+            for r in rows if r['update'] == 'available']
+
+
+def core_left(text):
+    """The core line from `wp core check-update --format=json`: [] when current, else the update left."""
+    text = text.strip()
+    if not text or 'latest version' in text.lower():
+        return []
+    rows = json.loads(text)
+    if not isinstance(rows, list):
+        raise ValueError('not the check-update list')
+    return [f"update left: WordPress {rows[0].get('version', '')}".rstrip()] if rows else []
 
 
 def matches(item, row):
@@ -182,7 +206,10 @@ def main(argv=None):
     ap.add_argument('--list', default='', help='wp plugin list output (JSON, CSV or lines), - for stdin')
     ap.add_argument('--profile', default='', help="the kit's profile.local.json (extra_plugins, cache_plugin)")
     ap.add_argument('--files', default='', help='live: a listing of public_html and wp-content')
-    ap.add_argument('--done', action='store_true', help='live QA is at 0: Duplicator must be gone')
+    ap.add_argument('--themes', default='', help='wp theme list --format=json --fields=name,status,version,update')
+    ap.add_argument('--core', default='', help='the output of wp core check-update --format=json')
+    ap.add_argument('--done', action='store_true', help='the last go-live step (live QA at 0, before the report): '
+                                                        'Duplicator must be gone')
     ap.add_argument('--expected', action='store_true', help='print the planned list and exit')
     ap.add_argument('-v', '--verbose', action='store_true')
     a = ap.parse_args(argv)
@@ -205,7 +232,8 @@ def main(argv=None):
                 print(f"  {i['need']}: {i['name']}" + (' (not here: live only)' if i['need'] == 'elsewhere' else ''))
         return 0
     if not a.list:
-        print('FAIL plugin-check: --list is missing (wp plugin list --format=json --fields=name,status,title)')
+        print('FAIL plugin-check: --list is missing (wp plugin list --format=json --fields=name,status,title,version,'
+              'update)')
         return 2
     try:
         if a.list == '-':
@@ -217,7 +245,17 @@ def main(argv=None):
     except (OSError, ValueError, csv.Error) as e:
         print(f'FAIL plugin-check: cannot read the plugin list ({e})')
         return 2
-    problems = check(items, rows, a.env, a.done)
+    problems = check(items, rows, a.env, a.done) + updates_left(rows)
+    try:
+        if a.themes:
+            with open(a.themes, encoding='utf-8-sig') as fh:
+                problems += updates_left(read_list(fh.read()), 'theme')
+        if a.core:
+            with open(a.core, encoding='utf-8-sig') as fh:
+                problems += core_left(fh.read())
+    except (OSError, ValueError) as e:
+        print(f'FAIL plugin-check: cannot read --themes or --core ({e})')
+        return 2
     if a.files and a.env == 'live':
         try:
             with open(a.files, encoding='utf-8-sig') as fh:
@@ -235,7 +273,7 @@ def main(argv=None):
     print(f'OK plugin-check: {a.env}, {counted} plugins as planned{tail}')
     if a.verbose:
         for r in rows:
-            print(f"  {r['name']} ({r['status']})")
+            print(f"  {r['name']} ({r['status']}) {r['version']}".rstrip())
     return 0
 
 

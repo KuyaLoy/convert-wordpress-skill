@@ -1,8 +1,8 @@
 # Live QA and the report
 
 Read this right after the move. The tools are in `_plan/tools/report/` (README there); the report template is
-`_setup/launch/report.html`. Everything here only reads the live site, except the three test leads, which the
-developer agrees to first.
+`_setup/launch/report.html`. Everything here only reads the live site, except live-qa.py's one empty comment POST
+(it cannot store anything) and the three test leads, which the developer agrees to first.
 
 ## Contents
 
@@ -17,7 +17,7 @@ developer agrees to first.
 
 ## The checks
 
-1. One command checks what we used to check by hand. It only reads the site (GET requests, 0.5 s apart):
+1. One command checks what we used to check by hand (GET requests, 0.5 s apart, plus the empty comment POST):
 
    ```
    python3 _plan/tools/report/live-qa.py https://<canonical host> <GTM-ID> _setup/seed/redirects.json <local_host> \
@@ -37,12 +37,16 @@ developer agrees to first.
      robots.txt has a Sitemap line and the sitemap answers 200.
    - Local leftovers: no `.test` or `localhost` URL in any page.
    - Page content: one H1 and a meta description. With a GTM ID: the container and the noscript on every page.
-   - WebP: with `--image`, a browser that accepts WebP gets `image/webp`.
+   - WebP: up to 6 images under `/wp-content/uploads/` on the checked pages, and `--image` (an original JPG),
+     answer `image/webp` or `image/avif` (Converter for Media run). Cache: on LiteSpeed a second GET of `/` is
+     `x-litespeed-cache: hit`. Comments off: the empty POST to `wp-comments-post.php` gets 403 "Comments are off on
+     this site." (`--comments-open` when the site needs them; with `--wp`, no held comments).
    - reCAPTCHA: every checked page with a Contact Form 7 form loads the reCAPTCHA script (include the contact page
      in `--routes`). The rest of the live plugin checklist is ticked in RUNBOOK section 4.
    - Plugins: `plugin-check.py _plan/site.json --env live --profile ~/.config/convert-to-wordpress/profile.local.json --list <wp plugin list
-     JSON>` says OK: exactly the live list, each active, nothing else unless the task asked (staging: `--env
-     staging`). After live QA is at 0 and the report is done, Duplicator is deleted: `--done --files <listing>`.
+     JSON> --themes <JSON> --core <file>` says OK: exactly the live list, each active, nothing else unless the task
+     asked, no update left (staging: `--env staging`). Duplicator deleted is the last go-live step once live QA is
+     at 0, before the report: `--done --files <listing>` (`references/launch.md` > Go-live finish).
 
    Before launch (and on staging), add `--hidden`: then every page must be noindex, robots.txt must block
    everything, and no form page loads reCAPTCHA (staging gets no keys and none of the live plugins). Exit 3
@@ -64,7 +68,8 @@ developer agrees to first.
   click by coordinate, then confirm the URL is `/thank-you/` (a click by element reference can fire before the
   scroll finishes).
 - The developer confirms the emails arrived; the host's delivery log (cPanel > Track Delivery) shows every
-  recipient Accepted. The developer's screenshots of the three emails go in the report.
+  recipient Accepted. Each email meets `references/forms-email.md` > The lead-email standard: pass/fail lines
+  (`lead_email_check.py` on the saved emails, `--expect paid` or `direct`). The screenshots go in the report.
 - Some tracking tasks have an "email enquiry test received" box: the developer ticks it.
 
 ## wp-admin on live
@@ -89,7 +94,8 @@ One PDF for the task tracker:
 1. Screenshots: `node shots.mjs https://<domain> /:1440:home-desktop /thank-you/:1440:thankyou-desktop
    /<page>/:390:page-mobile /<page2>/:1440:page2-desktop`, plus the email screenshots.
 2. Fill `report.html` with verified facts only: the summary, what was checked, the website task's requests one by
-   one, the tracking task's requests, the test leads, the screenshots, next steps (with every placeholder still on the
+   one, the tracking task's requests, the test leads, the plugin versions (`plugin-check.py -v`) and the clean-up
+   output, the screenshots, next steps (with every placeholder still on the
    site as a client to-do: page, field, what to send; `references/build.md` > The seeder). `grep -n "\[\[" report.html`
    prints nothing when done (any shell: `python3 _plan/tools/report/text-check.py fill report.html` says OK).
 3. The Nova row keeps the line "Nova: <lead> connects and confirms." (the lead's name, never a claim that Nova
