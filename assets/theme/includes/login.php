@@ -27,6 +27,9 @@ function kitwp_login_styles() {
 	$css  = ':root{--kitwp-login-brand:' . esc_attr( (string) KITWP_BRAND_COLOUR ) . ';}';
 	if ( '' !== $url ) {
 		$css .= '#login h1 a{background-image:url("' . esc_url( $url ) . '");}';
+	} else {
+		// No logo in Theme Settings > Branding yet: the site's name, never WordPress's logo.
+		$css .= '#login h1 a{background-image:none;text-indent:0;height:auto;font-size:28px;line-height:1.2;color:inherit;}';
 	}
 	wp_add_inline_style( 'kitwp-login', $css );
 }

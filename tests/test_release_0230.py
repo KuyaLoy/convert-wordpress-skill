@@ -260,10 +260,38 @@ class Originals(unittest.TestCase):
         r, again = self.go('--originals', self.client)
         self.assertEqual(first, again)
 
+    def test_a_narrower_original_never_replaces_a_wider_file(self):
+        write(os.path.join(self.pub, 'images', 'wide.webp'), webp(1600), 'wb')
+        write(os.path.join(self.pub, 'images', 'wide.jpg'), jpeg(800), 'wb')  # a thumbnail, not the original
+        write(os.path.join(self.seed, 'files', 'images', 'wide.webp'), webp(1600), 'wb')
+        with open(os.path.join(self.seed, 'media.json'), encoding='utf-8') as fh:
+            media = json.load(fh) + [{'src': '/images/wide.webp', 'alt': 'Wide', 'width': 800, 'variants': {'640': 'x'}}]
+        write(os.path.join(self.seed, 'media.json'), json.dumps(media))
+        r, media = self.go()
+        self.assertEqual(media['/images/wide.webp']['original'], '/images/wide.webp')
+        self.assertEqual(media['/images/wide.webp']['variants'], {'640': 'x'})
+
+    def test_widths_of_every_format(self):
+        m = load(ORIGINALS)
+        d = tempfile.mkdtemp()
+        sof2 = b'\xff\xc2' + struct.pack('>HBHHB', 11, 8, 10, 1234, 1) + b'\x01\x11\x00'
+        vp8l = b'RIFF' + struct.pack('<I', 30) + b'WEBPVP8L' + struct.pack('<I', 10) + b'\x2f' + \
+            struct.pack('<I', (777 - 1) | ((10 - 1) << 14)) + b'\0' * 10
+        vp8 = b'RIFF' + struct.pack('<I', 30) + b'WEBPVP8 ' + struct.pack('<I', 10) + b'\0\0\0\x9d\x01\x2a' + \
+            struct.pack('<HH', 640, 10) + b'\0' * 10
+        cases = {'fill.jpg': (b'\xff\xd8\xff\xff\xff\xe0' + struct.pack('>H', 4) + b'\0\0' + sof2, 1234),
+                 'vp8l.webp': (vp8l, 777), 'vp8.webp': (vp8, 640), 'a.gif': (b'GIF89a' + struct.pack('<HH', 99, 5), 99),
+                 'bad.jpg': (b'\xff\xd8garbage', 0)}
+        for name, (data, width) in cases.items():
+            self.assertEqual(m.image_width(write(os.path.join(d, name), data, 'wb')), width, name)
+
     def test_seeder_uses_the_original(self):
         src = read('assets/theme/includes/seed-media.php')
-        self.assertIn("$item['original']", src)
-        self.assertIn("empty( $item['variants'] )", src)
+        self.assertIn("(string) ( $item['original'] ?? $item['src'] )", src)
+        loop = src.split("$id = media_handle_sideload(")[0].rsplit("if ( ! empty( $item['variants'] ) ) {", 1)
+        self.assertEqual(len(loop), 2)  # the no-sizes filter is added only for an item with static widths
+        after = src.split("$id = media_handle_sideload(")[1]
+        self.assertLess(after.index("remove_filter( 'intermediate_image_sizes_advanced'"), after.index('is_wp_error'))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -285,6 +313,9 @@ class LoginSlug(unittest.TestCase):
             self.assertIsNone(kp.login_slug_problem(good), good)
 
     def test_cli_prints_only_the_slug(self):
+        r = run('scripts/kitprofile.py', '--login-slug', '--profile')  # no value: a FAIL line, not a traceback
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn('Traceback', r.stderr)
         for slug, code in ((SLUG, 0), ('wp-admin', 1)):
             prof = write(os.path.join(tempfile.mkdtemp(), 'profile.local.json'), json.dumps({'login_slug': slug}))
             r = run('scripts/kitprofile.py', '--login-slug', '--profile', prof)
@@ -446,6 +477,13 @@ class LoginPage(unittest.TestCase):
         self.assertIn('data-kitwp-badge="agency"', out)          # the agency badge footer
         self.assertIn('Website by', out)
         self.assertIn('head=kitwp_head_tags', out)               # the site's fonts and favicon on the login page
+
+    def test_no_logo_yet_shows_the_site_name_never_wordpress(self):
+        code = LOGIN_STUBS.replace("return 'logo' === $n ? 7 : null;", 'return null;') + \
+            read(LOGIN).split('<?php', 1)[1] + textwrap_tail()
+        r = php(code)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('#login h1 a{background-image:none;text-indent:0', r.stdout)
 
     def test_login_css_and_docs(self):
         self.assertTrue(os.path.isfile(path('assets', 'theme', 'assets', 'login.css')))

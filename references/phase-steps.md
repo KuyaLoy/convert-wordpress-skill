@@ -228,10 +228,10 @@ developer. Rollback if a check fails. Details: `references/launch.md`.
 (tracking), `shots.mjs` and `pdf.mjs` (the report) in `_plan/tools/report/`. PageSpeed Insights on live (mobile and
 desktop), reported honestly. Three test leads (inline form, pop-up, chat) named `TEST <developer> - please ignore`,
 sent with the real submit button after the developer agrees; the developer confirms the emails and the host's
-delivery log. Once live QA is at 0: Duplicator deleted, the report filled, then Wordfence as the very last
-go-live step, nova-ready.py and live-qa.py again, `plugin-check.py --env live --done --files` (launch.md > Go-live
-finish), then the report gets those outputs. Fill `report.html` with verified facts only (`grep -n "\[\[" report.html` prints nothing; any shell:
-`python3 _plan/tools/report/text-check.py fill report.html` says OK), make one PDF, and draft the task comment and
-the stakeholder message (login with `[PASTE PASSWORD HERE]`, which the developer fills; the agent never types a
-password). Details: `references/qa-report.md`. Then the client pack from `_setup/handover/` (guide screenshots taken
+delivery log. Once live QA is at 0: Duplicator deleted, then fill `report.html` with verified facts only (`grep -n "\[\[" report.html` prints nothing; any shell:
+`python3 _plan/tools/report/text-check.py fill report.html` says OK), then Wordfence as the very last go-live step,
+nova-ready.py and live-qa.py again and `plugin-check.py --env live --done --files` (launch.md > Go-live finish),
+whose outputs go into the report; make one PDF, and draft the task comment and the stakeholder message (login with
+`[PASTE PASSWORD HERE]`, which the developer fills; the agent never types a password; the hidden login address
+only in the private client pack). Details: `references/qa-report.md`. Then the client pack from `_setup/handover/` (guide screenshots taken
 as the client's Editor, plain English only): `references/handover.md`.

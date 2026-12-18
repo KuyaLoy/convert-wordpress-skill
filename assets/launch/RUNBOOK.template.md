@@ -212,9 +212,9 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 - [ ] Then the report (references/qa-report.md > The report), filled with the plugin versions; not sent yet.
 
 **Wordfence, the very last step** (references/launch.md > Go-live finish, item 7):
-- [ ] Wordfence (free) installed and active. Login Security > Settings: "Disable WordPress application passwords"
-      OFF (on by default; Nova needs them); 2FA required for Administrator (each admin enrols with their own app).
-      All Options > Brute Force Protection on, lock out after 5 login failures. REST API not blocked.
+- [ ] Wordfence (free) installed and active. All Options > Brute Force Protection: on, lock out after 5 login
+      failures, "Disable WordPress application passwords" OFF (on by default; Nova needs them). Login Security >
+      Settings: 2FA required for Administrator (each admin enrols with their own app). REST API not blocked.
 - [ ] `nova-ready.py` again: OK (else fix the Wordfence setting it names); `live-qa.py` again: ALL PASS; one real
       admin login with 2FA at the hidden login (the developer). A clash on the hidden login: deactivate WPS Hide
       Login first, tell the lead.

@@ -113,8 +113,9 @@ Draft both and show them first. In a Command Center task the task tab posts each
 in that tab on that draft (zoho-command-center; no standing OK skips the draft); otherwise the developer posts them.
 
 - **Task comment:** the live URL; what was checked (pages, old links and campaign URLs, GTM, the thank-you
-  conversion, forms and emails, spam protection); the WordPress login (URL, username, `[PASTE PASSWORD HERE]`);
-  where enquiry emails go ("let me know if this should change"); who does future edits; the PDF attached.
+  conversion, forms and emails, spam protection); the WordPress login (username and `[PASTE PASSWORD HERE]`; the
+  login address is in the private client pack only, never in the comment: `references/launch.md` > Go-live
+  finish); the images on `_setup/seed/sharpness.md`, asking for higher-resolution files; where enquiry emails go ("let me know if this should change"); who does future edits; the PDF attached.
 - **Stakeholder message** (the profile's role and channel, for example a chat message to the account manager):
   five to eight lines, the same facts, the login with the password placeholder, the same PDF.
 - SEO tasks (Search Console, new copy) belong to whoever owns SEO: leave them out unless the developer asks.

@@ -6,7 +6,7 @@
 Run after export.mjs, before the seeder. For each raster image in <seed dir>/media.json it looks for the best
 original: the file the source serves, a JPG or PNG with the same name beside it (never the source's WebP when one
 exists), and any file with the same name under --originals (the designer's or client's full-size files). The best
-is the widest JPG or PNG, else the widest file. It is copied into <seed dir>/files/ and recorded as "original" and
+is the widest file; a JPG or PNG as wide as the widest wins (a narrower original never replaces a wider file). It is copied into <seed dir>/files/ and recorded as "original" and
 "original_width". When it is not the file the static build's widths were made from, "variants" is emptied, so
 WordPress makes the sizes from the better original (WebP at quality 75, media.php); otherwise the static widths stay
 (1:1, no re-encode). Nothing is ever upscaled.
@@ -55,9 +55,14 @@ def image_width(p):
             if head[:2] == b'\xff\xd8':
                 fh.seek(2)
                 while True:
-                    marker = fh.read(2)
-                    if len(marker) < 2 or marker[0] != 0xFF:
+                    if fh.read(1) != b'\xff':
                         return 0
+                    kind = fh.read(1)
+                    while kind == b'\xff':  # fill bytes before a marker
+                        kind = fh.read(1)
+                    if not kind:
+                        return 0
+                    marker = b'\xff' + kind
                     if marker[1] in (0xD8, 0xD9) or 0xD0 <= marker[1] <= 0xD7:
                         continue
                     size = struct.unpack('>H', fh.read(2))[0]
@@ -101,12 +106,14 @@ def candidates(src, public, extra):
 
 
 def best(cands):
-    """The widest JPG or PNG, else the widest file; ties keep the served file (first)."""
+    """The widest file; a JPG or PNG as wide as the widest wins over a WebP or GIF (an original, never re-encoded),
+    so a narrower original never replaces a wider served file; ties keep the served file (first)."""
+    if not cands:
+        return None, 0
     scored = [(c, image_width(c[1])) for c in cands]
-    originals = [s for s in scored if s[0][1].lower().endswith(ORIGINAL)]
-    pool = originals or scored
-    top = max(w for _, w in pool) if pool else 0
-    return next((c, w) for c, w in pool if w == top) if pool else (None, 0)
+    top = max(w for _, w in scored)
+    widest = [s for s in scored if s[1] == top]
+    return next((s for s in widest if s[0][1].lower().endswith(ORIGINAL)), widest[0])
 
 
 def needed(m):
@@ -137,10 +144,11 @@ def main(argv=None):
         if not src.lower().endswith(RASTER):
             continue
         raster += 1
-        (path_in_files, full), width = best(candidates(src, a.public, extra))
-        if not full:
+        choice, width = best(candidates(src, a.public, extra))
+        if not choice:
             missing.append(src)
             continue
+        path_in_files, full = choice
         target = os.path.join(a.seed, 'files', *path_in_files.lstrip('/').split('/'))
         if os.path.abspath(full) != os.path.abspath(target):
             os.makedirs(os.path.dirname(target), exist_ok=True)

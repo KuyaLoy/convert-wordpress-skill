@@ -216,8 +216,8 @@ def main(argv=None):
     ap.add_argument('--files', default='', help='live: a listing of public_html and wp-content')
     ap.add_argument('--themes', default='', help='wp theme list --format=json --fields=name,status,version,update')
     ap.add_argument('--core', default='', help='the output of wp core check-update --format=json')
-    ap.add_argument('--done', action='store_true', help='the last go-live step (live QA at 0, before the report): '
-                                                        'Duplicator must be gone')
+    ap.add_argument('--done', action='store_true', help='the last go-live check (live QA at 0): '
+                                                        'Duplicator must be gone, Wordfence active')
     ap.add_argument('--expected', action='store_true', help='print the planned list and exit')
     ap.add_argument('-v', '--verbose', action='store_true')
     a = ap.parse_args(argv)
@@ -277,7 +277,7 @@ def main(argv=None):
         for p in problems[:20] if not a.verbose else problems:
             print('  ' + p)
         return 1
-    tail = ', Duplicator gone' if a.done and a.env == 'live' else ''
+    tail = ', Duplicator gone, Wordfence active' if a.done and a.env == 'live' else ''
     print(f'OK plugin-check: {a.env}, {counted} plugins as planned{tail}')
     if a.verbose:
         for r in rows:

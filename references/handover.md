@@ -29,6 +29,9 @@ client unless the developer says so).
 1. **Fill the facts.** new-site.py already filled the `{{NAME}}` values. Replace every `[[...]]` with a fact checked
    on the live site, and delete what does not apply. "What changed" is 3 to 5 short points about what the client
    gains, not how it was built. The contact line for help is the developer's, as they want it shown.
+   `[[LOGIN_URL: ...]]` (the login steps) is filled by the developer only, in this private pack: the site address
+   and the profile's `login_slug` (`references/launch.md` > Go-live finish); `text-check.py plain` fails until it
+   is filled. The slug never goes into the report, a task comment or a message.
 2. **Check the words against the screen.** Menu names, tab names and button labels in the guide must match what
    the Editor login sees on live (for example Save or Update, and the menu that lists saved enquiries). Change the
    words to match. If the Editor cannot see the saved enquiries, say so in the guide ("ask us"); do not change the

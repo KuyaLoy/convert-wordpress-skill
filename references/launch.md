@@ -180,9 +180,10 @@ The one list of what finishes the plugins at go-live, in this order (RUNBOOK sec
 4. **Comments off** unless the brief needs them (`build.md` > Comments off). Proof: live-qa.py's comments check.
 5. **Hidden login: WPS Hide Login** (live only, never local or staging): `wp plugin install wps-hide-login
    --activate`, then `wp option update whl_page "$(python3 _plan/tools/kitprofile.py --login-slug)"` (the profile's
-   `login_slug`: one team slug for every site, never a word bots try; the command prints nothing of it). Without
+   `login_slug`: one team slug for every site, never a word bots try; inside `"$(...)"` nothing shows it; never
+   run it bare). Without
    WP-CLI: Settings > WPS Hide Login > Login url (the developer types it). "Redirection url" stays `404`. Logged
-   out, /wp-admin/ and /wp-login.php then answer 404 and the login lives at /<slug>/; WP-CLI, admin-ajax.php, cron
+   out, /wp-admin/ (redirected to /404/) and /wp-login.php then answer 404 and the login lives at /<slug>/; WP-CLI, admin-ajax.php, cron
    and the REST API are untouched. LiteSpeed Cache > Cache > Excludes > Do Not Cache URIs: add `/<slug>/` (WPS Hide
    Login's own advice for cache plugins). The slug never goes into a file, log, report or task comment; the client
    gets it only in the private client pack (`[[LOGIN_URL]]`). Proof: live-qa.py's Login check.
@@ -191,12 +192,12 @@ The one list of what finishes the plugins at go-live, in this order (RUNBOOK sec
 7. **Wordfence installed, the very last step** (live only; free; after live QA is at 0 and the report is ready, so
    it never blocks our own access while we build and check). Wordfence is the one security plugin: its own
    brute-force protection and 2FA, no other login plugin beside it.
-   - Login Security > Settings: **"Disable WordPress application passwords" OFF** (Wordfence switches it on by
-     default; Nova's bridge needs application passwords), 2FA required for the Administrator role (each admin
-     enrols with their own authenticator app: the developer and the lead, never the agent). An application
-     password's REST call is not asked for 2FA.
    - All Options > Brute Force Protection: on, "Lock out after how many login failures" 5 (the kit's default), the
-     rest Wordfence's defaults. The REST API stays open (no "disable REST" option), the bridge's recovery endpoint
+     rest Wordfence's defaults, and **"Disable WordPress application passwords" OFF** (in the same section;
+     Wordfence switches it on by default; Nova's bridge needs application passwords).
+   - Login Security > Settings: 2FA required for the Administrator role (each admin enrols with their own
+     authenticator app: the developer and the lead, never the agent). An application password's REST call is not
+     asked for 2FA. The REST API stays open (no "disable REST" option), the bridge's recovery endpoint
      is allowed (Firewall > Allowlisted URLs when it is blocked), Nova's user keeps the Administrator role.
    - Then again: `nova-ready.py` OK (else fix the Wordfence setting it names, never skip), `live-qa.py` ALL PASS
      (forms, WebP, cache, the hidden login), and one real admin login with 2FA at /<slug>/ (the developer). A 2FA or

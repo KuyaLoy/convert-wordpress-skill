@@ -131,7 +131,8 @@ def login_slug(profile=None):
 if __name__ == '__main__':
     if '--login-slug' in sys.argv:
         # For a command substitution only (wp option update whl_page "$(...)"): the slug on stdout, nothing else.
-        _slug, _problem = login_slug(sys.argv[sys.argv.index('--profile') + 1] if '--profile' in sys.argv else None)
+        _i = sys.argv.index('--profile') + 1 if '--profile' in sys.argv else 0
+        _slug, _problem = login_slug(sys.argv[_i] if 0 < _i < len(sys.argv) else None)
         if _problem or not _slug:
             print(f'FAIL kitprofile: login_slug {_problem or "missing"}', file=sys.stderr)
             sys.exit(1)

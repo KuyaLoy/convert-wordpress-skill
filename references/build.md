@@ -209,8 +209,8 @@ stay theme files.
 - The seeder imports the static build's own WebP files as those sizes, so no image is re-encoded.
 - **Sharp images: the best original, never the source's WebP when an original exists.** After export.mjs,
   `python3 _plan/tools/seed/originals.py _setup/seed --public <static public dir> [--originals <client files>]`
-  puts the widest JPG or PNG of each image into the Media Library (the served file, a same-name JPG/PNG beside it, or
-  the designer's or client's full-size file of the same name). A better original than the static widths came from:
+  puts the best original of each image into the Media Library: the widest of the served file, a same-name JPG/PNG
+  beside it and the designer's or client's full-size file of the same name, a JPG or PNG whenever it is as wide. A better original than the static widths came from:
   WordPress makes the sizes from it; else the static widths stay (1:1). Converter for Media makes WebP once from that
   original on live; it skips WebP uploads (AVIF only, a paid option), so a WebP in the Media Library is never
   improved there. Design 1:1: same crop, size and position; only the file is better.

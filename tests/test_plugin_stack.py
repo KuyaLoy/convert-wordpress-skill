@@ -163,7 +163,7 @@ class DuplicatorCleanUp(unittest.TestCase):
         self.assertIn('Duplicator still installed', check(tmp, 'live', inactive, '--done').stdout)
         r = check(tmp, 'live', plugins(tmp, LIVE, drop=('duplicator-pro',)), '--done')
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertEqual(r.stdout.splitlines()[0], 'OK plugin-check: live, 12 plugins as planned, Duplicator gone')
+        self.assertEqual(r.stdout.splitlines()[0], 'OK plugin-check: live, 12 plugins as planned, Duplicator gone, Wordfence active')
 
     def test_leftover_files(self):
         tmp = project()
