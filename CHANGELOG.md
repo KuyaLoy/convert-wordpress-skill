@@ -5,6 +5,21 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-20
+
+SKILLS-RELEASE-53 (finding 10, later part): one shared source for the QA texts copied across convert-to-wordpress,
+figma-to-wordpress and landing-page.
+
+### Changed
+- **Three shared QA blocks**, word for word in all three skills between `<!-- qa-<name>:start ... -->` and
+  `<!-- qa-<name>:end -->` markers, each pinned by its sha256 in the tests (like the lean rules block): `qa-scope`
+  (the QA scope bullets), `qa-loop` (one reader pass, then scripts; QA in the background) and `qa-widths` (three
+  widths, the DOM run's candidates, the tap-target rule, one screenshot per page per width, re-checks). A change to
+  one copy fails its tests until all three change. Each skill's own lines (commands, paths, cross-references) stay
+  outside the blocks.
+- `references/qa-run.md`: the three blocks; the DOM run's command and rows follow the qa-widths block; step 4's
+  `accepted by the lead <date>: <IDs>` cell is unchanged.
+
 ## [0.26.0] - 2026-12-20
 
 SKILLS-RELEASE-50 (item 50): location / suburb pages at scale, a kit feature (off unless site.json says so).

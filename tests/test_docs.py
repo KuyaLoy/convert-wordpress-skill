@@ -40,7 +40,8 @@ MUST_KEEP = [
 PROJECT_FILES = {'PLAN.md': 'assets/plan/PLAN.template.md', 'BUILD-MAP.md': 'assets/build-map/BUILD-MAP.template.md',
                  'handoff.md': 'assets/handoff/handoff.template.md'}
 # Scripts other skills or the project own (named on purpose, not shipped here).
-NOT_OURS = {'board.py', 'checks.py', 'doc_check.py', 'hard_rules.py', 'content.mjs', 'dup_check.py', 'lead-test.mjs'}
+NOT_OURS = {'board.py', 'checks.py', 'doc_check.py', 'hard_rules.py', 'content.mjs', 'dup_check.py', 'lead-test.mjs',
+            'check.mjs'}  # 0.26.1: figma-to-wordpress's, named in the shared qa-widths block
 # A pointer into another skill ("zoho-command-center's `references/context-watch.md` > ...") is that skill's to keep.
 OTHER_SKILLS = ('zoho-command-center', 'figma-to-wordpress', 'landing-page')
 # Blocks every build skill carries word for word (the release's shared texts): the owner file here, the text.
@@ -289,8 +290,8 @@ READERS = ('QA readers keep their scope lock (they report; they never fix). The 
 CONTEXT_WATCH = ('Read the context also after each helper or subagent returns and about every 10 tool calls inside '
                  'one long step, not only between plan steps; past 320k stop at the next safe point, even mid-step '
                  '(helpers first reach a safe point).')  # 0.24.0: the shared CONTEXT_LONG (was 80%)
-TAP = ('a tap target under 24x24 px is a hard fail (WCAG 2.2 AA, what responsive.mjs/check.mjs test); under 44 px is '
-       'a look note only, never a fail.')
+TAP = ('Tap targets, one rule: under 24x24 px is a hard fail (WCAG 2.2 AA, what responsive.mjs and check.mjs test); '
+       'under 44 px is a look note only, never a fail.')  # 0.26.1: the shared qa-widths block's words
 
 
 class SharedRules0210(unittest.TestCase):
