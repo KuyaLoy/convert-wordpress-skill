@@ -89,16 +89,45 @@ function kitwp_token_map( $fresh = false ) {
 }
 
 /**
- * Replace the tokens of $values in $text. Unknown tokens stay as typed.
+ * The names that also work in square brackets ([location] as {location}): the "kitwp_token_aliases" filter (the
+ * location pages add theirs). Read once per request.
+ *
+ * @return array<string, true>
+ */
+function kitwp_token_aliases() {
+	static $names = null;
+	if ( null === $names ) {
+		$names = array_fill_keys( array_map( 'strval', (array) apply_filters( 'kitwp_token_aliases', [] ) ), true );
+	}
+	return $names;
+}
+
+/**
+ * Whether a text may hold a token: a { or, when any name has an alias, a [.
+ *
+ * @param mixed $text Text.
+ * @return bool
+ */
+function kitwp_token_has( $text ) {
+	return is_string( $text ) && ( str_contains( $text, '{' ) || ( kitwp_token_aliases() && str_contains( $text, '[' ) ) );
+}
+
+/**
+ * Replace the tokens of $values in $text (and the [name] alias of the names that have one). Unknown tokens stay as
+ * typed.
  *
  * @param string                $text   Text.
  * @param array<string, string> $values Name => value.
  * @return string
  */
 function kitwp_token_replace( $text, $values ) {
-	$pairs = [];
+	$pairs   = [];
+	$aliases = kitwp_token_aliases();
 	foreach ( $values as $name => $value ) {
 		$pairs[ kitwp_token_tag( (string) $name ) ] = (string) $value;
+		if ( isset( $aliases[ (string) $name ] ) ) {
+			$pairs[ '[' . $name . ']' ] = (string) $value;
+		}
 	}
 	return $pairs ? strtr( (string) $text, $pairs ) : (string) $text;
 }
@@ -110,7 +139,7 @@ function kitwp_token_replace( $text, $values ) {
  * @return string
  */
 function kitwp_tokens_html( $html ) {
-	if ( ! is_string( $html ) || ! str_contains( $html, '{' ) ) {
+	if ( ! kitwp_token_has( $html ) ) {
 		return $html;
 	}
 	return kitwp_token_replace( $html, array_map( 'esc_html', kitwp_token_map() ) );

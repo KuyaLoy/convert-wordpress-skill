@@ -8,6 +8,7 @@ Read this in P1 and P2. The kit files named here are in the theme's `includes/` 
 - Foundation: CSS, head, clean-up, global layout
 - ACF: JSON, the builder, sync, Theme Settings
 - Mega menu
+- Location pages
 - The client's wp-admin
 - Comments off
 - Media: sizes, WebP, srcset, priority
@@ -150,6 +151,65 @@ client keeps it), and nothing in the theme files:
   header.php, the walker or the menu partials (grep the static menu's words in the theme: 0).
 - No mega menu in the design: no page, no file read (`KITWP_MEGA_MENU` false); plain drop-downs stay WordPress
   menus.
+
+## Location pages
+
+When the site has (or needs) one page per suburb or area, often per service too ("Dental in Bondi Beach",
+dental-bondi-beach), usually hundreds or thousands of them. P0 records it as site.json `"location_pages"`:
+`{"base": "", "types": [{"name": "Dental", "title": "Dental in {location}", "address": "dental-{location}"}]}`
+(one type: plain location pages; `"base": "areas"` puts every page under /areas/; false or missing: no feature, no
+menu). Never one WordPress Page per suburb, never pages copied by hand. `includes/location-pages.php` does it all
+with its parts `location-pages-{words,fields,make,admin,seo}.php` (each does nothing when the feature is off):
+
+- **The client's screens, plain words only** (no "post type", "token", "taxonomy" or "override" on screen): one
+  menu, **Location Pages**, with All location pages (a Web address column), Suburbs, Default text (a one-type site
+  opens its one screen) and Add suburbs (paste one suburb per line, or "Bondi Beach, NSW, 2026"; tick the page
+  types when there are several; the pages are made in batches of 100). Normal WordPress lists, bulk actions and
+  search otherwise. Nobody adds a location page one by one.
+- **Default text vs this page**: the location page's section fields (the builder's `G('lp')`, keys `field_<key>_lp_*`)
+  sit on every page and on each Default text. A page's box left empty shows the Default text, in grey on the edit
+  screen (the placeholder of a text box; a grey "Showing the default:" line for an editor, a picture or a list) and
+  for real on the site. Type in it: this page only. Clear it: the default again. No switches, no copies, no reset
+  button, so changing the Default text changes every page that kept that box empty. A list (repeater) falls back
+  whole.
+- **{location} everywhere**: `{location}` is the one taught to the client ("Write {location} where the suburb name
+  should appear"); `[location]` works too, and `{suburb}` `{state}` `{postcode}` `{service}`. They join the kit's one
+  token list on a location page, so they are filled in the content, ACF text, Yoast title, description, Open Graph,
+  X and the JSON-LD like every `{token}`. Yoast's variable picker gets `%%location%%`. A page without its own search
+  description uses its Default text's. Page names are stored as real text (filled from the type's page name
+  pattern when made), so a long name never breaks a token. A typo such as `{locaton}` gives a notice on save with
+  the closest word.
+- **Data under the hood**: three post types, `<key>_location` (public: real posts, so Yoast, revisions, the sitemap
+  and normal editing all work), `<key>_suburb` and `<key>_loc_default` (not public). Each suburb: name (the title),
+  state, postcode, optional local address, nearby suburbs, local photo and review. Each page holds only its suburb
+  and type ids and the boxes typed on it.
+- **Addresses**: from the type's pattern (`dental-{location}` gives /dental-bondi-beach/; only `{location}` gives
+  /locations/bondi-beach/). A normal Page or blog post with the same address wins; a new pattern in the Web address
+  box is for new pages, and pages made with an earlier one keep their address. Two suburbs with one name get the state
+  added (richmond-vic). Moving a page to the bin makes a 301 at once (to the type's "When a page is deleted, send
+  visitors to" page, else home): a Redirection item when the plugin is set up, plus a built-in lookup; back from the
+  bin, the redirect goes. A suburb moved to the bin takes its pages with it.
+- **SEO**: self canonical, Yoast's sitemap lists the pages (not the suburbs), a Service block with `areaServed`
+  (the suburb, state and postcode) on each page, nearby-suburb links (`kitwp_loc_nearby()`), per-page noindex with
+  Yoast's own switch. Google's doorway-pages policy: only real service areas, and give each page something of its
+  own (the local photo, review, nearby links, a line typed on that page); a combination with no real presence gets
+  noindex or is not made. Title pattern: "<Service> in {location}", one {location}, no stuffing.
+- **Scale**: no autoloaded options; the suburb data, the Default text and the field map are read once per request;
+  a page costs the same queries with 6 or 1,000+ pages. Measured (0.26.0, local): 1,000 pages with their suburbs in
+  14.5 s and 37,513 queries (Yoast's indexing included), 65 queries per page view either way.
+- **For us**: `wp <prefix> locations import <file.csv> [--types=<ids>]` (header `suburb,state,postcode,nearby`,
+  nearby as names split by `;`; existing suburbs are updated), `wp <prefix> locations generate` (missing pages for
+  every suburb) and `wp <prefix> locations delete <file.csv>` (to the bin, each page with its 301). Each prints the
+  count, time and queries.
+- **Conversion**: the old site's location pages are the source of the Default text (one page's sections, its
+  suburb name replaced by {location}) and of the CSV (every suburb). Keep the old addresses with the type's pattern
+  where they share one; otherwise each old address gets a 301 in redirects.json. Text that really differs on an old
+  page is typed on that page (its own box), so nothing is lost.
+- **Template**: `template-parts/location-page.php` (shipped only with the feature) is an example; rebuild it from the
+  design's location page, reading the same fields: empty boxes already hold the default and every token is filled.
+- Checks (checks.md): 2 types x 3 suburbs made; tokens filled in content, ACF, Yoast title, description, OG and
+  schema; `[location]` alias; typo notice; grey default and page-only edit; Default text edit changes the pages that
+  kept the box empty; Add suburbs; bin = 301; the sitemap lists them; feature off = no menu.
 
 ## The client's wp-admin
 
@@ -384,6 +444,7 @@ copied source markup, which stays).
 | Map from a link, embed code or address | `kitwp_map_src( $value )`, then `kitwp_iframe_src()`; `kitwp_map_iframe()` |
 | Logo from the Media Library | `kitwp_img( $id, '' )`; inline SVG: `kitwp_inline_svg( $id )` |
 | FAQ or breadcrumbs for JSON-LD | `kitwp_schema_add( 'faq', $rows )`, `kitwp_schema_add( 'crumbs', $rows )` |
+| Location pages: links to nearby suburbs, a page's values, its local address, photo and review | `kitwp_loc_nearby( $post_id )`, `kitwp_loc_values( $post_id )`, `kitwp_loc_local( $post_id )` (build.md > Location pages) |
 | The lead form | `get_template_part( 'template-parts/sections/lead-form', null, $args )` |
 
 ## The login page

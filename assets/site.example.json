@@ -28,6 +28,7 @@
   "comments": false,
   "search": false,
   "mega_menu": false,
+  "location_pages": false,
   "parity_masks": {},
   "qa_fast_skip": {},
   "forms": [

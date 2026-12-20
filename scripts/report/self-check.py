@@ -87,11 +87,14 @@ KIT_FILES = {'includes/acf.php', 'includes/cleanup.php', 'includes/client-admin.
              'includes/forms-local-mail.php', 'includes/forms-mail.php', 'includes/forms-portal.php',
              'includes/forms-spam.php', 'includes/forms.php', 'includes/global-values.php', 'includes/head.php',
              'includes/helpers-maps.php', 'includes/helpers-tokens.php',
-             'includes/helpers.php', 'includes/login.php', 'includes/media-svg.php', 'includes/media.php',
+             'includes/helpers.php', 'includes/location-pages.php', 'includes/location-pages-admin.php',
+             'includes/location-pages-fields.php', 'includes/location-pages-make.php',
+             'includes/location-pages-seo.php', 'includes/location-pages-words.php', 'includes/login.php', 'includes/media-svg.php', 'includes/media.php',
              'includes/mega-menu.php', 'includes/schema.php',
              'includes/seed-forms.php', 'includes/seed-media.php', 'includes/seed-menus.php',
              'includes/seed-pages.php', 'includes/seed-seo.php', 'includes/seed-settings.php', 'includes/seed.php',
-             'includes/seo.php', 'includes/snapshot.php', 'template-parts/sections/lead-form.php'}
+             'includes/seo.php', 'includes/snapshot.php', 'template-parts/location-page.php',
+             'template-parts/sections/lead-form.php'}
 KIT_MU = ('-comments-off.php', '-environment.php', '-lead-source.php')
 # A global value token as typed in text (helpers-tokens.php: kitwp_token_tag() and kitwp_token_name()).
 TOKEN_NAME = r'[a-z0-9_]+'

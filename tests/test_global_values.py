@@ -34,7 +34,7 @@ function is_admin() { return $GLOBALS['admin']; }
 function wp_doing_ajax() { return false; }
 '''
 FUNCS = [(HELPERS, n) for n in ('kitwp_opt', 'kitwp_phone', 'kitwp_tel', 'kitwp_tokens', 'kitwp_rows')] + \
-        [(TOKENS, n) for n in ('kitwp_token_tag', 'kitwp_token_name', 'kitwp_token_builtins', 'kitwp_token_custom',
+        [(TOKENS, n) for n in ('kitwp_token_aliases', 'kitwp_token_has', 'kitwp_token_tag', 'kitwp_token_name', 'kitwp_token_builtins', 'kitwp_token_custom',
                                'kitwp_token_map', 'kitwp_token_replace', 'kitwp_tokens_html')] + \
         [(GLOBAL, n) for n in ('kitwp_tokens_front', 'kitwp_tokens_front_html', 'kitwp_tokens_front_plain',
                                'kitwp_global_value_name_save', 'kitwp_tokens_deep', 'kitwp_tokens_schema')]

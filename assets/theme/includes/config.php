@@ -77,6 +77,25 @@ const KITWP_KEEP_BLOG = 'true' === '{{KEEP_BLOG}}';
  */
 const KITWP_MEGA_MENU = {{MEGA_MENU_ON}};
 
+/**
+ * Location pages (site.json "location_pages", references/build.md > Location pages): one page per page type x suburb
+ * from one Default text, each editable on its own (location-pages.php). False: nothing registered, no menu.
+ */
+const KITWP_LOCATION_PAGES = {{LOCATION_PAGES_ON}};
+
+/**
+ * The first part of every location page address: '' (the default) lets each Default text's address pattern decide
+ * (dental-{location} gives /dental-sydney/; a pattern of only {location} gives /locations/sydney/); 'areas' gives
+ * /areas/sydney/ for every page type.
+ */
+const KITWP_LOCATION_BASE = '{{LOCATION_BASE}}';
+
+/**
+ * The page types seeded once as Default text posts (then the client owns them): name, page name pattern (title) and
+ * address pattern, from site.json "location_pages" "types". Empty: one type, "Location pages", {location} for both.
+ */
+const KITWP_LOCATION_TYPES = {{LOCATION_TYPES}};
+
 /** The static site has a search page: true keeps WordPress search. False: /?s= is ignored and /search/... is a 404. */
 const KITWP_SITE_SEARCH = 'true' === '{{SITE_SEARCH}}';
 

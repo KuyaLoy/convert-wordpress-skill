@@ -5,6 +5,45 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-20
+
+SKILLS-RELEASE-50 (item 50): location / suburb pages at scale, a kit feature (off unless site.json says so).
+
+### Added
+- `includes/location-pages.php` (and its parts `location-pages-{words,fields,make,admin,seo}.php`, each under 300
+  lines, inert when off) behind site.json `"location_pages"` (config.php `KITWP_LOCATION_PAGES`,
+  `KITWP_LOCATION_BASE`, `KITWP_LOCATION_TYPES`): one page per page type x suburb, real posts. The client sees one
+  menu in plain words, Location Pages (All location pages with a Web address column, Suburbs, Default text, Add
+  suburbs); a one-type site opens its one Default text and never sees "page type".
+- Default text vs this page: a page's empty box shows the Default text (grey on the edit screen, real on the site);
+  typed = this page only, cleared = the default again; editing the Default text changes every page that kept the
+  box empty. No switches, copies or reset button (Robin 2026-12-18 17:53).
+- `{location}` (taught), `[location]` and `{suburb}` `{state}` `{postcode}` `{service}` join the kit's one token list on
+  a location page: content, ACF, Yoast title, description, OG, X and the JSON-LD; `%%location%%` in Yoast's picker;
+  the Default text's search description for pages without their own; a typo notice (`{locaton}`: did you mean
+  `{location}`?).
+- Add suburbs (paste lines, batches of 100), WP-CLI `locations import|generate|delete` with time and query counts;
+  addresses from the type's pattern (`dental-{location}` at the root, a normal Page or blog post wins; an earlier
+  pattern keeps its pages' addresses; richmond-vic for twins); bin = 301 (Redirection item plus a built-in lookup;
+  removed on restore; a suburb takes its pages along); Service schema with areaServed; nearby-suburb links; Yoast
+  sitemap. No autoloaded options; one read per request.
+- `kitwp_loc_local()`: the suburb's local address, photo and review, printed by the example template.
+- build_field_groups.py: the location page sections (`G('lp')`, an example to replace), Page settings and Suburb
+  details groups, only with the feature; new-site.py fills the constants and ships `template-parts/location-page.php`
+  only with the feature.
+- references/build.md > Location pages (when, client screens, tokens, addresses, SEO and the doorway-pages policy,
+  scale, WP-CLI, conversion); CONTENT-MODEL and phase-steps lines.
+
+### Changed
+- helpers-tokens.php: `kitwp_token_aliases()` ("kitwp_token_aliases" filter: names that also work in square
+  brackets) and `kitwp_token_has()`; `kitwp_tokens()` and `kitwp_tokens_html()` use it. Without the feature nothing
+  changes.
+
+### Tests
+- test_release_0260.py: wiring, off = no hooks, alias only for the location names, typo word, address rules, the
+  builder's groups match the PHP's names, plain screen words, new-site's literal, docs. Measured on a local site:
+  1,000 pages in 14.5 s (37,513 queries), 65 queries per page view at 6 or 1,127 pages.
+
 ## [0.25.0] - 2026-12-19
 
 SKILLS-RELEASE-52 (item 52): room for complex tasks.

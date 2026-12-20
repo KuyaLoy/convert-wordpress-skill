@@ -53,7 +53,7 @@ function kitwp_tel() {
  */
 function kitwp_tokens( $text, $extra = [] ) {
 	$text = (string) $text;
-	if ( ! str_contains( $text, '{' ) ) {
+	if ( ! kitwp_token_has( $text ) ) {
 		return $text;
 	}
 	$values = kitwp_token_map();

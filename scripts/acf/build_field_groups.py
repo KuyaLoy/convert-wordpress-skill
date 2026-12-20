@@ -17,6 +17,9 @@ Theme Settings is written as an ACF options page too (ui_options_page_kitk_theme
 ACF > Options Pages, where the client's developer can find and change it, instead of being hidden in theme code.
 A design with a mega menu (site.json "mega_menu": true) also gets its own "Mega Menu" options page under Theme
 Settings (build.md > Mega menu): every panel, column, link and card is a field, nothing fixed in the theme.
+A site with location pages (site.json "location_pages") also gets their three groups (build.md > Location pages):
+the page sections (keys field_<KEY>_lp_*: an empty one shows the Default text), the Default text's page settings
+and the suburb details.
 
 Fields are for a client who is not technical: follow the source's content model (one field per real piece of
 content: a heading, a paragraph with Bold and Link, an image, a button), lists as repeaters, tabs per section,
@@ -43,6 +46,7 @@ KEY = 'kitk'                     # ACF key prefix (new-site.py fills it)
 THEME = '{{THEME}}'              # theme folder name
 LEADS_PORTAL = '{{LEADS_PORTAL}}' == 'yes'  # new-site.py: yes only when the profile names a leads portal
 MEGA_MENU = '{{MEGA_MENU}}' == 'yes'  # new-site.py: yes only when site.json "mega_menu" is true (the design has one)
+LOCATION_PAGES = '{{LOCATION_PAGES}}' == 'yes'  # new-site.py: yes only when site.json "location_pages" is set (build.md > Location pages)
 QUOTE_FORM = '{{QUOTE_FORM}}' == 'yes'  # new-site.py: yes only when site.json "quote" is true (the kit's Quote Form)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 THEME_DIR = os.path.join(ROOT, 'wp-content', 'themes', THEME)
@@ -403,6 +407,63 @@ if MEGA_MENU:
                          'menu both show these.'),
     ], [[{'param': 'options_page', 'operator': '==', 'value': f'{KEY}-mega-menu'}]], style='seamless',
         description='Mega menu panels (mega-menu.php).')
+
+
+# Location pages (only when site.json "location_pages" is set, 0.26.0; keep it when the spec below is replaced):
+# location-pages.php reads these. The SECTIONS below are an example: replace them with the site's location page
+# sections (CONTENT-MODEL.md), keeping the G('lp') prefix (field_<KEY>_lp_*: an empty one on a page shows the Default
+# text's value; location-pages.php kitwp_loc_fallback_field()) and the hint message first. One group, two places:
+# every location page and every Default text, so the client edits the same boxes in both.
+if LOCATION_PAGES:
+    LOC_PAGE, LOC_SUBURB, LOC_DEFAULT = f'{KEY}_location', f'{KEY}_suburb', f'{KEY}_loc_default'
+    lp = G('lp')
+    groups[f'group_{KEY}_location_page'] = field_group(f'group_{KEY}_location_page', 'Location page', [
+        lp.any('message', 'hint', 'How this page works',
+               message='Write {location} where the suburb name should appear.'),  # location-pages.php sets the words per screen
+        lp.text('heading', 'Main heading', '{service} in {location}', width=60,
+                instructions='The big title at the top. Write {location} where the suburb name should appear.'),
+        lp.any('image', 'image', 'Top picture', width=40,
+               instructions='The large picture beside the heading. A photo taken in the suburb works best.'),
+        lp.any('wysiwyg', 'intro', 'Introduction', default='',
+               instructions='The opening paragraphs. Write {location} where the suburb name should appear.'),
+        lp.rep('points', 'Why choose us', [
+            lp.text('text', 'Point', '', 'points',
+                    instructions='One short reason. Write {location} where the suburb name should appear.')],
+            button='Add point', instructions='Short reasons, shown as a list. Drag to reorder.'),
+        lp.text('cta_heading', 'Call to action heading', 'Need help in {location}? Call {phone}', width=100,
+                instructions='The line above the enquiry form. Write {location} where the suburb name should appear.'),
+    ], [[{'param': 'post_type', 'operator': '==', 'value': LOC_PAGE}],
+        [{'param': 'post_type', 'operator': '==', 'value': LOC_DEFAULT}]], hide=HIDE,
+        description='Location page sections (location-pages.php: empty on a page = the Default text).')
+    ls = G('lpset')
+    groups[f'group_{KEY}_location_settings'] = field_group(f'group_{KEY}_location_settings', 'Page settings', [
+        ls.text('loc_title', 'Page name', '{location}', width=50,
+                instructions='The name of each new page. Write {location} where the suburb name goes, for example '
+                             'Dental in {location}.'),
+        ls.text('loc_address', 'Web address', '{location}', width=50,
+                instructions='The end of each new page web address. Write {location} where the suburb name goes, '
+                             'for example dental-{location} gives /dental-sydney/.'),
+        ls.area('loc_description', 'Search result description', '', rows=2,
+                instructions='The short text Google shows under the page name, for pages without their own. Write '
+                             '{location} where the suburb name should appear.'),
+        ls.any('post_object', 'loc_moved_to', 'When a page is deleted, send visitors to', post_type=['page'],
+               instructions='A page that lists all areas is best. Empty: the home page.'),
+    ], [[{'param': 'post_type', 'operator': '==', 'value': LOC_DEFAULT}]], menu_order=10,
+        description='Page names, addresses and search text for one page type (location-pages.php).')
+    sb = G('sub')
+    groups[f'group_{KEY}_suburb'] = field_group(f'group_{KEY}_suburb', 'Suburb details', [
+        sb.text('state', 'State', '', width=25, instructions='For example NSW. Shown where {state} is written.'),
+        sb.text('postcode', 'Postcode', '', width=25, instructions='Shown where {postcode} is written.'),
+        sb.area('address', 'Local address (optional)', '', width=50, rows=2,
+                instructions='Only when the business has a real office or clinic here.'),
+        sb.any('relationship', 'nearby', 'Nearby suburbs', post_type=[LOC_SUBURB],
+               instructions='Suburbs close to this one: their pages are linked at the bottom of this suburb pages.'),
+        sb.any('image', 'photo', 'Local photo (optional)', width=50,
+               instructions='A real photo from this suburb makes its pages more useful to visitors and to Google.'),
+        sb.area('review', 'Local review (optional)', '', width=50, rows=3,
+                instructions='A real review from a customer in this suburb, with their first name.'),
+    ], [[{'param': 'post_type', 'operator': '==', 'value': LOC_SUBURB}]],
+        description='Suburb details read by the location pages (location-pages.php).')
 
 
 # ---------------------------------------------------------------- checks and write

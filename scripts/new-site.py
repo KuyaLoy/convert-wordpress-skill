@@ -214,6 +214,18 @@ else:
     LEADS_TO_ITEM = ('BLOCKER: site.json lead.to is empty. Ask the client which address gets the leads, then set it '
                      'in each Contact Form 7 form\'s Mail tab "To" and in Settings > General > Administration email '
                      '(never a local, test or admin address).')
+
+def location_types_php(cfg):
+    """site.json "location_pages" "types" as a PHP array literal for config.php (KITWP_LOCATION_TYPES)."""
+    if not isinstance(cfg, dict):
+        return '[]'
+    esc = lambda v: "'" + str(v).replace('\\', '\\\\').replace("'", "\\'") + "'"  # noqa: E731
+    rows = []
+    for t in cfg.get('types') or []:
+        if isinstance(t, dict) and t.get('name'):
+            rows.append('[ ' + ', '.join(f"'{k}' => {esc(t.get(k, ''))}" for k in ('name', 'title', 'address')) + ' ]')
+    return '[ ' + ', '.join(rows) + ' ]' if rows else '[]'
+
 values = {
     'SITE_NAME': site['site_name'],
     'LEGAL_NAME': site.get('legal_name', site['site_name']),
@@ -279,6 +291,12 @@ values = {
     # A design with a mega menu (site.json "mega_menu": true): its own options page (build.md > Mega menu).
     'MEGA_MENU': 'yes' if site.get('mega_menu') is True else 'no',
     'MEGA_MENU_ON': 'true' if site.get('mega_menu') is True else 'false',
+    # Location pages (site.json "location_pages": false, or {"base": "", "types": [{"name", "title", "address"}]}):
+    # build.md > Location pages. On: location-pages.php registers them, the builder writes their field groups.
+    'LOCATION_PAGES': 'yes' if isinstance(site.get('location_pages'), dict) else 'no',
+    'LOCATION_PAGES_ON': 'true' if isinstance(site.get('location_pages'), dict) else 'false',
+    'LOCATION_BASE': re.sub(r'[^a-z0-9-]', '', str((site.get('location_pages') or {}).get('base', '') if isinstance(site.get('location_pages'), dict) else '').lower()),
+    'LOCATION_TYPES': location_types_php(site.get('location_pages')),
     'GTM_ID': site.get('gtm', ''),
     # The live cache plugin (RUNBOOK section 4): LiteSpeed Cache unless the profile or site.json names another.
     'CACHE_PLUGIN': str(site.get('cache_plugin') or profile.get('cache_plugin') or 'LiteSpeed Cache'),
@@ -893,6 +911,9 @@ plan += [
     (os.path.join(A, 'launch', 'maintenance', 'htaccess-maintenance.txt'), os.path.join(root, '_setup', 'launch', 'maintenance', 'htaccess-maintenance.txt')),
     (os.path.join(A, 'report', 'report-template.html'), os.path.join(root, '_setup', 'launch', 'report.html')),
 ]
+# The location page template ships only for a site with location pages (site.json "location_pages").
+if not isinstance(site.get('location_pages'), dict):
+    plan = [(s, d) for s, d in plan if not d.endswith(os.path.join('template-parts', 'location-page.php'))]
 # The chat lead pattern ships only for a site with a chat (site.json "chat"); an unused kit file is lint noise.
 SEED = os.path.join(root, '_setup', 'seed')
 if not CHAT:

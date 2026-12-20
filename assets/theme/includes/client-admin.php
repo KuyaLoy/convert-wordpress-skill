@@ -69,6 +69,9 @@ function kitwp_client_menu() {
 	if ( KITWP_MEGA_MENU ) {
 		$keep[] = 'kitk-mega-menu';
 	}
+	if ( KITWP_LOCATION_PAGES ) {
+		$keep[] = 'edit.php?post_type=' . KITWP_LOC_PAGE;
+	}
 	if ( ! KITWP_CLIENT_HIDE_POSTS ) {
 		$keep[] = 'edit.php';
 	}

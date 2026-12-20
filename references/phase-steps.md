@@ -192,7 +192,7 @@ rule 16); none is Fail. QA: fixed scope, three widths (`references/qa-run.md` > 
    (`references/source-types.md` > Writing CSS on _tw).
 5. **P1-05 ACF foundation and seeder:** groups and Theme Settings (options page, tabs) from
    `_plan/tools/acf/build_field_groups.py`, then `sync.php` (until nothing syncs); client-friendly fields; Theme
-   Settings read by field key (a mega menu: its own Mega Menu page, `references/build.md` > Mega menu). Before the
+   Settings read by field key (a mega menu: its own Mega Menu page, `references/build.md` > Mega menu; location pages: one Default text and the suburbs CSV, `references/build.md` > Location pages). Before the
    seeder: `originals.py` (the best original per image, the sharpness list; build.md > Media). Tools > Seeder
    (local only) for media, settings and menus; run it twice: the second run says "same" everywhere.
 6. **P1-06 Global layout:** header, footer, mobile bar, pop-up: copied markup with React-style tight whitespace,

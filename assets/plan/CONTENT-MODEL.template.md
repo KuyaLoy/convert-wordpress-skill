@@ -55,6 +55,10 @@ Pages the static site lacks (a blog index, archives): listed here as new, in the
 Mega menu (only when the design has one: site.json "mega_menu": true; build.md > Mega menu): its own top-level
 options page, Mega Menu (right after Theme Settings). Panels: | Opens under | Columns (heading: links) | Card | Bottom link |
 
+Location pages (only when the site has one page per suburb or area: site.json "location_pages"; build.md > Location
+pages): page types | Name | Page name pattern | Address pattern |; the location page sections (one Default text,
+{location} where the suburb goes); suburbs from the CSV (suburb, state, postcode, nearby).
+
 ## 5. Template field groups
 
 One subsection per template: the section order on the page, then the fields by tab (`[x]` = the static field name).
