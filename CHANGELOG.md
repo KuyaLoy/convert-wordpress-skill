@@ -5,6 +5,20 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-12-22
+
+SKILLS-FIX-57 (item 57): the agency badge stands alone.
+
+### Changed
+- `assets/theme/includes/login.php`: no "Website by" beside the agency badge (the image already says "Empowered by");
+  `assets/theme/assets/login.css`: the strip centres the badge, no gap or text size left over.
+- `references/build.md`: hard rule > The badge stands alone: no "Website by", "Site by", "Powered by" or "Built by"
+  text beside the badge in the site footer, login page or emails; a design that has it loses it, named in the plan. The
+  alt text stays. > The login page: a white badge needs a dark background there.
+
+An existing site: remove the `<span>` with "Website by" from its theme's `includes/login.php`, the `gap` and `font-size` from
+`.kitwp-login-footer` in `assets/login.css`, and any such text beside the badge in its footer.
+
 ## [0.26.1] - 2026-12-20
 
 SKILLS-RELEASE-53 (finding 10, later part): one shared source for the QA texts copied across convert-to-wordpress,

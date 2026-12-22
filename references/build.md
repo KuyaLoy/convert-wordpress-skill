@@ -55,6 +55,9 @@ again. Fields replace content, never structure, classes or order.
   (config.php `KITWP_BADGE_HIDE_NOTE`); otherwise the toggle does nothing. It is the one addition to the static
   footer, so the footer parity check allows that element. `self-check.py` and `live-qa.py` fail without it, its
   image or its link (class and group `branding`).
+- **The badge stands alone (hard rule):** no "Website by", "Site by", "Powered by" or "Built by" text beside it in the
+  site footer, the login page or the emails: the image already says "Empowered by". A design that has such text loses
+  it, named in the plan. Its alt text stays.
 - **Favicon:** the Site Icon (Settings > General), seeded from the static build's square icon (at least 512 px):
   settings.json `"site_icon": "/brand/icon-512.png"`. The static icons in `assets/brand/` (favicon.svg,
   favicon-32.png, apple-touch-icon.png) are only the fallback while no Site Icon is set; then `/favicon.ico`
@@ -451,10 +454,11 @@ copied source markup, which stays).
 
 The login page wears the site's design on every environment (theme code, no plugin): `login.php` prints the site's
 fonts and favicon, the client's logo from Theme Settings > Branding (linked to the home page, no WordPress logo) and
-a footer strip "Website by" + the agency badge (`kitwp_agency_badge()`, the same hide rule as the site footer).
+a footer strip with the agency badge alone, centred (`kitwp_agency_badge()`, the same hide rule as the site footer).
+A white badge needs a dark background: on a light login page give `.kitwp-login-footer` the site footer's colour.
 Set `assets/login.css`'s variables from the site's tokens (background, card, ink, font, radius); the brand colour
 comes from `KITWP_BRAND_COLOUR`. Check (checks.md): a screenshot of the login page shows the site's look, the
-client's logo, the badge footer and no WordPress logo. Where the login lives on live: `references/launch.md` >
+client's logo, the badge alone and readable, and no WordPress logo. Where the login lives on live: `references/launch.md` >
 Go-live finish (WPS Hide Login).
 
 ## Thank-you and 404

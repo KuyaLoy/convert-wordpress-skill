@@ -476,7 +476,7 @@ class LoginPage(unittest.TestCase):
         self.assertIn('uploads/logo.svg', out)                   # the client's logo from Theme Settings > Branding
         self.assertIn('#1F4E79', out)                            # the brand colour
         self.assertIn('data-kitwp-badge="agency"', out)          # the agency badge footer
-        self.assertIn('Website by', out)
+        self.assertNotIn('Website by', out)                      # 0.26.2: the badge stands alone
         self.assertIn('head=kitwp_head_tags', out)               # the site's fonts and favicon on the login page
 
     def test_no_logo_yet_shows_the_site_name_never_wordpress(self):

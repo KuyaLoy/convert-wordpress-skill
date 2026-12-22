@@ -80,8 +80,6 @@ body.login {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 10px;
 	margin: 32px auto 24px;
-	font-size: 13px;
 	opacity: 0.85;
 }

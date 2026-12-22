@@ -3,8 +3,9 @@
  * The login page in the site's own design (every environment; no plugin): the site's fonts and favicon, the
  * client's logo from Theme Settings > Branding linked to the home page instead of the WordPress logo, the brand
  * colour on the button and links, the form card styled like the site's forms (assets/login.css: set its variables
- * from the site's design tokens), and a footer strip "Website by" + the agency badge (kitwp_agency_badge(), the same
- * hide rule as the site footer). Where the login lives on live (WPS Hide Login) is launch.md > Go-live finish.
+ * from the site's design tokens), and a footer strip with the agency badge alone (kitwp_agency_badge(), the
+ * same hide rule as the site footer; no text beside it: the image says "Empowered by"). Where the login lives on
+ * live (WPS Hide Login) is launch.md > Go-live finish.
  *
  * @package kitwp
  */
@@ -56,7 +57,7 @@ function kitwp_login_logo_text() {
 add_filter( 'login_headertext', 'kitwp_login_logo_text' );
 
 /**
- * The footer strip under the form: "Website by" and the agency badge, as in the site footer.
+ * The footer strip under the form: the agency badge alone, as in the site footer.
  *
  * @return void
  */
@@ -67,6 +68,6 @@ function kitwp_login_footer() {
 	if ( '' === $badge ) {
 		return;
 	}
-	echo '<div class="kitwp-login-footer"><span>' . esc_html__( 'Website by', 'kitwp' ) . '</span>' . $badge . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kitwp_agency_badge() escapes its own markup.
+	echo '<div class="kitwp-login-footer">' . $badge . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kitwp_agency_badge() escapes its own markup.
 }
 add_action( 'login_footer', 'kitwp_login_footer' );
