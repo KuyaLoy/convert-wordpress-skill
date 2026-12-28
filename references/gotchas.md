@@ -305,6 +305,3 @@ Each was found late on a design-sourced build and forced a rework (`references/s
 - cPanel UAPI works from a logged-in cPanel tab (`fetch('/cpsess<N>/execute/Fileman/...')`): list, save, upload
   and trash files without the File Manager UI. `save_file_content` writes CRLF line endings (fine for PHP and
   `.htaccess`). Never read wp-config whole into the chat: edit it in the page and print only the changed lines.
-- Browser upload tools cap single files (10 MB): for a bigger archive, serve it on `127.0.0.1` with CORS for the
-  cPanel origin and `Access-Control-Allow-Private-Network: true`, and let the cPanel page fetch and upload it. Chrome
-  may hold such requests from other sites behind a local-network permission prompt.

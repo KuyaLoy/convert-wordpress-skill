@@ -94,6 +94,18 @@ changes.
   opcache. "Class ZipArchive not found" in the installer means zip is off.
 - Move the old site into a sibling folder (`<old>-old`) so rollback is one move. Leave `.ftpquota`, `.well-known`
   and `cgi-bin` where they are (they may not exist: fine).
+- **The upload, by size, chosen in the plan** (never found out halfway; the developer hears only the way and his click):
+
+  | Biggest file | Way |
+  |---|---|
+  | Under 10 MB | the browser's upload tool |
+  | 10 to 150 MB | an upload tool that takes a local path (chrome-devtools `upload_file`; Playwright: files inside the project folder only) on the cPanel upload page; the developer signs in once in that window. No such tool: zips under 10 MB, split by folder; one file that cannot be split: the developer uploads it in File Manager |
+  | Bigger | SFTP or SSH (rsync `--partial` resumes); the developer signs in or sets the key once. Neither there: the developer uploads it in File Manager |
+  | Any size, site already online on another server | server to server: Duplicator Pro import, or the new server downloads it |
+
+  Before: free disk space for the archive plus the unpacked files; old backups and caches left out; a big `uploads`
+  folder apart from code and database, by year. After: compare the sizes. (150 MB was tested on a local page; a host
+  can set its own limit.)
 - Upload `installer.php` and the archive; run the installer with the https live URL; the developer types the
   database details.
 

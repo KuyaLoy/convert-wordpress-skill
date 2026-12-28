@@ -45,8 +45,8 @@ https://github.com/KuyaLoy/convert-wordpress-skill is (none: clone it).
 | `scripts.md` | Every script, when this file does not name the one you need |
 | `glossary.md` | Plain-word meanings for newcomers |
 
-<!-- lean-rules:start (SKILLS-OVERHAUL-51, the same block in every skill; tests keep the copies equal) -->
-## Lean rules (every task type; they win over this skill's older, longer steps)
+<!-- lean-rules:start (same block in every skill; tests keep the copies equal) -->
+## Lean rules (every task type; they win over this skill's longer steps)
 1. **QA scope = the task's change.** Fix only findings connected to the task. Never report unrelated minor
    findings to the lead (no "Findings (not touched)" list); a serious or major one (hacked site, broken page,
    security hole) still goes to the lead in one line. Paperwork (wording, file layout, log style) is never a finding.
@@ -55,16 +55,16 @@ https://github.com/KuyaLoy/convert-wordpress-skill is (none: clone it).
 3. **A fresh reader only for risk**: a layout, CSS or design change, more than one template, forms, tracking or
    payments, a go-live, a conversion (once, at the end). None for text, image, embed or verbatim copy on an existing
    template, a follow-on page from a proven kit, or an S task. One pass; its fixes are re-checked by scripts; a
-   second reader only for a blocker or major. A batch or series of pages gets one reader for the batch.
+   second reader only for a blocker or major. A batch of pages gets one reader.
 4. **Show the look before QA**: when the look changes, the lead gets the 1440/390 screenshot pair (and the brief's
    reference page) before QA, not with the Zoho draft.
 5. **Ask once, at the start**: access (cPanel, WP admin), the end target (staging or live), the design reference.
 6. **One go** covers building and publishing an S or M change once its checks pass; the Zoho draft OK stays.
 7. **Backups scoped to the change**: a post export and revision ID, a file copy; a database dump only for global
    or bulk work.
-8. **Context**: the window is 400k, the max and the default; heads-up at 60% (240k); past 80% (320k), checkpoint
-   and clear at the next safe point (60% and 80% of a smaller window). Long output goes to a log file; no subagent
-   works past 250k.
+8. **Context**: the window is 400k, the max and the default; heads-up at 60% (240k), then the clear is
+   offered with the lead's next answer; past 80% (320k), checkpoint and clear at the next safe point (60% and 80% of a
+   smaller window). Long output goes to a log; no subagent works past 250k.
 9. **Never end a turn on your own shell job.** Long commands run in the foreground with a time limit and stdin
    closed (`< /dev/null`); a backgrounded command is read in the same turn and stopped when it shows no new output
    for 2 minutes. "Waiting on" always names a person; RUNNING is only for your own subagents.

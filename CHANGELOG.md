@@ -5,6 +5,22 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-28
+
+SKILLS-RELEASE-59 (items 59 and 60): big uploads by size, chosen in the plan.
+
+### Added
+- `references/launch.md` > The move: one table for the upload by size (upload tool, a tool that takes a local path, SFTP
+  or SSH, server to server), with disk space before and sizes compared after. A 150 MB file was tested with
+  chrome-devtools `upload_file` and Playwright on a local page.
+
+### Changed
+- `SKILL.md` > Lean rules (the shared block): rule 8 offers the clear from 240k with the lead's next answer, 320k stays
+  firm; doubled words cut, so the block is shorter.
+
+### Removed
+- `references/gotchas.md`: the 10 MB line (serving the archive on 127.0.0.1 for the cPanel page), replaced by the table.
+
 ## [0.26.2] - 2026-12-22
 
 SKILLS-FIX-57 (item 57): the agency badge stands alone.
