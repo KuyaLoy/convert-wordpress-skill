@@ -98,7 +98,7 @@ One PDF for the task tracker:
    one, the tracking task's requests, the test leads, the plugin versions (`plugin-check.py -v`) and the clean-up
    output, the screenshots, next steps (with every placeholder still on the
    site as a client to-do: page, field, what to send; `references/build.md` > The seeder; and every image on
-   `_setup/seed/sharpness.md` as "send a higher-resolution file": build.md > Media). `grep -n "\[\[" report.html`
+   `_setup/seed/sharpness.md` as "a higher-resolution file can replace it": build.md > Media). `grep -n "\[\[" report.html`
    prints nothing when done (any shell: `python3 _plan/tools/report/text-check.py fill report.html` says OK).
 3. The Nova row keeps the line "Nova: <lead> connects and confirms." (the lead's name, never a claim that Nova
    works).
@@ -115,11 +115,14 @@ in that tab on that draft (zoho-command-center; no standing OK skips the draft);
 - **Task comment:** the live URL; what was checked (pages, old links and campaign URLs, GTM, the thank-you
   conversion, forms and emails, spam protection); the WordPress login (username and `[PASTE PASSWORD HERE]`; the
   login address is in the private client pack only, never in the comment: `references/launch.md` > Go-live
-  finish); the images on `_setup/seed/sharpness.md`, asking for higher-resolution files; where enquiry emails go ("let me know if this should change"); who does future edits; the PDF attached.
+  finish); the images on `_setup/seed/sharpness.md`, said plainly ("only a small version exists; a larger file can replace it");
+  where enquiry emails go; who does future edits; the PDF attached.
 - **Stakeholder message** (the profile's role and channel, for example a chat message to the account manager):
   five to eight lines, the same facts, the login (username and the password placeholder; the address only in the
   private client pack), the same PDF.
-- SEO tasks (Search Console, new copy) belong to whoever owns SEO: leave them out unless the developer asks.
+- It says done: no question or "let me know", unless the task can't be finished without the answer. Search Console,
+  indexing, sitemaps, rankings and new copy belong to whoever owns SEO: never asked for, offered or claimed as ours, and
+  their supplied content gets no remark on its length or wording.
 
 ## The client pack
 

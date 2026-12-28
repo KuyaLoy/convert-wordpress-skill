@@ -14,10 +14,10 @@ WordPress makes the sizes from the better original (WebP at quality 75, media.ph
 Sharpness: an image is too small when its original is narrower than the width it is shown at: "shown" (the widest
 CSS width the design shows it at, set in export.mjs for fill and full-width images), else "attrWidth", else
 "width"; twice that for "priority" images (the hero, retina-critical images). No width known: "not measured".
-The list goes to <seed dir>/sharpness.md, for the report and the client comment draft (higher-resolution files).
+The list goes to <seed dir>/sharpness.md, for the report and the client comment draft (stated, not asked for).
 
 Line 1: "OK|WARN|FAIL originals: <n> images, <b> better originals, <s> too small"; then the too-small and missing
-lines (at most 20). WARN: some are too small (ask the client). FAIL: a source file is missing. Running it again
+lines (at most 20). WARN: some are too small (state them in the report). FAIL: a source file is missing. Running it again
 gives the same media.json.
 """
 import argparse
@@ -167,7 +167,8 @@ def main(argv=None):
         fh.write('\n')
     rows = ['# Sharpness list', '',
             'Images whose best original is narrower than the width the design shows them at (twice for priority',
-            'images). Nothing is upscaled: ask the client for higher-resolution files (the client comment draft).', '',
+            'images). Nothing is upscaled: state them in the report and the client comment draft; a higher-resolution',
+            'file can replace each one.', '',
             '| Image | Original width (px) | Needed (px) |', '|---|---|---|']
     rows += [f'| {s} | {w} | {n} |' for s, w, n in small] or ['| (none) | | |']
     if unmeasured:

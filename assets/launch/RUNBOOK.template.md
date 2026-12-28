@@ -196,13 +196,13 @@ file `wp-content/mu-plugins/kitwp-environment.php` and the theme's `acf-json/.ht
 - [ ] `python3 _plan/tools/report/nova-ready.py https://{{LIVE_HOST}} --profile ~/.config/convert-to-wordpress/profile.local.json --wp "wp @live" --user <Nova's login>` OK;
       the report says "Nova: {{DEVELOPER}} connects and confirms." (the lead confirms it; never claimed).
 - [ ] PageSpeed Insights, mobile and desktop, on Home, one template page, Contact (numbers go in the report as they are).
-- [ ] Search Console: sitemap `sitemap_index.xml` submitted (whoever owns SEO).
+- [ ] `/sitemap_index.xml` answers 200 (submitting it in Search Console is the SEO owner's routine, not a step here).
 <!-- if:redirects -->
 - [ ] Next 30 days: Tools > Redirection > 404s weekly; add a redirect for anything real.
 <!-- /if:redirects -->
 <!-- unless:redirects -->
-- [ ] Next 30 days: Search Console > Pages > Not found weekly; an old URL that is really used gets planned as a
-      redirect (the Redirection plugin then joins the live plugins).
+- [ ] An old URL reported as not found later gets planned as a redirect
+      (the Redirection plugin then joins the live plugins).
 <!-- /unless:redirects -->
 
 **Clean-up, the last step before the report**, once live QA is at 0 (the Go-live covered it, no extra ask):

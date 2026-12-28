@@ -29,7 +29,7 @@ shell: PowerShell, cmd, Git Bash, a Mac or Linux terminal. Use the `python3` com
 | `scripts/report/plugin-check.py` | The plugins per environment (local, staging, live) against the kit's list, no update left (`--themes`, `--core` too); `--done`: Duplicator gone and Wordfence active, the last go-live check |
 | `scripts/acf/build_field_groups.py`, `sync.php` | ACF JSON, stable keys (`--check`); database sync |
 | `scripts/seed/export.mjs`, `export-pages.py` | Static content into `_setup/seed/` for Tools > Seeder |
-| `scripts/seed/originals.py` | The best original of each image for the Media Library (never the source's WebP when a JPG or PNG exists), and the sharpness list `sharpness.md` (no upscaling: ask the client) |
+| `scripts/seed/originals.py` | The best original of each image for the Media Library (never the source's WebP when a JPG or PNG exists), and the sharpness list `sharpness.md` (no upscaling: stated in the report and the comment draft) |
 | `scripts/build-map/gate.py`, `render.py`, `live.py` | The phase gate; the private progress page, static and live (the database rows) |
 | `scripts/build-map/gate.py --fast [checks.md]` | The fast path: P1 to P4 close on the phase's qa-fast PASS lines in checks.md, no phase reader; P5 also needs every qa-fast check PASS |
 | `scripts/report/qa-fast.py` | The fast path's integration gate in one call: code, seeder, parity, page-states, placeholders, forms, seo, private-files, self-check; one `PASS\|FAIL <check>: <summary> [log: _plan/logs/...]` line each (`--only`, `--list`, `--dry-run`); a check listed in site.json `qa_fast_skip` (a build with no source site, with its reason) prints `SKIP <check>: <reason>` and is not run |

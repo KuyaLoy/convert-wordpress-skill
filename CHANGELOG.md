@@ -5,6 +5,16 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-28
+
+SKILLS-RELEASE-64 (item 64): the task comment says done.
+
+### Changed
+- `references/qa-report.md` > The task tracker: no question or "let me know" in the task comment; Search Console,
+  indexing, sitemaps and rankings are never asked for, offered or claimed; small source images are stated, not asked for
+  (`references/build.md` > Media, `scripts/seed/originals.py`, the report template and its "let us know" too).
+- `assets/launch/RUNBOOK.template.md`: the live checklist checks that the sitemap answers; its Search Console steps are out.
+
 ## [0.27.0] - 2026-12-28
 
 SKILLS-RELEASE-59 (items 59 and 60): big uploads by size, chosen in the plan.

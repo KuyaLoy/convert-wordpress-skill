@@ -280,8 +280,8 @@ stay theme files.
   improved there. Design 1:1: same crop, size and position; only the file is better.
 - **Sharpness list** (`_setup/seed/sharpness.md`): every image whose original is narrower than the width it is
   shown at ("shown" in media.json for fill and full-width images, else the static width; twice for "priority"
-  images). There is no upscaling, ever: the list goes into the report and the client comment draft, asking for
-  higher-resolution files. checks.md: originals.py OK or WARN with the list reported; no Media Library image is a
+  images). There is no upscaling, ever: the list goes into the report and the client comment draft, stated and not asked
+  for (a higher-resolution file can replace each one). checks.md: originals.py OK or WARN with the list reported; no Media Library image is a
   WebP whose JPG or PNG exists in the source.
 - `kitwp_img( $id, $sizes, [ 'priority' => true ] )` prints the static attributes in next/image's order: alt,
   loading, width, height, decoding, style, sizes, srcset, src. Priority: no `loading="lazy"` and a head preload.
