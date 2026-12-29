@@ -5,6 +5,18 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-29
+
+### Added
+- Lean rules (the shared block), rule 10 "Solid from the start": before the first edit, search every place and wording
+  the change touches; finish one part at 390, 768, 1024 and 1440; click and Tab through it like a visitor; an apply
+  script runs twice and its undo works, then live files match the local ones. The final QA only confirms.
+- `references/phase-steps.md` > P2 Pages: the section check also runs `responsive.mjs` at 1024 while building; QA keeps its
+  three widths.
+
+### Changed
+- `SKILL.md`: a shorter description and intro; repeats out.
+
 ## [0.27.2] - 2026-12-29
 
 SEO is right from the first template: the `seo-ready` skill.

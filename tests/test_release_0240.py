@@ -10,7 +10,7 @@ import unittest
 from helpers import SKILL_CAP, path
 
 # sha256 of the master block (the lean rules, start and end markers included); every skill pins the same value.
-LEAN_SHA256 = '21608e7468112b23098bc8166ced102ff9412ff987a599d29be7a22ef8da16bc'
+LEAN_SHA256 = 'f5a812bfc3723a244426b4bd3e6dc591bc933a48433dd8ca6d4c533a0d494883'
 BLOCK = re.compile(r'<!-- lean-rules:start.*?<!-- lean-rules:end -->', re.S)
 SCOPE_LINE = (
     'Scope of findings: the task\'s change only; report only what breaks a check, the plan, the source or a hard rule. '

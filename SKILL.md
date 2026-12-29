@@ -1,15 +1,14 @@
 ---
 name: convert-to-wordpress
-description: Converts any existing website (plain HTML, Next.js, React, Astro, Vue and other stacks) into a 1:1 WordPress site with the same design, URLs, SEO and tracking, every page editable in ACF PRO and every form in Contact Form 7. Phase by phase with QA after each, one fix loop until QA finds 0, then go-live, live QA and the report. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion". Not for: a Figma design (figma-to-wordpress) or a single landing page (landing-page).
+description: Converts any existing website into a 1:1 WordPress site with the same design, URLs, SEO and tracking, editable in ACF PRO with forms in Contact Form 7. Use whenever a site built outside WordPress has to be rebuilt in WordPress, for requests like "convert this site to WordPress", "move or migrate my website to WordPress", "rebuild it in WordPress", "HTML (or Next.js, React, Astro, Vue) to WordPress", "make the site editable in WordPress" or "WordPress conversion". Not for: a Figma design (figma-to-wordpress) or a single landing page (landing-page).
 license: GPL-2.0-or-later
 ---
 
 # Convert a website to WordPress, 1:1
 
-The site exists (code, a build, or live). Rebuild it in WordPress so it looks and behaves the same at every screen
-size, keeps every URL and SEO signal, and editors change everything in wp-admin (content in ACF PRO, forms and
-emails in Contact Form 7). SEO standard and PageSpeed Insights aimed at a pass (a target, not a must), for any stack,
-business, country and language.
+The rebuilt site looks and behaves the same at every screen size, keeps every URL and SEO signal, and editors change
+everything in wp-admin (content in ACF PRO, forms and emails in Contact Form 7). PageSpeed Insights aims at a pass (a
+target, not a must).
 
 **Open first:** Start: intake below. Not in Claude Code (Codex, Antigravity, T3 Code, others):
 `references/agents.md` > Per tool.
@@ -68,6 +67,13 @@ https://github.com/KuyaLoy/convert-wordpress-skill is (none: clone it).
 9. **Never end a turn on your own shell job.** Long commands run in the foreground with a time limit and stdin
    closed (`< /dev/null`); a backgrounded command is read in the same turn and stopped when it shows no new output
    for 2 minutes. "Waiting on" always names a person; RUNNING is only for your own subagents.
+10. **Solid from the start**, so QA only confirms. While building:
+    - Before the first edit, search the whole site for every place and wording the change touches; that list is the
+      work list, 0 left before QA.
+    - Finish one part before the next: look at it at 390, 768, 1024 and 1440.
+    - Use it like a visitor: click and Tab through what changed, also as a returning visitor.
+    - An apply script runs twice on a copy: the second run changes nothing, the undo works. Then the
+      live files match the local ones.
 <!-- lean-rules:end -->
 
 ## Rules (always)
@@ -109,11 +115,10 @@ https://github.com/KuyaLoy/convert-wordpress-skill is (none: clone it).
     short (asked at intake).
 14. **Spend less:** read the summary, not whole files; never node_modules, minified, vendor or lock files; scripts
     copy markup and print summaries; screenshots: cropped failures, QA's one per page and width. Context (lean rule
-    8; read inside long steps too): 240k a heads-up line; past 320k checkpoint at the next safe point and give the
-    continue line (phases-and-qa.md > Context and new chats). No meter: checkpoint at every page and phase end.
-15. **Never stop silently.** Every turn that ends without the work going on (a phase closed, a part done, a
-    checkpoint, a pause, a block, waiting for a go or a manual step) ends with a short stop report, never a bare
-    status: what was done, the state, every decision taken on your own (with the default chosen), and last
+    8: 240k, 320k; read inside long steps too): the checkpoint and the continue line: phases-and-qa.md > Context and
+    new chats. No meter: checkpoint at every page and phase end.
+15. **Never stop silently.** Every turn that ends without the work going on ends with a short stop report, never a
+    bare status: what was done, the state, every decision taken on your own (with the default chosen), and last
     `Next: <step> — waiting on <who>`; where it goes: phases-and-qa.md > The stop report. Subagents report upward;
     nobody waits unreported.
 16. **Kit files as shipped; checks with their output.** Kit files are copied with the prefix swap only
@@ -123,15 +128,15 @@ https://github.com/KuyaLoy/convert-wordpress-skill is (none: clone it).
 17. **Leads: CFDB7 only.** Leads are stored only by Contact Form CFDB7, on live. Never create a database table,
     custom post type, option rows, files or an admin page of your own for enquiries or submissions; local mail
     capture (_setup/mail) is local only. `self-check.py` flags it (`lead-storage`).
-18. **Long output to a log.** Output over about 50 lines goes to `_plan/logs/`; the chat and reports get the
-    command, result line, failures and log path. Compact flags: `references/agents.md` > Spend fewer tokens.
+18. **Long output to a log.** Over about 50 lines goes to `_plan/logs/`; the chat and reports get the command, result line,
+    failures and log path. Compact flags: `references/agents.md` > Spend fewer tokens.
 19. **1:1 build:** never load or follow impeccable, unslop-anything or hallmark; the source design is the spec.
     security-and-hardening is welcome for forms and uploads.
 
 ## The phases
 
-One agent leads the whole site (the fast path adds up to 4 builders). No role-play team: the old roles are the QA
-checklist (`references/qa-run.md`).
+One agent leads the whole site (the fast path adds up to 4 builders); the old roles are the QA checklist
+(`references/qa-run.md`).
 
 | Phase | What | Ends with |
 |---|---|---|
@@ -140,14 +145,13 @@ checklist (`references/qa-run.md`).
 | P2 Pages | Every page, section by section | QA logs |
 | P3 Forms and email | CF7 forms, branded emails, thank-you, spam protection | QA logs |
 | P4 SEO, security, speed | SEO plugin, schema, old URLs, ARIA, hardening; `seo-ready` per template and before go-live | QA logs |
-| P5 Fix and QA loop | One full QA run (fast: full qa-fast, then one reader); one fix pass, each fix re-checked by its script; a second reader only for a blocker or major; launch prep | The developer's **Go-live** |
+| P5 Fix and QA loop | One full QA run (fast: full qa-fast, then one reader), one fix pass, each fix re-checked by its script; launch prep | The developer's **Go-live** |
 | P6 Launch and live QA | Live, live QA, the report and the client pack | Done |
 
-**QA per phase, full path** = the self-check first (`self-check.py`: the build fixes what it finds before QA
-starts) + gate.py + the parity, SEO and design checks + one fresh read-only check against the QA checklist (a
-subagent, else a new chat; a cheaper model allowed, never in an L task). Fast path: the phase's qa-fast lines and
-`gate.py --fast`, no reader. Findings go in BUILD-MAP.md "QA findings" (`open` > `fixed`
-after a re-check, or `decided`).
+**QA per phase, full path** = the self-check first (`self-check.py`: the build fixes what it finds before QA starts)
++ gate.py + the parity, SEO and design checks + one fresh read-only check against the QA checklist (a subagent, else
+a new chat; a cheaper model allowed, never in an L task). Findings go in BUILD-MAP.md "QA findings" (`open` >
+`fixed` after a re-check, or `decided`).
 **All rules at the plan** (forms and where leads go, placeholders, the live plugin checklist, a leads portal only
 when the profile names one): phases-and-qa.md > All rules at the plan.
 
@@ -170,8 +174,8 @@ The developer's "full path" wins (`start.py --path full`, kept on later runs).
 - **Fast:** intake asks everything once; setup in one go; up to 4 builders in parallel, one owner per file (layout,
   pages, forms, SEO), each running check-section.py, self-check and lint on its own files while building;
   `qa-fast.py --only <the phase's checks>` and `gate.py --fast --close` close P1 to P4, no phase reader; one full
-  qa-fast before P5, then one fresh reader while the tab drafts the report and staging package; one fix pass, each
-  fix proven by its check line; a second reader only for a blocker or major, on those items only; then the staging
+  qa-fast before P5, then one fresh reader while the tab drafts the report and staging package; one fix pass, each fix
+  proven by its check line; a second reader only for a blocker or major; then the staging
   package, staging quick QA, the task comment draft. The Go-live stays its own gate.
 - **Full:** the phases above, a fresh reader after each (a site this size is lean rule 3's risk).
 

@@ -207,8 +207,9 @@ Every section, every time: **static** (copy the rendered HTML, diff 0) > **model
 **sync** > **dynamic** (fields replace the copy, every output escaped) > **seed** > **check and clean** in one call:
 `python3 tests/parity/check-section.py <route> --section <selector>` (pixel and text at the three widths, DOM, php
 -l, PHPCS, duplicates; one line back, OK before moving on), plus one H1 and heading order, aria-labels, alt, schema,
-the CWV items, no notices, no console errors > the section's board row `built`. Then the phase's QA run marks them
-`checked`.
+the CWV items, no notices, no console errors; then lean rule 10: `node _plan/tools/report/responsive.mjs
+--base <local url> --route <route> --widths 390,768,1024,1440 --out _plan/logs` (1024 only while building; QA keeps
+its three), click and Tab through it > the section's board row `built`. Then the phase's QA run marks them `checked`.
 **Build to the checklist:** the phase's `Pass|Fail` lines (> What each phase must prove, and the plan's
 checks) run after each section or page, not first at the phase end; a failing line is fixed on the spot (the
 build's own work, not a QA finding). Every deliberate difference from the source is written as a decision when it
