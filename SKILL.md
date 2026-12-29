@@ -139,7 +139,7 @@ checklist (`references/qa-run.md`).
 | P1 Setup | WordPress, plugins and theme in one go; golden master; 1:1 CSS; ACF; header and footer; seeder | QA logs |
 | P2 Pages | Every page, section by section | QA logs |
 | P3 Forms and email | CF7 forms, branded emails, thank-you, spam protection | QA logs |
-| P4 SEO, security, speed | SEO plugin, schema, old URLs, ARIA, hardening, Core Web Vitals | QA logs |
+| P4 SEO, security, speed | SEO plugin, schema, old URLs, ARIA, hardening; `seo-ready` per template and before go-live | QA logs |
 | P5 Fix and QA loop | One full QA run (fast: full qa-fast, then one reader); one fix pass, each fix re-checked by its script; a second reader only for a blocker or major; launch prep | The developer's **Go-live** |
 | P6 Launch and live QA | Live, live QA, the report and the client pack | Done |
 
